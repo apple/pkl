@@ -221,6 +221,7 @@ public final class StringNodes {
     @TruffleBoundary
     protected VmList eval(String self) {
       var builder = VmList.EMPTY.builder();
+      // signed cast is okay as 0x10ffff is max codepoint value:
       self.codePoints().forEach(cp -> builder.add((long) cp));
       return builder.build();
     }

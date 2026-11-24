@@ -153,7 +153,7 @@ public abstract class GeneratorForNode extends GeneratorMemberNode {
     var bytes = iterable.getBytes();
     loopConditionProfile.profileCounted(bytes.length);
     for (var idx = 0; loopConditionProfile.inject(idx < bytes.length); idx++) {
-      executeIteration(frame, parent, data, (long) idx, (long) bytes[idx]);
+      executeIteration(frame, parent, data, (long) idx, Byte.toUnsignedLong(bytes[idx]));
     }
   }
 
