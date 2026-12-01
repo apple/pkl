@@ -112,10 +112,18 @@ public abstract class UnresolvedTypeNode extends PklNode {
   /** The `this` type. */
   public static final class This extends UnresolvedTypeNode {
     @Child private ExpressionNode getClassNode;
+    private final boolean isDynamicReceiver;
+    private final boolean isCustomThisScope;
 
-    public This(SourceSection sourceSection, ExpressionNode getClassNode) {
+    public This(
+        SourceSection sourceSection,
+        ExpressionNode getClassNode,
+        boolean isDynamicReceiver,
+        boolean isCustomThisScope) {
       super(sourceSection);
       this.getClassNode = getClassNode;
+      this.isDynamicReceiver = isDynamicReceiver;
+      this.isCustomThisScope = isCustomThisScope;
     }
 
     @Override
@@ -123,9 +131,9 @@ public abstract class UnresolvedTypeNode extends PklNode {
       CompilerDirectives.transferToInterpreter();
 
       var clazz = (VmClass) getClassNode.executeGeneric(frame);
-      return clazz.isClosed()
+      return !isDynamicReceiver && clazz.isClosed()
           ? FinalSelfTypeNode.thisType(sourceSection, clazz)
-          : NonFinalSelfTypeNode.thisType(sourceSection, clazz);
+          : NonFinalSelfTypeNode.thisType(sourceSection, clazz, isCustomThisScope);
     }
   }
 

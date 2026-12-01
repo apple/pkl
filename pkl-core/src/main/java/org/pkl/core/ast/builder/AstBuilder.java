@@ -455,8 +455,11 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     // is executed, and the frame's receiver is the enclosing module rather than the class.
     // do not need: when in any object or at the module level (where `this` is the receiver's class)
     org.pkl.core.runtime.Identifier className = null;
+    var isDynamicReceiver = false;
+    var isCustomThisScope = currentScope.isCustomThisScope();
     for (var scope = currentScope; scope != null; scope = scope.getParent()) {
       if (scope.isObjectScope() || scope.isCustomThisScope()) {
+        isDynamicReceiver = true;
         break;
       }
       if (scope instanceof ClassScope foundClassScope) {
@@ -478,7 +481,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       getClassNode = new GetBaseModuleClassNode(className);
     } else if (className == null) {
       getClassNode =
-          currentScope.isCustomThisScope()
+          isCustomThisScope
               ? new GetCustomThisReceiverClassNode(sourceSection)
               : new GetReceiverClassNode(sourceSection);
     } else if (className.isLocalProp()) {
@@ -490,7 +493,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
           ReadPropertyNodeGen.create(
               sourceSection, className, false, new GetModuleNode(sourceSection));
     }
-    return new UnresolvedTypeNode.This(sourceSection, getClassNode);
+    return new UnresolvedTypeNode.This(
+        sourceSection, getClassNode, isDynamicReceiver, isCustomThisScope);
   }
 
   @Override
