@@ -1,0 +1,29 @@
+–– Pkl Error ––
+Type constraint `let (parts = split("-")) parts.length == 3` violated.
+Value: "xyz"
+
+    let (parts = split("-")) parts.length == 3
+                 │           │     │      │
+                 │           │     1      false
+                 │           List("xyz")
+                 List("xyz")
+
+x | typealias SiteID = String(let (parts = split("-")) parts.length == 3)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at constraints15#bad (file:///$snippetsDir/input/classes/constraints15.pkl)
+
+x | bad = new Listing<SiteID> { "xyz" }.toList()
+                                ^^^^^
+at constraints15#bad[#1] (file:///$snippetsDir/input/classes/constraints15.pkl)
+
+x | bad = new Listing<SiteID> { "xyz" }.toList()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at constraints15#bad (file:///$snippetsDir/input/classes/constraints15.pkl)
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)

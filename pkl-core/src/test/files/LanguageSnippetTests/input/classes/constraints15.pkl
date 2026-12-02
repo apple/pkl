@@ -1,0 +1,7 @@
+import "pkl:test"
+
+typealias SiteID = String(let (parts = split("-")) parts.length == 3)
+
+invalid = test.catch(() -> new Listing<SiteID> { "xyz" }.toList())
+
+bad = new Listing<SiteID> { "xyz" }.toList()
