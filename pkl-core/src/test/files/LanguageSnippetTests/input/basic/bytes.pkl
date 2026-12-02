@@ -18,7 +18,7 @@ examples {
       0b100,
       0b101,
       0b110,
-      0b111
+      0b111,
     )
     Bytes(0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7)
     Bytes(0o0, 0o1, 0o2, 0o3, 0o4, 0o5, 0o6, 0o7)
@@ -62,9 +62,16 @@ examples {
     bytes1[1]
     bytes1[2]
     module.catch(() -> bytes1[3])
+    Bytes(0xff)[0] == 0xff
   }
 
   ["all bytes"] {
     IntSeq(0, 255).toList().toBytes()
+  }
+
+  ["for generator"] {
+    for (byte in Bytes(0, 1, 0x7f, 0x80, 0xff)) {
+      byte.toString()
+    }
   }
 }

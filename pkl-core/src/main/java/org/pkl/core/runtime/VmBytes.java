@@ -106,7 +106,7 @@ public final class VmBytes extends VmValue implements Iterable<Long> {
   }
 
   public long get(long index) {
-    return getBytes()[(int) index];
+    return Byte.toUnsignedLong(getBytes()[(int) index]);
   }
 
   public VmBytes concatenate(VmBytes right) {
