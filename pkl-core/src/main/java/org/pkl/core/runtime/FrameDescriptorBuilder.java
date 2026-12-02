@@ -51,13 +51,14 @@ public class FrameDescriptorBuilder {
     }
   }
 
-  public FrameSlotVariable addSlot(FrameSlotKind kind, Identifier name, @Nullable Object info) {
+  public FrameSlotVariable addSlot(
+      FrameSlotKind kind, Identifier name, @Nullable Object info, boolean isTypeParameter) {
     ensureCapacity(1);
     names[size] = name;
     size++;
     state++;
     var slot = underlying.addSlot(kind, name, info);
-    return new FrameSlotVariable(name.toString(), slot);
+    return new FrameSlotVariable(name.toString(), slot, isTypeParameter);
   }
 
   /**

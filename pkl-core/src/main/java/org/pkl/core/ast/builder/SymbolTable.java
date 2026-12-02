@@ -99,7 +99,6 @@ public final class SymbolTable {
       Identifier name,
       ConstLevel constLevel,
       FrameSlotVariable[] bindings,
-      FrameSlotVariable[] typeBindings,
       FrameDescriptorBuilder frameDescriptorBuilder,
       TypeParameter[] typeParameters,
       Function<MethodScope, T> nodeFactory) {
@@ -110,7 +109,6 @@ public final class SymbolTable {
             toQualifiedName(name),
             constLevel,
             bindings,
-            typeBindings,
             frameDescriptorBuilder,
             typeParameters),
         nodeFactory);
@@ -688,6 +686,8 @@ public final class SymbolTable {
         return new VariableResolution.LexicalProperty(false, prop.modifiers, levelsUp);
       }
       for (var binding : bindings) {
+        // not possible for an object body to declare type parameters
+        assert !binding.isTypeParameter();
         if (binding.name().equals(name)) {
           // params are on a higher level than the properties
           return new VariableResolution.Parameter(binding.slot(), levelsUp + 1);
@@ -717,8 +717,7 @@ public final class SymbolTable {
         FrameDescriptorBuilder frameDescriptorBuilder,
         TypeParameter[] typeParameters,
         int[] forGeneratorSlots,
-        int[] parameterSlots,
-        int[] typeParameterSlots) {
+        int[] parameterSlots) {
       super(
           parent,
           name,
@@ -726,7 +725,7 @@ public final class SymbolTable {
           constLevel,
           frameDescriptorBuilder,
           forGeneratorSlots,
-          ArrayUtils.concat(parameterSlots, typeParameterSlots),
+          parameterSlots,
           extendTypeParams(parent.knownTypeParameterNames, typeParameters));
       this.typeParameters = typeParameters;
     }
@@ -804,7 +803,6 @@ public final class SymbolTable {
         String qualifiedName,
         ConstLevel constLevel,
         FrameSlotVariable[] bindings,
-        FrameSlotVariable[] typeBindings,
         FrameDescriptorBuilder frameDescriptorBuilder,
         TypeParameter[] typeParameters) {
       super(
@@ -815,8 +813,7 @@ public final class SymbolTable {
           frameDescriptorBuilder,
           typeParameters,
           EMPTY_INT_ARRAY,
-          getSlots(bindings),
-          getSlots(typeBindings));
+          getSlots(bindings));
       this.bindings = bindings;
     }
 
@@ -1096,7 +1093,6 @@ public final class SymbolTable {
           frameDescriptorBuilder,
           typeParameters,
           EMPTY_INT_ARRAY,
-          EMPTY_INT_ARRAY,
           EMPTY_INT_ARRAY);
       isClosed = VmModifier.isClosed(modifiers);
     }
@@ -1137,8 +1133,7 @@ public final class SymbolTable {
           frameDescriptorBuilder,
           typeParameters,
           parent.forGeneratorSlots,
-          parent.parameterSlots,
-          EMPTY_INT_ARRAY);
+          parent.parameterSlots);
     }
 
     public @Nullable TypeParameterResolution doResolveTypeParameter(String name, int levelsUp) {
@@ -1187,7 +1182,7 @@ public final class SymbolTable {
   private static @Nullable VariableResolution resolveParameter(
       String name, FrameSlotVariable[] bindings, int levelsUp) {
     for (var binding : bindings) {
-      if (name.equals(binding.name())) {
+      if (!binding.isTypeParameter() && name.equals(binding.name())) {
         return new Parameter(binding.slot(), levelsUp);
       }
     }

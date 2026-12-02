@@ -207,6 +207,7 @@ import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.stdlib.LanguageAwareNode;
 import org.pkl.core.stdlib.registry.ExternalMemberRegistry;
 import org.pkl.core.stdlib.registry.MemberRegistryFactory;
+import org.pkl.core.util.ArrayUtils;
 import org.pkl.core.util.CollectionUtils;
 import org.pkl.core.util.EconomicMaps;
 import org.pkl.core.util.IoUtils;
@@ -1364,7 +1365,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
           frameDescriptorBuilder.addSlot(
               FrameSlotKind.Illegal,
               toIdentifier(par.getIdentifier().getValue()),
-              LetExpressionScope.LET_BINDING_SLOT);
+              LetExpressionScope.LET_BINDING_SLOT,
+              false);
     }
     var bindingExpr = visitExpr(letExpr.getBindingExpr());
     var t = typeNode;
@@ -1612,13 +1614,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     return symbolTable
         .getCurrentScope()
         .frameDescriptorBuilder
-        .addSlot(FrameSlotKind.Illegal, toIdentifier(name), null);
+        .addSlot(FrameSlotKind.Illegal, toIdentifier(name), null, false);
   }
-
-  private record ForGeneratorHeader(
-      @Nullable UnresolvedTypeNode unresolvedKeyTypeNode,
-      @Nullable UnresolvedTypeNode unresolvedValueTypeNode,
-      ExpressionNode iterableNode) {}
 
   @Override
   public GeneratorMemberNode visitForGenerator(ForGenerator ctx) {
@@ -2220,8 +2217,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     return symbolTable.enterMethod(
         methodName,
         getConstLevel(modifiers),
-        bindings,
-        typeBindings,
+        ArrayUtils.concat(bindings, typeBindings),
         descriptorBuilder,
         typeParameters,
         scope -> {
@@ -2907,8 +2903,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     return symbolTable.enterMethod(
         methodName,
         getConstLevel(modifiers),
-        bindings,
-        typeBindings,
+        ArrayUtils.concat(bindings, typeBindings),
         frameDescriptorBuilder,
         typeParameters,
         scope -> {
@@ -3240,7 +3235,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       } else {
         identifier = org.pkl.core.runtime.Identifier.ILLEGAL;
       }
-      slotVariables[i] = frameDescriptorBuilder.addSlot(FrameSlotKind.Illegal, identifier, null);
+      slotVariables[i] =
+          frameDescriptorBuilder.addSlot(FrameSlotKind.Illegal, identifier, null, false);
     }
     return slotVariables;
   }
@@ -3253,7 +3249,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       var param = typeParams.get(i);
       slotVariables[i] =
           frameDescriptorBuilder.addSlot(
-              FrameSlotKind.Object, toIdentifier(param.getIdentifier().getValue()), null);
+              FrameSlotKind.Object, toIdentifier(param.getIdentifier().getValue()), null, true);
     }
     return slotVariables;
   }
@@ -3459,4 +3455,9 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   }
 
   public record ArgInfo(ExpressionNode[] arguments, int methodSlot) {}
+
+  private record ForGeneratorHeader(
+      @Nullable UnresolvedTypeNode unresolvedKeyTypeNode,
+      @Nullable UnresolvedTypeNode unresolvedValueTypeNode,
+      ExpressionNode iterableNode) {}
 }

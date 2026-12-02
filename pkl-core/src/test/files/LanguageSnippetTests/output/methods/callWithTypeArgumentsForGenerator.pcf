@@ -6,3 +6,21 @@ e {
   "is not T"
 }
 f = "Expected value of type `String`, but got type `Int`. Value: 1"
+g = "Expected value of type `Int`, but got type `String`. Value: \"x\""
+h = "Expected value of type `String`, but got type `Int`. Value: 1"
+i {
+  1
+}
+j = "Expected value of type `Int`, but got type `String`. Value: \"a\""
+k {
+  "a"
+}
+l = "Expected value of type `Int`, but got type `String`. Value: \"a\""
+m {
+  "a"
+}
+n = "Expected value of type `String`, but got type `Int`. Value: 1"
+o {
+  [1] = "a"
+}
+p = "Expected value of type `String`, but got type `Int`. Value: 1"

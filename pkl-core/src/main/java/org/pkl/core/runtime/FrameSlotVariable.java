@@ -15,4 +15,4 @@
  */
 package org.pkl.core.runtime;
 
-public record FrameSlotVariable(String name, int slot) {}
+public record FrameSlotVariable(String name, int slot, boolean isTypeParameter) {}

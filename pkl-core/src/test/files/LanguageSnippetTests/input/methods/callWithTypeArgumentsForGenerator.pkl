@@ -27,9 +27,56 @@ function forAnnotation<T>() = new Listing {
   for (i: T in List(1)) { i }
 }
 
+function forNested<T>() = new Mapping {
+  for (a in List(1, 2)) {
+    for (b in List("x")) {
+      [b as T] = a
+    }
+  }
+}
+
+function forNestedAnnotation<T>() = new Listing {
+  for (a in List(1)) {
+    for (b: T in List(a)) { b }
+  }
+}
+
+function forLambda<T>() = new Listing {
+  for (i in List(1)) {
+    List("a").map((x) -> x as T).first
+  }
+}
+
+function forIterable<T>() = new Listing {
+  // noinspection ReplaceForGeneratorWithSpread
+  for (i in List("a" as T)) { i }
+}
+
+function forKeyAnnotation<T>() = new Mapping {
+  for (k: T, v in Map(1, "a")) {
+    [k] = v
+  }
+}
+
+function forTwoTypeParams<K, V>() = new Mapping {
+  for (k: K, v: V in Map(1, "a")) {
+    [k] = v
+  }
+}
+
 a = test.catch(() -> key<Int>())
 b = test.catch(() -> forValue<Int>())
 c = test.catch(() -> forKey<Int>())
 d = test.catch(() -> forKey<String(length > 5)>())
 e = forWhen<Int>()
 f = test.catch(() -> forAnnotation<String>())
+g = test.catch(() -> forNested<Int>())
+h = test.catch(() -> forNestedAnnotation<String>())
+i = forNestedAnnotation<Int>()
+j = test.catch(() -> forLambda<Int>())
+k = forLambda<String>()
+l = test.catch(() -> forIterable<Int>())
+m = forIterable<String>()
+n = test.catch(() -> forKeyAnnotation<String>())
+o = forTwoTypeParams<Int, String>()
+p = test.catch(() -> forTwoTypeParams<String, Int>())
