@@ -31,8 +31,10 @@ class JavaCodeGeneratorsTest : AbstractTest() {
     val baseDir = testProjectDir.resolve("build/generated/java/foo/bar")
     val moduleFile = baseDir.resolve("Mod.java")
 
-    assertThat(baseDir.listDirectoryEntries().size).isEqualTo(1)
+    assertThat(baseDir.listDirectoryEntries().map { it.fileName.toString() })
+      .containsExactlyInAnyOrder("Mod.java", "package-info.java")
     assertThat(moduleFile).exists()
+    assertThat(baseDir.resolve("package-info.java").readText()).contains("@NullMarked")
 
     val text = moduleFile.readText()
 
@@ -43,7 +45,7 @@ class JavaCodeGeneratorsTest : AbstractTest() {
       text,
       """
       |public final class Mod {
-      |  public final @Nonnull Object other;
+      |  public final @Nullable Object other;
     """,
     )
 
@@ -51,9 +53,9 @@ class JavaCodeGeneratorsTest : AbstractTest() {
       text,
       """
       |  public static final class Person {
-      |    public final @Nonnull String name;
+      |    public final String name;
       |
-      |    public final @Nonnull List<Address> addresses;
+      |    public final List<@Nullable Address> addresses;
     """,
     )
 
@@ -61,7 +63,7 @@ class JavaCodeGeneratorsTest : AbstractTest() {
       text,
       """
       |  public static final class Address {
-      |    public final @Nonnull String street;
+      |    public final String street;
       |
       |    public final long zip;
     """,
@@ -85,6 +87,48 @@ class JavaCodeGeneratorsTest : AbstractTest() {
   }
 
   @Test
+  fun `no package-info if generatePackageInfo is false`() {
+    writeFile(
+      "build.gradle",
+      """
+      plugins {
+        id "java"
+        id "org.pkl-lang"
+      }
+
+      repositories {
+        mavenCentral()
+      }
+
+      dependencies {
+        implementation "javax.inject:javax.inject:1"
+        implementation "org.jspecify:jspecify:1.0.0"
+      }
+
+      pkl {
+        javaCodeGenerators {
+          configClasses {
+            sourceModules = ["mod.pkl"]
+            outputDir = file("build/generated")
+            paramsAnnotation = "javax.inject.Named"
+            generatePackageInfo = false
+            settingsModule = "pkl:settings"
+            renames = ['org': 'foo.bar']
+          }
+        }
+      }
+    """,
+    )
+    writePklFile()
+
+    runTask("compileJava")
+
+    val baseDir = testProjectDir.resolve("build/generated/java/foo/bar")
+    assertThat(baseDir.listDirectoryEntries().map { it.fileName.toString() })
+      .containsExactly("Mod.java")
+  }
+
+  @Test
   fun `is configuration cache compatible`() {
     writeBuildFile()
     writePklFile()
@@ -100,9 +144,9 @@ class JavaCodeGeneratorsTest : AbstractTest() {
       generatedModuleFile.readText(),
       "package foo.bar;",
       "public final class Mod {",
-      "public final @Nonnull Object other;",
+      "public final @Nullable Object other;",
       "public static final class Person {",
-      "public final @Nonnull String name;",
+      "public final String name;",
     )
   }
 
@@ -149,7 +193,7 @@ class JavaCodeGeneratorsTest : AbstractTest() {
 
       dependencies {
         integTestImplementation "javax.inject:javax.inject:1"
-        integTestImplementation "com.google.code.findbugs:jsr305:3.0.2"
+        integTestImplementation "org.jspecify:jspecify:1.0.0"
       }
 
       pkl {
@@ -158,7 +202,7 @@ class JavaCodeGeneratorsTest : AbstractTest() {
             sourceModules = ["mod.pkl"]
             outputDir = file("build/generated")
             paramsAnnotation = "javax.inject.Named"
-            nonNullAnnotation = "javax.annotation.Nonnull"
+            generatePackageInfo = true
             settingsModule = "pkl:settings"
             renames = ['org': 'foo.bar']
           }
@@ -191,7 +235,7 @@ class JavaCodeGeneratorsTest : AbstractTest() {
 
       dependencies {
         implementation "javax.inject:javax.inject:1"
-        implementation "com.google.code.findbugs:jsr305:3.0.2"
+        implementation "org.jspecify:jspecify:1.0.0"
       }
 
       pkl {
@@ -200,7 +244,7 @@ class JavaCodeGeneratorsTest : AbstractTest() {
             sourceModules = ["mod.pkl"]
             outputDir = file("build/generated")
             paramsAnnotation = "javax.inject.Named"
-            nonNullAnnotation = "javax.annotation.Nonnull"
+            generatePackageInfo = true
             settingsModule = "pkl:settings"
             renames = [
               'org': 'foo.bar'

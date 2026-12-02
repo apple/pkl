@@ -341,6 +341,7 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |@Deprecated
+        |@NullMarked
         |public final class DeprecatedModule {
         """
           .trimMargin()
@@ -482,6 +483,7 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |@Deprecated
+        |@NullMarked
         |public final class DeprecatedModule {
         """
           .trimMargin()
@@ -674,9 +676,9 @@ class JavaCodeGeneratorTest {
         |  public static final class Foo {
         |    public final long other;
         |
-        |    public final @NonNull Bar bar;
+        |    public final Bar bar;
         |
-        |    public Foo(@Named("other") long other, @Named("bar") @NonNull Bar bar) {
+        |    public Foo(@Named("other") long other, @Named("bar") Bar bar) {
         |      this.other = other;
         |      this.bar = bar;
         |    }
@@ -686,11 +688,11 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |  public static final class Bar {
-        |    public final @NonNull Foo foo;
+        |    public final Foo foo;
         |
-        |    public final @NonNull String other;
+        |    public final String other;
         |
-        |    public Bar(@Named("foo") @NonNull Foo foo, @Named("other") @NonNull String other) {
+        |    public Bar(@Named("foo") Foo foo, @Named("other") String other) {
         |      this.foo = foo;
         |      this.other = other;
         |    }
@@ -746,9 +748,9 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |  public static class Bar extends None {
-        |    protected final String two;
+        |    protected final @Nullable String two;
         |
-        |    public Bar(@Named("one") long one, @Named("two") String two) {
+        |    public Bar(@Named("one") long one, @Named("two") @Nullable String two) {
         |      super(one);
         |      this.two = two;
         |    }
@@ -924,7 +926,7 @@ class JavaCodeGeneratorTest {
       )
       .contains(
         """
-        |    public Bar withY(@NonNull String y) {
+        |    public Bar withY(String y) {
         |      return new Bar(x, y);
         |    }
         """
@@ -950,9 +952,9 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |public final class Mod {
-        |  public final @NonNull String pigeon;
+        |  public final String pigeon;
         |
-        |  public final @NonNull String parrot;
+        |  public final String parrot;
         """
           .trimMargin()
       )
@@ -976,9 +978,9 @@ class JavaCodeGeneratorTest {
 
     assertThat(javaCode)
       .doesNotContain("final String pigeon1")
-      .contains("final @NonNull String parrot1")
+      .contains("final String parrot1")
       .doesNotContain("final String pigeon2")
-      .contains("final @NonNull String parrot2")
+      .contains("final String parrot2")
   }
 
   @Test
@@ -1038,7 +1040,7 @@ class JavaCodeGeneratorTest {
         |   * module property comment.
         |   * can contain /* and *&#47; characters.
         |   */
-        |  public @NonNull Person getPigeon() {
+        |  public Person getPigeon() {
         """
           .trimMargin()
       )
@@ -1048,7 +1050,7 @@ class JavaCodeGeneratorTest {
         |     * class property comment.
         |     * can contain /* and *&#47; characters.
         |     */
-        |    public @NonNull String getName() {
+        |    public String getName() {
         """
           .trimMargin()
       )
@@ -1112,25 +1114,25 @@ class JavaCodeGeneratorTest {
         |
         |  public final int int32;
         |
-        |  public final @NonNull URI uri;
+        |  public final URI uri;
         """
           .trimMargin()
       )
       .contains(
         """
-        |  public final @NonNull Pair<@NonNull Short, @NonNull Integer> pair;
+        |  public final Pair<Short, Integer> pair;
         |
-        |  public final @NonNull List<@NonNull Long> list;
+        |  public final List<Long> list;
         |
-        |  public final @NonNull Set<@NonNull Long> set;
+        |  public final Set<Long> set;
         |
-        |  public final @NonNull Map<@NonNull Byte, @NonNull Short> map;
+        |  public final Map<Byte, Short> map;
         |
-        |  public final @NonNull List<@NonNull Integer> listing;
+        |  public final List<Integer> listing;
         |
-        |  public final @NonNull Map<@NonNull URI, @NonNull Short> mapping;
+        |  public final Map<URI, Short> mapping;
         |
-        |  public final Integer nullable;
+        |  public final @Nullable Integer nullable;
         """
           .trimMargin()
       )
@@ -1151,9 +1153,9 @@ class JavaCodeGeneratorTest {
         |
         |    public final int int32;
         |
-        |    public final @NonNull URI uri;
+        |    public final URI uri;
         |
-        |    public final @NonNull List<@NonNull Long> list;
+        |    public final List<Long> list;
         """
           .trimMargin()
       )
@@ -1186,20 +1188,20 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |public final class Mod {
-        |  public final @NonNull URI url;
+        |  public final URI url;
         |
-        |  public final URI nullableUrl;
+        |  public final @Nullable URI nullableUrl;
         |
-        |  public final @NonNull List<@NonNull URI> listing;
+        |  public final List<URI> listing;
         |
-        |  public final @NonNull Map<@NonNull String, @NonNull URI> mapping;
+        |  public final Map<String, URI> mapping;
         """
           .trimMargin()
       )
       .contains(
         """
         |  public static final class Foo {
-        |    public final @NonNull URI url;
+        |    public final URI url;
         """
           .trimMargin()
       )
@@ -1207,22 +1209,7 @@ class JavaCodeGeneratorTest {
 
   @Test
   fun `nullable properties`() {
-    var javaCode =
-      generateJavaCode(
-        """
-        module mod
-
-        foo: String
-        """
-          .trimIndent(),
-        JavaCodeGeneratorOptions(nonNullAnnotation = "com.example.Annotations\$NonNull"),
-      )
-
-    assertThat(javaCode)
-      .contains("import com.example.Annotations;")
-      .contains("public final @Annotations.NonNull String foo;")
-
-    javaCode =
+    val javaCode =
       generateJavaCode(
         """
         module mod
@@ -1245,19 +1232,19 @@ class JavaCodeGeneratorTest {
         |public final class Mod {
         |  public final long foo;
         |
-        |  public final Long bar;
+        |  public final @Nullable Long bar;
         |
-        |  public final Object baz;
+        |  public final @Nullable Object baz;
         |
-        |  public final @NonNull String qux;
+        |  public final String qux;
         |
-        |  public final List<@NonNull String> foo2;
+        |  public final @Nullable List<String> foo2;
         |
-        |  public final @NonNull List<String> bar2;
+        |  public final List<@Nullable String> bar2;
         |
-        |  public final @NonNull List<@NonNull String> baz2;
+        |  public final List<String> baz2;
         |
-        |  public final @NonNull List<@NonNull Long> qux2;
+        |  public final List<Long> qux2;
         """
           .trimMargin()
       )
@@ -1297,30 +1284,30 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |public final class Mod {
-        |  public final @NonNull String simple;
+        |  public final String simple;
         |
-        |  public final @NonNull String constrained;
+        |  public final String constrained;
         |
-        |  public final @NonNull List<@NonNull Long> parameterized;
+        |  public final List<Long> parameterized;
         |
-        |  public final @NonNull List<@NonNull Long> recursive1;
+        |  public final List<Long> recursive1;
         |
-        |  public final @NonNull List<@NonNull String> recursive2;
+        |  public final List<String> recursive2;
         """
           .trimMargin()
       )
       .contains(
         """
         |  public static final class Foo {
-        |    public final @NonNull String simple;
+        |    public final String simple;
         |
-        |    public final @NonNull String constrained;
+        |    public final String constrained;
         |
-        |    public final @NonNull List<@NonNull Long> parameterized;
+        |    public final List<Long> parameterized;
         |
-        |    public final @NonNull List<@NonNull Long> recursive1;
+        |    public final List<Long> recursive1;
         |
-        |    public final @NonNull List<@NonNull String> recursive2;
+        |    public final List<String> recursive2;
         """
           .trimMargin()
       )
@@ -1372,46 +1359,46 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |public final class Mod {
-        |  public final @NonNull List<@NonNull Long> res1;
+        |  public final List<Long> res1;
         |
-        |  public final @NonNull List<@NonNull List<@NonNull String>> res2;
+        |  public final List<List<String>> res2;
         |
-        |  public final @NonNull Map<@NonNull Long, @NonNull String> res3;
+        |  public final Map<Long, String> res3;
         |
-        |  public final @NonNull Map<@NonNull String, @NonNull Duration> res4;
+        |  public final Map<String, Duration> res4;
         |
-        |  public final @NonNull Map<Person, Person> res5;
+        |  public final Map<@Nullable Person, @Nullable Person> res5;
         |
-        |  public final @NonNull List<@NonNull Object> res6;
+        |  public final List<@Nullable Object> res6;
         |
-        |  public final @NonNull Map<@NonNull Object, @NonNull Object> res7;
+        |  public final Map<@Nullable Object, @Nullable Object> res7;
         |
-        |  public final @NonNull Map<@NonNull String, @NonNull Object> res8;
+        |  public final Map<String, @Nullable Object> res8;
         |
-        |  public final @NonNull Map<@NonNull Object, @NonNull Object> res9;
+        |  public final Map<@Nullable Object, @Nullable Object> res9;
         """
           .trimMargin()
       )
       .contains(
         """
         |  public static final class Foo {
-        |    public final @NonNull List<@NonNull Long> res1;
+        |    public final List<Long> res1;
         |
-        |    public final @NonNull List<@NonNull List<@NonNull String>> res2;
+        |    public final List<List<String>> res2;
         |
-        |    public final @NonNull Map<@NonNull Long, @NonNull String> res3;
+        |    public final Map<Long, String> res3;
         |
-        |    public final @NonNull Map<@NonNull String, @NonNull Duration> res4;
+        |    public final Map<String, Duration> res4;
         |
-        |    public final @NonNull Map<Person, Person> res5;
+        |    public final Map<@Nullable Person, @Nullable Person> res5;
         |
-        |    public final @NonNull List<@NonNull Object> res6;
+        |    public final List<@Nullable Object> res6;
         |
-        |    public final @NonNull Map<@NonNull Object, @NonNull Object> res7;
+        |    public final Map<@Nullable Object, @Nullable Object> res7;
         |
-        |    public final @NonNull Map<@NonNull String, @NonNull Object> res8;
+        |    public final Map<String, @Nullable Object> res8;
         |
-        |    public final @NonNull Map<@NonNull Object, @NonNull Object> res9;
+        |    public final Map<@Nullable Object, @Nullable Object> res9;
         """
           .trimMargin()
       )
@@ -1429,7 +1416,7 @@ class JavaCodeGeneratorTest {
           .trimIndent()
       )
 
-    assertThat(javaCode).compilesSuccessfully().contains("public final @NonNull String x;")
+    assertThat(javaCode).compilesSuccessfully().contains("public final String x;")
   }
 
   @Test
@@ -1468,12 +1455,12 @@ class JavaCodeGeneratorTest {
       )
 
     assertThat(javaCode)
-      .contains("public final @NonNull String v1;")
-      .contains("public final @NonNull String v2;")
-      .contains("public final @NonNull String v3;")
-      .contains("public final @NonNull String v4;")
-      .contains("public final @NonNull String v5;")
-      .contains("public final @NonNull String v6;")
+      .contains("public final String v1;")
+      .contains("public final String v2;")
+      .contains("public final String v3;")
+      .contains("public final String v4;")
+      .contains("public final String v5;")
+      .contains("public final String v6;")
   }
 
   @Test
@@ -1501,12 +1488,12 @@ class JavaCodeGeneratorTest {
       )
 
     assertThat(javaCode)
-      .contains("public final @NonNull String v1;")
-      .contains("public final @NonNull String v2;")
-      .contains("public final @NonNull String v3;")
-      .contains("public final @NonNull String v4;")
-      .contains("public final @NonNull String v5;")
-      .contains("public final @NonNull String v6;")
+      .contains("public final String v1;")
+      .contains("public final String v2;")
+      .contains("public final String v3;")
+      .contains("public final String v4;")
+      .contains("public final String v5;")
+      .contains("public final String v6;")
   }
 
   @Test
@@ -1524,7 +1511,7 @@ class JavaCodeGeneratorTest {
 
     assertThat(javaCode)
       .contains("import org.project.MyAnnotation;")
-      .contains("public Mod(@MyAnnotation(\"name\") @NonNull String name)")
+      .contains("public Mod(@MyAnnotation(\"name\") String name)")
   }
 
   @Test
@@ -1540,7 +1527,7 @@ class JavaCodeGeneratorTest {
         JavaCodeGeneratorOptions(paramsAnnotation = null),
       )
 
-    assertThat(javaCode).contains("public Mod(@NonNull String name)")
+    assertThat(javaCode).contains("public Mod(String name)")
   }
 
   @Test
@@ -1571,7 +1558,7 @@ class JavaCodeGeneratorTest {
       )
       .contains(
         """
-        |  public final @NonNull Server server;
+        |  public final Server server;
         """
           .trimMargin()
       )
@@ -1586,7 +1573,7 @@ class JavaCodeGeneratorTest {
         """
         |    public final long port;
         |
-        |    public final @NonNull List<@NonNull URI> urls;
+        |    public final List<URI> urls;
         """
           .trimMargin()
       )
@@ -1749,9 +1736,9 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |public final class Client {
-        |  public final @NonNull Library lib;
+        |  public final Library lib;
         |
-        |  public final Library. @NonNull Person parrot;
+        |  public final Library.Person parrot;
         """
           .trimMargin()
       )
@@ -1796,9 +1783,9 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |public final class Derived extends Base {
-        |  public final Base. @NonNull Person person1;
+        |  public final Base.Person person1;
         |
-        |  public final @NonNull Person2 person2;
+        |  public final Person2 person2;
         """
           .trimMargin()
       )
@@ -1845,7 +1832,7 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |public final class Derived extends Base {
-        |  public final @NonNull String v;
+        |  public final String v;
         """
           .trimMargin()
       )
@@ -2114,14 +2101,14 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |  public static final class TheClass extends OpenClass {
-        |    public final @NonNull TheFoo prop;
+        |    public final TheFoo prop;
         |
-        |    public TheClass(@Named("prop") @NonNull TheFoo prop) {
+        |    public TheClass(@Named("prop") TheFoo prop) {
         |      super(prop);
         |      this.prop = prop;
         |    }
         |
-        |    public TheClass withProp(@NonNull TheFoo prop) {
+        |    public TheClass withProp(TheFoo prop) {
         |      return new TheClass(prop);
         |    }
         """
@@ -2159,15 +2146,15 @@ class JavaCodeGeneratorTest {
       .contains(
         """
         |  public static final class TheClass extends OpenClass {
-        |    private final @NonNull TheFoo prop;
+        |    private final TheFoo prop;
         |
-        |    public TheClass(@Named("prop") @NonNull TheFoo prop) {
+        |    public TheClass(@Named("prop") TheFoo prop) {
         |      super(prop);
         |      this.prop = prop;
         |    }
         |
         |    @Override
-        |    public @NonNull TheFoo getProp() {
+        |    public TheFoo getProp() {
         |      return prop;
         |    }
         """
@@ -2201,11 +2188,13 @@ class JavaCodeGeneratorTest {
 
     files.validateContents(
       "java/x/y/z/MyModule.java" to listOf("package x.y.z;", "public final class MyModule {"),
+      "java/x/y/z/package-info.java" to listOf("@NullMarked", "package x.y.z;"),
       "$MAPPER_PREFIX/a.b.c.MyModule.properties" to
         listOf("org.pkl.config.java.mapper.a.b.c.MyModule\\#ModuleClass=x.y.z.MyModule"),
       // ---
       "java/u/v/w/RenamedModule.java" to
         listOf("package u.v.w;", "public final class RenamedModule {"),
+      "java/u/v/w/package-info.java" to listOf("@NullMarked", "package u.v.w;"),
       "$MAPPER_PREFIX/d.e.f.AnotherModule.properties" to
         listOf("org.pkl.config.java.mapper.d.e.f.AnotherModule\\#ModuleClass=u.v.w.RenamedModule"),
     )
@@ -2243,14 +2232,17 @@ class JavaCodeGeneratorTest {
 
     files.validateContents(
       "java/x/Module1.java" to listOf("package x;", "public final class Module1 {"),
+      "java/x/package-info.java" to listOf("@NullMarked", "package x;"),
       "$MAPPER_PREFIX/com.foo.bar.Module1.properties" to
         listOf("org.pkl.config.java.mapper.com.foo.bar.Module1\\#ModuleClass=x.Module1"),
       // ---
       "java/z/Module2.java" to listOf("package z;", "public final class Module2 {"),
+      "java/z/package-info.java" to listOf("@NullMarked", "package z;"),
       "$MAPPER_PREFIX/com.Module2.properties" to
         listOf("org.pkl.config.java.mapper.com.Module2\\#ModuleClass=z.Module2"),
       // ---
       "java/w/org/baz/Module3.java" to listOf("package w.org.baz;", "public final class Module3 {"),
+      "java/w/org/baz/package-info.java" to listOf("@NullMarked", "package w.org.baz;"),
       "$MAPPER_PREFIX/org.baz.Module3.properties" to
         listOf("org.pkl.config.java.mapper.org.baz.Module3\\#ModuleClass=w.org.baz.Module3"),
     )
@@ -2304,6 +2296,7 @@ class JavaCodeGeneratorTest {
 
     files.validateContents(
       "java/com/foo/x/Module1.java" to listOf("package com.foo.x;", "public final class Module1 {"),
+      "java/com/foo/x/package-info.java" to listOf("@NullMarked", "package com.foo.x;"),
       "$MAPPER_PREFIX/org.foo.Module1.properties" to
         listOf(
           "org.pkl.config.java.mapper.org.foo.Module1\\#ModuleClass=com.foo.x.Module1",
@@ -2315,20 +2308,22 @@ class JavaCodeGeneratorTest {
           "package org.bar;",
           "import com.foo.x.Module1;",
           "public final class RenamedModule {",
-          "public final Module1. @NonNull Person owner;",
+          "public final Module1.Person owner;",
         ),
+      "java/org/bar/package-info.java" to listOf("@NullMarked", "package org.bar;"),
       "$MAPPER_PREFIX/org.bar.Module2.properties" to
         listOf(
           "org.pkl.config.java.mapper.org.bar.Module2\\#ModuleClass=org.bar.RenamedModule",
           "org.pkl.config.java.mapper.org.bar.Module2\\#Group=org.bar.RenamedModule${'$'}Group",
         ),
       // ---
+      "java/com/baz/a/b/package-info.java" to listOf("@NullMarked", "package com.baz.a.b;"),
       "java/com/baz/a/b/Module3.java" to
         listOf(
           "package com.baz.a.b;",
           "import org.bar.RenamedModule;",
           "public final class Module3 {",
-          "public final RenamedModule. @NonNull Group owner;",
+          "public final RenamedModule.Group owner;",
         ),
       "$MAPPER_PREFIX/org.baz.Module3.properties" to
         listOf(
@@ -2364,11 +2359,13 @@ class JavaCodeGeneratorTest {
     files.validateContents(
       "java/x/y/z/renamed_module.java" to
         listOf("package x.y.z;", "public final class renamed_module {"),
+      "java/x/y/z/package-info.java" to listOf("@NullMarked", "package x.y.z;"),
       "$MAPPER_PREFIX/a.b.c.MyModule.properties" to
         listOf("org.pkl.config.java.mapper.a.b.c.MyModule\\#ModuleClass=x.y.z.renamed_module"),
       // ---
       "java/u/v/w/Lower_module.java" to
         listOf("package u.v.w;", "public final class Lower_module {"),
+      "java/u/v/w/package-info.java" to listOf("@NullMarked", "package u.v.w;"),
       "$MAPPER_PREFIX/d.e.f.lower_module.properties" to
         listOf("org.pkl.config.java.mapper.d.e.f.lower_module\\#ModuleClass=u.v.w.Lower_module"),
     )
@@ -2432,6 +2429,144 @@ class JavaCodeGeneratorTest {
       )
 
     assertThat(javaCode).compilesSuccessfully().contains("*&#47;")
+  }
+
+  @Test
+  fun `generates package-info with NullMarked annotation`() {
+    val files =
+      JavaCodeGeneratorOptions()
+        .generateFiles(
+          "mod1.pkl" to
+            """
+            module my.pkg.Mod1
+
+            foo: String
+            """
+              .trimIndent()
+        )
+
+    assertThat(files["java/my/pkg/package-info.java"])
+      .isEqualTo(
+        """
+        @NullMarked
+        package my.pkg;
+
+        import org.jspecify.annotations.NullMarked;
+
+        """
+          .trimIndent()
+      )
+  }
+
+  @Test
+  fun `package-info compiles together with generated classes`() {
+    val files =
+      JavaCodeGeneratorOptions()
+        .generateFiles(
+          "mod1.pkl" to
+            """
+            module my.pkg.Mod1
+
+            foo: String
+            bar: String?
+            """
+              .trimIndent()
+        )
+
+    val classes =
+      InMemoryJavaCompiler.compile(
+        files.filterKeys { it.endsWith(".java") }.mapKeys { it.key.removePrefix("java") }
+      )
+    assertThat(classes).containsKey("my.pkg.Mod1")
+    assertThat(classes).containsKey("my.pkg.package-info")
+  }
+
+  @Test
+  fun `no package-info if generatePackageInfo is false`() {
+    val files =
+      JavaCodeGeneratorOptions(generatePackageInfo = false)
+        .generateFiles(
+          "mod1.pkl" to
+            """
+            module my.pkg.Mod1
+
+            foo: String
+            bar: String?
+            """
+              .trimIndent()
+        )
+
+    assertThat(files.keys).noneMatch { it.endsWith("package-info.java") }
+    assertThat(files).containsKey("java/my/pkg/Mod1.java")
+    // nullable types are still annotated
+    assertThat(files.getValue("java/my/pkg/Mod1.java"))
+      .contains("public final @Nullable String bar;")
+  }
+
+  @Test
+  fun `module in unnamed package is annotated with NullMarked instead of package-info`() {
+    val files =
+      JavaCodeGeneratorOptions()
+        .generateFiles(
+          "mod1.pkl" to
+            """
+            module Mod1
+
+            foo: String?
+            """
+              .trimIndent()
+        )
+
+    assertThat(files.keys).noneMatch { it.endsWith("package-info.java") }
+    assertThat(files.getValue("java/Mod1.java")).contains("@NullMarked\npublic final class Mod1 {")
+
+    val withoutPackageInfo =
+      JavaCodeGeneratorOptions(generatePackageInfo = false)
+        .generateFiles(
+          "mod1.pkl" to
+            """
+            module Mod1
+
+            foo: String?
+            """
+              .trimIndent()
+        )
+    assertThat(withoutPackageInfo.getValue("java/Mod1.java")).doesNotContain("NullMarked")
+  }
+
+  @Test
+  fun `nullable types are annotated with JSpecify Nullable`() {
+    val javaCode =
+      generateJavaCode(
+        """
+        module my.mod
+
+        class Other {}
+
+        str: String?
+        int: Int?
+        any: Any?
+        list: List<String?>
+        map: Map<String?, Int?>?
+        other: Other?
+        bytes: Bytes?
+        nonNull: String
+        """
+          .trimIndent()
+      )
+
+    assertThat(javaCode)
+      .compilesSuccessfully()
+      .contains("import org.jspecify.annotations.Nullable;")
+      .contains("public final @Nullable String str;")
+      .contains("public final @Nullable Long _int;")
+      .contains("public final @Nullable Object any;")
+      .contains("public final List<@Nullable String> list;")
+      .contains("public final @Nullable Map<@Nullable String, @Nullable Long> map;")
+      .contains("public final @Nullable Other other;")
+      .contains("public final byte @Nullable [] bytes;")
+      .contains("public final String nonNull;")
+      .doesNotContain("@NonNull")
   }
 
   private fun Map<String, String>.validateContents(

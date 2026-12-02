@@ -24,7 +24,14 @@ Ready when you need them.
 
 Things to watch out for when upgrading.
 
-=== XXX
+=== Java code generator: JSpecify is now required
+
+The Java code generator now annotates nullable types with `@org.jspecify.annotations.Nullable` instead of annotating non-null types with `@org.jspecify.annotations.NonNull`, and generates a `package-info.java` file with `@org.jspecify.annotations.NullMarked` for each package (https://github.com/apple/pkl/issues/811[#811]).
+As a result, the JSpecify library (`org.jspecify:jspecify`) is now a required dependency of the generated code.
+
+The `--non-null-annotation` CLI option, the `nonNullAnnotation` Gradle property, and the `nonNullAnnotation` property of `org.pkl.codegen.java.CliJavaCodeGeneratorOptions` and `org.pkl.codegen.java.JavaCodeGeneratorOptions` have been removed.
+
+To skip generating `package-info.java` files, use the new `--no-package-info` CLI option, the `generatePackageInfo` Gradle property, or the `generatePackageInfo` property of the Java and Kotlin options classes.
 
 == Miscellaneous [small]#🐸#
 

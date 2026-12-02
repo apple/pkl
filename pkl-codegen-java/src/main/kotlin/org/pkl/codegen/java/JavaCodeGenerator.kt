@@ -78,15 +78,6 @@ data class JavaCodeGeneratorOptions(
   val paramsAnnotation: String? =
     if (generateSpringBootConfig) null else "org.pkl.config.java.mapper.Named",
 
-  /**
-   * Fully qualified name of the annotation type to use for annotating non-null types.
-   *
-   * The specified annotation type must have a [java.lang.annotation.Target] of
-   * [java.lang.annotation.ElementType.TYPE_USE] or the generated code may not compile. If set to
-   * `null`, `org.pkl.config.java.mapper.NonNull` will be used.
-   */
-  val nonNullAnnotation: String? = null,
-
   /** Whether to generate classes that implement [java.io.Serializable]. */
   val implementSerializable: Boolean = false,
 
@@ -106,6 +97,16 @@ data class JavaCodeGeneratorOptions(
    * modules.
    */
   val springBootConfigurationProperties: Map<String, String> = emptyMap(),
+
+  /**
+   * Whether to generate a `package-info.java` file that marks the package of each generated class
+   * with `@org.jspecify.annotations.NullMarked`.
+   *
+   * Types that are nullable in Pkl are annotated with `@org.jspecify.annotations.Nullable`,
+   * regardless of this setting. Only set this to `false` if the packages of the generated classes
+   * are marked as null-marked in some other way.
+   */
+  val generatePackageInfo: Boolean = true,
 ) {
   init {
     for (value in springBootConfigurationProperties.values) {
@@ -165,7 +166,41 @@ class JavaCodeGenerator(
 
   val output: Map<String, String>
     get() {
-      return mapOf(javaFileName to javaFile, propertyFileName to propertiesFile)
+      val packageInfo = packageInfoFile
+      return if (packageInfo == null) {
+        mapOf(javaFileName to javaFile, propertyFileName to propertiesFile)
+      } else {
+        mapOf(
+          javaFileName to javaFile,
+          packageInfoFileName to packageInfo,
+          propertyFileName to propertiesFile,
+        )
+      }
+    }
+
+  /**
+   * The contents of `package-info.java`, which marks the package of the generated module class as
+   * null-marked, or `null` if no such file should be generated.
+   *
+   * Java does not allow a `package-info.java` for the unnamed package. In that case, the
+   * null-marked annotation is placed on the generated module class instead.
+   */
+  private val packageInfoFile: String?
+    get() {
+      val (packageName, _) = nameMapper.map(schema.moduleName)
+      if (!codegenOptions.generatePackageInfo || packageName.isEmpty()) return null
+      return buildString {
+        append("@NullMarked\n")
+        append("package ").append(packageName).append(";\n")
+        append("\n")
+        append("import org.jspecify.annotations.NullMarked;\n")
+      }
+    }
+
+  private val packageInfoFileName: String
+    get() {
+      val (packageName, _) = nameMapper.map(schema.moduleName)
+      return "java/${packageName.replace('.', '/')}/package-info.java"
     }
 
   private val propertyFileName: String
@@ -185,17 +220,11 @@ class JavaCodeGenerator(
         .toString()
     }
 
-  private val nonNullAnnotation: AnnotationSpec
-    get() {
-      val annotation = codegenOptions.nonNullAnnotation
-      val className =
-        if (annotation == null) {
-          ClassName.get("org.jspecify.annotations", "NonNull")
-        } else {
-          toClassName(annotation)
-        }
-      return AnnotationSpec.builder(className).build()
-    }
+  private val nullableAnnotation: AnnotationSpec =
+    AnnotationSpec.builder(ClassName.get("org.jspecify.annotations", "Nullable")).build()
+
+  /** Pkl's `Any` and `unknown` types include `null`. */
+  private val nullableObject: TypeName = OBJECT.annotated(nullableAnnotation)
 
   private val javaFileName: String
     get() {
@@ -218,6 +247,10 @@ class JavaCodeGenerator(
 
       val pModuleClass = schema.moduleClass
       val moduleClass = generateTypeSpec(pModuleClass, schema)
+      if (codegenOptions.generatePackageInfo && nameMapper.map(schema.moduleName).first.isEmpty()) {
+        // there is no such thing as a `package-info.java` for the unnamed package
+        moduleClass.addAnnotation(ClassName.get("org.jspecify.annotations", "NullMarked"))
+      }
 
       for (pClass in schema.classes.values) {
         moduleClass.addType(generateTypeSpec(pClass, schema).build())
@@ -789,7 +822,8 @@ class JavaCodeGenerator(
 
   private fun PType.toJavaPoetName(nullable: Boolean = false, boxed: Boolean = false): TypeName =
     when (this) {
-      PType.UNKNOWN -> OBJECT.nullableIf(nullable)
+      // `unknown` and `Any` include `null`
+      PType.UNKNOWN -> nullableObject
       PType.NOTHING -> TypeName.VOID
       PType.MODULE,
       PType.THIS ->
@@ -801,7 +835,7 @@ class JavaCodeGenerator(
       is PType.Class -> {
         // if in doubt, spell it out
         when (val classInfo = pClass.info) {
-          PClassInfo.Any -> OBJECT
+          PClassInfo.Any -> nullableObject
           PClassInfo.Typed,
           PClassInfo.Dynamic -> OBJECT.nullableIf(nullable)
           PClassInfo.Boolean -> TypeName.BOOLEAN.boxIf(boxed).nullableIf(nullable)
@@ -812,17 +846,17 @@ class JavaCodeGenerator(
           PClassInfo.Float -> TypeName.DOUBLE.boxIf(boxed).nullableIf(nullable)
           PClassInfo.Duration -> DURATION.nullableIf(nullable)
           PClassInfo.DataSize -> DATA_SIZE.nullableIf(nullable)
-          PClassInfo.Bytes -> ArrayTypeName.of(TypeName.BYTE)
+          PClassInfo.Bytes -> ArrayTypeName.of(TypeName.BYTE).nullableIf(nullable)
           PClassInfo.Pair ->
             ParameterizedTypeName.get(
                 PAIR,
                 if (typeArguments.isEmpty()) {
-                  OBJECT
+                  nullableObject
                 } else {
                   typeArguments[0].toJavaPoetTypeArgumentName()
                 },
                 if (typeArguments.isEmpty()) {
-                  OBJECT
+                  nullableObject
                 } else {
                   typeArguments[1].toJavaPoetTypeArgumentName()
                 },
@@ -832,7 +866,7 @@ class JavaCodeGenerator(
             ParameterizedTypeName.get(
                 COLLECTION,
                 if (typeArguments.isEmpty()) {
-                  OBJECT
+                  nullableObject
                 } else {
                   typeArguments[0].toJavaPoetTypeArgumentName()
                 },
@@ -843,7 +877,7 @@ class JavaCodeGenerator(
             ParameterizedTypeName.get(
                 LIST,
                 if (typeArguments.isEmpty()) {
-                  OBJECT
+                  nullableObject
                 } else {
                   typeArguments[0].toJavaPoetTypeArgumentName()
                 },
@@ -854,7 +888,7 @@ class JavaCodeGenerator(
             ParameterizedTypeName.get(
                 SET,
                 if (typeArguments.isEmpty()) {
-                  OBJECT
+                  nullableObject
                 } else {
                   typeArguments[0].toJavaPoetTypeArgumentName()
                 },
@@ -865,12 +899,12 @@ class JavaCodeGenerator(
             ParameterizedTypeName.get(
                 MAP,
                 if (typeArguments.isEmpty()) {
-                  OBJECT
+                  nullableObject
                 } else {
                   typeArguments[0].toJavaPoetTypeArgumentName()
                 },
                 if (typeArguments.isEmpty()) {
-                  OBJECT
+                  nullableObject
                 } else {
                   typeArguments[1].toJavaPoetTypeArgumentName()
                 },
@@ -940,8 +974,7 @@ class JavaCodeGenerator(
     }
 
   private fun TypeName.nullableIf(isNullable: Boolean): TypeName =
-    if (isPrimitive && isNullable) box()
-    else if (isPrimitive || isNullable) this else annotated(nonNullAnnotation)
+    if (isNullable) (if (isPrimitive) box() else this).annotated(nullableAnnotation) else this
 
   private fun TypeName.boxIf(shouldBox: Boolean): TypeName = if (shouldBox) box() else this
 

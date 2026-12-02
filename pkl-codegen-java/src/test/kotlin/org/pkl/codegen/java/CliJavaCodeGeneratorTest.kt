@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -74,13 +74,25 @@ class CliJavaCodeGeneratorTest {
 
     val moduleJavaFiles = javaDir.resolve("org").listDirectoryEntries()
     assertThat(moduleJavaFiles.map { it.fileName.toString() })
-      .containsExactlyInAnyOrder("Mod1.java", "Mod2.java")
+      .containsExactlyInAnyOrder("Mod1.java", "Mod2.java", "package-info.java")
+
+    assertThat(javaDir.resolve("org/package-info.java").readString())
+      .isEqualTo(
+        """
+        @NullMarked
+        package org;
+
+        import org.jspecify.annotations.NullMarked;
+
+        """
+          .trimIndent()
+      )
 
     val module1JavaFile = javaDir.resolve("org/Mod1.java")
     assertContains(
       """
       |public class Mod1 {
-      |  public final @NonNull Person pigeon;
+      |  public final Person pigeon;
     """,
       module1JavaFile.readString(),
     )
@@ -89,7 +101,7 @@ class CliJavaCodeGeneratorTest {
     assertContains(
       """
       |public final class Mod2 extends Mod1 {
-      |  public final Mod1. @NonNull Person parrot;
+      |  public final Mod1.Person parrot;
     """,
       module2JavaFile.readString(),
     )
@@ -165,9 +177,9 @@ class CliJavaCodeGeneratorTest {
     assertContains(
       """
       |public final class Mod2 {
-      |  public final Mod1. @NonNull Person person1;
+      |  public final Mod1.Person person1;
       |
-      |  public final @NonNull Person person2;
+      |  public final Person person2;
       """,
       module2JavaFile.readString(),
     )
@@ -241,7 +253,7 @@ class CliJavaCodeGeneratorTest {
       assertContains(
         """
         |  public static final class Person {
-        |    public final @NonNull String name;
+        |    public final String name;
         """,
         it,
       )
@@ -258,7 +270,7 @@ class CliJavaCodeGeneratorTest {
       assertContains(
         """
         |  public static final class Group {
-        |    public final Module1. @NonNull Person owner;
+        |    public final Module1.Person owner;
         """,
         it,
       )
@@ -275,11 +287,47 @@ class CliJavaCodeGeneratorTest {
       assertContains(
         """
         |  public static final class Supergroup {
-        |    public final Module2. @NonNull Group owner;
+        |    public final Module2.Group owner;
         """,
         it,
       )
     }
+  }
+
+  @Test
+  fun `no package-info`(@TempDir tempDir: Path) {
+    val module =
+      PklModule(
+        "org.mod1",
+        """
+      module org.mod1
+
+      name: String
+      nickname: String?
+      """,
+      )
+
+    val pklFile = module.writeToDisk(tempDir.resolve("org/mod1.pkl"))
+    val outputDir = tempDir.resolve("output")
+
+    CliJavaCodeGenerator(
+        CliJavaCodeGeneratorOptions(
+          CliBaseOptions(listOf(pklFile.toUri())),
+          outputDir,
+          generatePackageInfo = false,
+        )
+      )
+      .run()
+
+    val javaDir = outputDir.resolve("java/org")
+    assertThat(javaDir.listDirectoryEntries().map { it.fileName.toString() })
+      .containsExactly("Mod1.java")
+
+    // nullable types are still annotated
+    assertContains(
+      "public final @Nullable String nickname;",
+      javaDir.resolve("Mod1.java").readString(),
+    )
   }
 
   private fun assertContains(part: String, code: String) {
