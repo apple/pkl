@@ -3168,6 +3168,16 @@ external class List<out Element> extends Collection<Element> {
   external function startsWith(coll: Collection<Any>): Boolean
   external function endsWith(coll: Collection<Any>): Boolean
 
+  /// Returns the elements of this list that do not occur in [other].
+  /// Preserves the order and duplicates of the remaining elements.
+  ///
+  /// Facts:
+  /// ```
+  /// List(1, 2, 1, 3).difference(List(2)) == List(1, 1, 3)
+  /// ```
+  @Since { version = "0.34.0" }
+  external function difference(other: List): List<Element>
+
   external function split(index: Int): Pair<List<Element>, List<Element>>
   external function splitOrNull(index: Int): Pair<List<Element>, List<Element>>?
   external function partition(predicate: (Element) -> Boolean): Pair<List<Element>, List<Element>>
