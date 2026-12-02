@@ -473,16 +473,17 @@ public final class UrlParser {
 
   /**
    * Whether {@code input} is an absolute URL that is already written the way RFC 3986 spells one
-   * out. Backs {@code String.isValidUrl}.
+   * out, or the way {@link java.net.URI} does. Backs {@code String.isValidUrl}, and with it {@code
+   * pkl.base#Uri}.
    *
    * <p>This is stricter than {@link #parse}, which is lenient in the two ways text taken from the
    * outside world usually needs it to be:
    *
    * <ul>
    *   <li>a relative reference, such as {@code ./foo}, parses but is not a URL
-   *   <li>nothing is encoded here, so a character that its component cannot hold literally has to
-   *       already be percent-encoded: {@code http://example.com/some path} is not a URL, but {@code
-   *       http://example.com/some%20path} is
+   *   <li>nothing is encoded here, so a character that its component cannot hold literally, and
+   *       that is not other, has to already be percent-encoded: {@code http://example.com/some
+   *       path} is not a URL, but {@code http://example.com/some%20path} is
    * </ul>
    */
   public static boolean isValidUrl(String input) {
@@ -491,11 +492,19 @@ public final class UrlParser {
     }
     var parsed = success.url();
     return parsed.scheme() != null
-        && (parsed.userInfo() == null || isValidUserInfo(parsed.userInfo()))
-        && (parsed.host() == null || isValidHost(parsed.host()))
-        && isValidPath(parsed.path(), true, parsed.host() != null)
-        && (parsed.query() == null || isValidQueryOrFragment(parsed.query()))
-        && (parsed.fragment() == null || isValidQueryOrFragment(parsed.fragment()));
+        && holdsOnly(parsed.userInfo(), PercentEncoder.USERINFO)
+        // an IP literal has already been validated in full
+        && (parsed.host() == null
+            || isIpLiteral(parsed.host())
+            || holdsOnly(parsed.host(), PercentEncoder.REG_NAME))
+        && holdsOnly(parsed.path(), PercentEncoder.PATH)
+        && holdsOnly(parsed.query(), PercentEncoder.QUERY_OR_FRAGMENT)
+        && holdsOnly(parsed.fragment(), PercentEncoder.QUERY_OR_FRAGMENT);
+  }
+
+  private static boolean holdsOnly(@Nullable String component, IntPredicate allowed) {
+    return component == null
+        || PercentEncoder.isEncoded(component, allowed.or(PercentEncoder::isOther));
   }
 
   /** Whether {@code input} is a scheme. Unlike parsing, the trailing {@code :} is not accepted. */

@@ -6,6 +6,7 @@ import "pkl:reflect"
 import ".../input-helper/analyze/a.pkl"
 import ".../input-helper/analyze/cyclicalA.pkl"
 import ".../input-helper/analyze/globImport.pkl"
+import "../../input-helper/nonAscii/täst.pkl"
 
 examples {
   ["basic"] {
@@ -19,6 +20,9 @@ examples {
   }
   ["packages"] {
     analyze.importGraph(Set("package://localhost:0/birds@0.5.0#/Bird.pkl"))
+  }
+  ["non-ASCII module URI"] {
+    analyze.importGraph(Set(reflect.Module(täst).uri)).imports
   }
 }
 

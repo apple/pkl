@@ -58,4 +58,8 @@ examples {
   ["absolute URI scheme with plus"] {
     module.catch(() -> read("foo+bar///?baz=buz"))
   }
+
+  ["URI with non-ASCII characters is a Uri"] {
+    read("../../input-helper/nonAscii/täst.pkl").uri is Uri
+  }
 }

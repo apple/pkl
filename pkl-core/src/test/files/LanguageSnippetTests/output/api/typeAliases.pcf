@@ -6,6 +6,10 @@ res5 = 4294967295
 res6 = -2147483648
 res7 = 9223372036854775807
 res8 = "https://apple.com"
+res8c = "https://de.wikipedia.org/wiki/Größe"
+res8d = "https://bücher.example/"
+res8e = "https://example.com/?q=Größe#Größe"
+res8f = "https://jösé@example.com/"
 res8b = 42
 good {
   res9 = 255

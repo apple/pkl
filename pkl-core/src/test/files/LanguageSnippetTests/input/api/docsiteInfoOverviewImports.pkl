@@ -1,0 +1,3 @@
+amends "pkl:DocsiteInfo"
+
+import "../../input-helper/nonAscii/täst.pkl"

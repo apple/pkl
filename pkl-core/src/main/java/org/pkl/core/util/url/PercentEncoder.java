@@ -64,6 +64,14 @@ public final class PercentEncoder {
     return isUnreserved(c) || isSubDelim(c) || c == ':' || c == '@';
   }
 
+  /**
+   * Whether {@code c} is an <em>other</em> character according to {@link java.net.URI}: one outside
+   * US-ASCII that is neither a control nor a space character.
+   */
+  static boolean isOther(int c) {
+    return c > 0x7F && !Character.isISOControl(c) && !Character.isSpaceChar(c);
+  }
+
   static boolean isAlpha(int c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
   }

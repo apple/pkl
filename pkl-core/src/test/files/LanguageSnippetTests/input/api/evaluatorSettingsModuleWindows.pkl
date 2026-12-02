@@ -73,6 +73,10 @@ examples {
     resolve("file:///C:/path/to/dir%20with%20spaces/PklProject", "foo/bar")
   }
 
+  ["enclosing URI has non-ASCII characters"] {
+    resolve("file:///C:/path/to/täst/PklProject", "foo/bar")
+  }
+
   ["relative path with dot segments"] {
     resolve("file:///C:/path/to/dir/PklProject", "../my/module/path")
   }

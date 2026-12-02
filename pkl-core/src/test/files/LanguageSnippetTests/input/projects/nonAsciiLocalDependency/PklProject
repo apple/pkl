@@ -1,0 +1,5 @@
+amends "pkl:Project"
+
+dependencies {
+  ["dep"] = import("../nonAsciiLocalDependency-täst/PklProject")
+}

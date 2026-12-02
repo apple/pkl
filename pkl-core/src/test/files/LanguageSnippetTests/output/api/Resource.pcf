@@ -39,4 +39,7 @@ examples {
   ["absolute URI scheme with plus"] {
     "Cannot find resource `foo+bar///?baz=buz`."
   }
+  ["URI with non-ASCII characters is a Uri"] {
+    true
+  }
 }

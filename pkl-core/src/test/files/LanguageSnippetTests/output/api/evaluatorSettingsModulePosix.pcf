@@ -30,6 +30,9 @@ examples {
   ["enclosing URI has spaces"] {
     "/path/to/dir with spaces/foo/bar"
   }
+  ["enclosing URI has non-ASCII characters"] {
+    "/path/to/täst/foo/bar"
+  }
   ["relative path with dot segments"] {
     "/path/to/my/module/path"
   }

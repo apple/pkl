@@ -53,8 +53,15 @@ facts {
 
     // nothing is encoded
     !"http://example.com/some path".isValidUrl
-    !"https://example.com/münchen?q=café".isValidUrl
     "https://example.com/m%C3%BCnchen?q=caf%C3%A9".isValidUrl
+
+    // as in `java.net.URI`, a non-ASCII character doesn't need to be encoded, unless it is a
+    // control or a space character
+    "https://example.com/münchen?q=café".isValidUrl
+    !"https://example.com/a\u{A0}b".isValidUrl
+    !"https://example.com/a\u{85}b".isValidUrl
+    !"hëttp://example.com/".isValidUrl
+    !"http://[::ä]/".isValidUrl
 
     // whatever the parser of `pkl:net` rejects is rejected here too
     !"https://example.com:port/".isValidUrl

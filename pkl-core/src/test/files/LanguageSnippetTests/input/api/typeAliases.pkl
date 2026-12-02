@@ -12,6 +12,10 @@ res6: Int32 = -2147483648
 res7: UInt = 9223372036854775807
 
 res8: Uri = "https://apple.com"
+res8c: Uri = "https://de.wikipedia.org/wiki/Größe"
+res8d: Uri = "https://bücher.example/"
+res8e: Uri = "https://example.com/?q=Größe#Größe"
+res8f: Uri = "https://jösé@example.com/"
 
 res8b: NonNull = 42
 

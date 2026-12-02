@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "resolvedDependencies": {
+    "package://localhost:0/dep@1": {
+      "type": "local",
+      "uri": "projectpackage://localhost:0/dep@1.0.0",
+      "path": "../nonAsciiLocalDependency-täst/"
+    }
+  }
+}

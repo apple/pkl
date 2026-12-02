@@ -76,4 +76,9 @@ examples {
       }
     }
   }
+  ["non-ASCII module URI"] {
+    new {
+      ["file:///$snippetsDir/input-helper/nonAscii/täst.pkl"] {}
+    }
+  }
 }

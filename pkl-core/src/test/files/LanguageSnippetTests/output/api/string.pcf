@@ -40,6 +40,10 @@ facts {
     true
     true
     true
+    true
+    true
+    true
+    true
   }
   ["lastIndex"] {
     true

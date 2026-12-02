@@ -51,6 +51,9 @@ examples {
   ["enclosing URI has spaces"] {
     #"C:\path\to\dir with spaces\foo\bar"#
   }
+  ["enclosing URI has non-ASCII characters"] {
+    #"C:\path\to\täst\foo\bar"#
+  }
   ["relative path with dot segments"] {
     #"C:\path\to\my\module\path"#
   }

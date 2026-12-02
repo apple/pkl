@@ -969,6 +969,9 @@ alias {
             Tells if this is a valid absolute URL according to
             [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
             
+            Also accepts an [IRI](https://www.rfc-editor.org/rfc/rfc3987). A non-ASCII character that
+            is neither a control nor a space character may also appear without being percent-encoded.
+            
             Stricter than [net.Url()], which also parses a relative reference, and which percent-encodes
             whatever cannot appear literally in a URL component.
             
@@ -976,6 +979,7 @@ alias {
             ```
             "https://example.com/a?q=1#f".isValidUrl
             "mailto:user@example.com".isValidUrl
+            "https://example.com/Größe".isValidUrl
             !"./foo".isValidUrl
             !"http://example.com/some path".isValidUrl
             ```
@@ -1364,6 +1368,9 @@ alias {
             Tells if this is a valid absolute URL according to
             [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
             
+            Also accepts an [IRI](https://www.rfc-editor.org/rfc/rfc3987). A non-ASCII character that
+            is neither a control nor a space character may also appear without being percent-encoded.
+            
             Stricter than [net.Url()], which also parses a relative reference, and which percent-encodes
             whatever cannot appear literally in a URL component.
             
@@ -1371,6 +1378,7 @@ alias {
             ```
             "https://example.com/a?q=1#f".isValidUrl
             "mailto:user@example.com".isValidUrl
+            "https://example.com/Größe".isValidUrl
             !"./foo".isValidUrl
             !"http://example.com/some path".isValidUrl
             ```
