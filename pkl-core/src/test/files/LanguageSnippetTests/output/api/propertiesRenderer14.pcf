@@ -1,0 +1,5 @@
+res1 = """
+  friends = barn owl, parrot
+  
+  """
+res2 = "Cannot render value of type `Listing` as Properties. Value: new Listing { \"barn owl\"; \"parrot\" }"

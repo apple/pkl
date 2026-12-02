@@ -1,0 +1,8 @@
+import "pkl:test"
+
+// A Dynamic with computed elements that amends another Dynamic is converted to a Listing too.
+local birds = new Dynamic { for (name in List("barn owl", "parrot")) { name } } { kind = "bird" }
+
+res1 = new PropertiesRenderer { converters { [Listing] = (it) -> it.join(", ") } }
+  .renderDocument(new Dynamic { friends = birds })
+res2 = test.catch(() -> new PropertiesRenderer {}.renderDocument(new Dynamic { friends = birds }))
