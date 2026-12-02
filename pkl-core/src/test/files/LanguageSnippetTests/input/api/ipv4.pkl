@@ -14,7 +14,8 @@ facts {
     "0.0.0.0" is net.Ipv4AddressString
     "127.0.0.1" is net.Ipv4AddressString
     "1.1.1.1" is net.Ipv4AddressString
-    "000.000.000.000" is net.Ipv4AddressString
+    !("000.000.000.000" is net.Ipv4AddressString)
+    !("010.001.001.001" is net.Ipv4AddressString)
     "255.255.255.255" is net.Ipv4AddressString
     !("0000.0.0.0" is net.Ipv4AddressString)
     !("256.0.0.0" is net.Ipv4AddressString)
@@ -56,6 +57,7 @@ facts {
     !("" is net.Ipv4AddressPortString)
     !("0.0.0.0:a" is net.Ipv4AddressPortString)
     !("[0.0.0.0]:1" is net.Ipv4AddressPortString)
+    !("127.0.0.1:70000" is net.Ipv6AddressPortString)
   }
   ["Ipv4Address()"] {
     net.Ipv4Address("127.0.0.1").bytes == Bytes(0x7F, 0, 0, 1)
@@ -63,6 +65,12 @@ facts {
     net.Ipv4Address("255.255.255.255").bytes == Bytes(0xFF, 0xFF, 0xFF, 0xFF)
     net.Ipv4Address("126.127.128.129").bytes == Bytes(0x7E, 0x7F, 0x80, 0x81)
     net.Ipv4Address("172.16.254.1").bytes == Bytes(0xAC, 0x10, 0xFE, 0x01)
+  }
+  ["Ipv4Network.contains()"] {
+    net.Ipv4Network("10.0.0.0/16").contains(net.Ipv4Address("10.0.5.0"))
+    !net.Ipv4Network("10.0.5.0/24").contains(net.Ipv4Address("10.0.0.0"))
+    net.Ipv4Network("0.0.0.0/0").contains(net.Ipv4Address("0.0.0.0"))
+    net.Ipv4Network("0.0.0.0/0").contains(net.Ipv4Address("255.255.255.255"))
   }
   ["Ipv4Network.containsNetwork()"] {
     net.Ipv4Network("10.0.0.0/16").containsNetwork(net.Ipv4Network("10.0.5.0/24")) // narrower prefix inside wider
@@ -115,5 +123,18 @@ facts {
   }
   ["Ipv4CidrString can't contain unicode digits in the suffix"] {
     !("10.0.0.0/\u{FF11}" is net.Ipv4CidrString)
+  }
+}
+
+examples {
+  ["Ipv4Network.subdivideTo()"] {
+    net.Ipv4Network("10.0.0.0/8").subdivideTo(8).map((n) -> n.toString())
+    net.Ipv4Network("10.2.0.0/8").subdivideTo(8).map((n) -> n.toString())
+    net.Ipv4Network("10.0.0.0/8").subdivideTo(10).map((n) -> n.toString())
+    net.Ipv4Network("10.2.0.0/8").subdivideTo(10).map((n) -> n.toString())
+  }
+  ["Ipv4Network.rangeTo()"] {
+    net.Ipv4Address("127.255.255.254").rangeTo(net.Ipv4Address("128.0.0.1")).length
+    net.Ipv4Address("255.255.255.254").rangeTo(net.Ipv4Address("255.255.255.255")).length
   }
 }
