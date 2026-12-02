@@ -207,6 +207,7 @@ import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.stdlib.LanguageAwareNode;
 import org.pkl.core.stdlib.registry.ExternalMemberRegistry;
 import org.pkl.core.stdlib.registry.MemberRegistryFactory;
+import org.pkl.core.util.ArrayUtils;
 import org.pkl.core.util.CollectionUtils;
 import org.pkl.core.util.EconomicMaps;
 import org.pkl.core.util.ErrorMessages;
@@ -1361,7 +1362,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
           frameDescriptorBuilder.addSlot(
               FrameSlotKind.Illegal,
               toIdentifier(par.getIdentifier().getValue()),
-              LetExpressionScope.LET_BINDING_SLOT);
+              LetExpressionScope.LET_BINDING_SLOT,
+              false);
     }
     var bindingExpr = visitExpr(letExpr.getBindingExpr());
     var t = typeNode;
@@ -1609,12 +1611,11 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     return symbolTable
         .getCurrentScope()
         .frameDescriptorBuilder
-        .addSlot(FrameSlotKind.Illegal, toIdentifier(name), null);
+        .addSlot(FrameSlotKind.Illegal, toIdentifier(name), null, false);
   }
 
   @Override
   public GeneratorMemberNode visitForGenerator(ForGenerator ctx) {
-
     var keyParameter = ctx.getP2() == null ? null : ctx.getP1();
     var valueParameter = ctx.getP2() == null ? ctx.getP1() : ctx.getP2();
     var keyBinding = makeBinding(keyParameter);
@@ -1637,23 +1638,31 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
           .build();
     }
 
-    var unresolvedKeyTypeNode =
-        keyIdentifier == null ? null : visitTypeAnnotation(keyIdentifier.getTypeAnnotation());
-    var unresolvedValueTypeNode =
-        valueIdentifier == null ? null : visitTypeAnnotation(valueIdentifier.getTypeAnnotation());
+    var header =
+        symbolTable.enterEagerGenerator(
+            scope ->
+                new ForGeneratorHeader(
+                    keyIdentifier == null
+                        ? null
+                        : visitTypeAnnotation(keyIdentifier.getTypeAnnotation()),
+                    valueIdentifier == null
+                        ? null
+                        : visitTypeAnnotation(valueIdentifier.getTypeAnnotation()),
+                    visitExpr(ctx.getExpr())));
+
     // if possible, initialize immediately to avoid later insert
     var keyTypeNode =
-        unresolvedKeyTypeNode == null && keyBinding != null
+        header.unresolvedKeyTypeNode == null && keyBinding != null
             ? new TypeNode.UnknownTypeNode(VmUtils.unavailableSourceSection())
                 .initWriteSlotNode(keyBinding.slot())
             : null;
     // if possible, initialize immediately to avoid later insert
     var valueTypeNode =
-        unresolvedValueTypeNode == null && valueBinding != null
+        header.unresolvedValueTypeNode == null && valueBinding != null
             ? new TypeNode.UnknownTypeNode(VmUtils.unavailableSourceSection())
                 .initWriteSlotNode(valueBinding.slot())
             : null;
-    var iterableNode = symbolTable.enterEagerGenerator(scope -> visitExpr(ctx.getExpr()));
+
     var outerScope = symbolTable.getCurrentScope();
     return symbolTable.enterForGenerator(
         keyBinding,
@@ -1664,9 +1673,9 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
           return GeneratorForNodeGen.create(
               createSourceSection(ctx),
               scope.frameDescriptorBuilder.build(),
-              iterableNode,
-              unresolvedKeyTypeNode,
-              unresolvedValueTypeNode,
+              header.iterableNode,
+              header.unresolvedKeyTypeNode,
+              header.unresolvedValueTypeNode,
               memberNodes,
               keyTypeNode,
               valueTypeNode,
@@ -2197,16 +2206,15 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
 
     var descriptorBuilder = descriptorBuilderAndBindings.builder;
     var bindings = descriptorBuilderAndBindings.bindings;
-    var typeParameters =
-        visitTypeParameterList(
-            entry.getTypeParameterList(), descriptorBuilderAndBindings.typeBindings);
+    var typeBindings = descriptorBuilderAndBindings.typeBindings;
+    var typeParameters = visitTypeParameterList(entry.getTypeParameterList(), typeBindings);
 
     var annotations = doVisitAnnotations(entry.getAnnotations(), methodName);
 
     return symbolTable.enterMethod(
         methodName,
         getConstLevel(modifiers),
-        bindings,
+        ArrayUtils.concat(bindings, typeBindings),
         descriptorBuilder,
         typeParameters,
         scope -> {
@@ -2886,13 +2894,13 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
 
     var frameDescriptorBuilder = frameDescriptorBuilderAndBindings.builder;
     var bindings = frameDescriptorBuilderAndBindings.bindings;
-    var typeParameters =
-        visitTypeParameterList(typeParamList, frameDescriptorBuilderAndBindings.typeBindings);
+    var typeBindings = frameDescriptorBuilderAndBindings.typeBindings;
+    var typeParameters = visitTypeParameterList(typeParamList, typeBindings);
 
     return symbolTable.enterMethod(
         methodName,
         getConstLevel(modifiers),
-        bindings,
+        ArrayUtils.concat(bindings, typeBindings),
         frameDescriptorBuilder,
         typeParameters,
         scope -> {
@@ -3224,7 +3232,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       } else {
         identifier = org.pkl.core.runtime.Identifier.ILLEGAL;
       }
-      slotVariables[i] = frameDescriptorBuilder.addSlot(FrameSlotKind.Illegal, identifier, null);
+      slotVariables[i] =
+          frameDescriptorBuilder.addSlot(FrameSlotKind.Illegal, identifier, null, false);
     }
     return slotVariables;
   }
@@ -3237,7 +3246,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       var param = typeParams.get(i);
       slotVariables[i] =
           frameDescriptorBuilder.addSlot(
-              FrameSlotKind.Illegal, toIdentifier(param.getIdentifier().getValue()), null);
+              FrameSlotKind.Object, toIdentifier(param.getIdentifier().getValue()), null, true);
     }
     return slotVariables;
   }
@@ -3443,4 +3452,9 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   }
 
   public record ArgInfo(ExpressionNode[] arguments, int methodSlot) {}
+
+  private record ForGeneratorHeader(
+      @Nullable UnresolvedTypeNode unresolvedKeyTypeNode,
+      @Nullable UnresolvedTypeNode unresolvedValueTypeNode,
+      ExpressionNode iterableNode) {}
 }

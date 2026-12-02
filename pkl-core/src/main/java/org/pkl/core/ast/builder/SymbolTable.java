@@ -686,6 +686,8 @@ public final class SymbolTable {
         return new VariableResolution.LexicalProperty(false, prop.modifiers, levelsUp);
       }
       for (var binding : bindings) {
+        // not possible for an object body to declare type parameters
+        assert !binding.isTypeParameter();
         if (binding.name().equals(name)) {
           // params are on a higher level than the properties
           return new VariableResolution.Parameter(binding.slot(), levelsUp + 1);
@@ -1180,7 +1182,7 @@ public final class SymbolTable {
   private static @Nullable VariableResolution resolveParameter(
       String name, FrameSlotVariable[] bindings, int levelsUp) {
     for (var binding : bindings) {
-      if (name.equals(binding.name())) {
+      if (!binding.isTypeParameter() && name.equals(binding.name())) {
         return new Parameter(binding.slot(), levelsUp);
       }
     }
