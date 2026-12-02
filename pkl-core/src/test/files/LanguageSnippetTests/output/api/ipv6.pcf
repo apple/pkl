@@ -240,6 +240,7 @@ facts {
     true
     true
     true
+    true
   }
   ["Ipv6Address()"] {
     true
@@ -320,6 +321,9 @@ facts {
     true
     true
   }
+  ["Ipv6Network.contains() with mixed addresses"] {
+    true
+  }
   ["Ipv6Network.contains() and scopeId"] {
     true
     true
@@ -359,6 +363,7 @@ facts {
     true
     true
   }
+  ["Ipv6Network.subdivideTo()"] {}
   ["Ipv6Network.subdivideTo() preserves scopeId"] {
     true
     true
@@ -387,7 +392,7 @@ facts {
     true
     true
   }
-  ["Ipv6Range() preserves scopeId as appropriate"] {
+  ["Ipv6Address.rangeTo() preserves scopeId as appropriate"] {
     true
     true
     true
@@ -417,6 +422,25 @@ facts {
   }
 }
 examples {
+  ["Ipv6Address.reverseDnsHostname"] {
+    "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa"
+    "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.1.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa"
+  }
+  ["Ipv6Network.reverseDnsHostname"] {
+    "8.b.d.0.1.0.0.2.ip6.arpa"
+    "8.b.d.0.1.0.0.2.ip6.arpa"
+    "0.8.b.d.0.1.0.0.2.ip6.arpa"
+  }
+  ["Ipv6Network.subdivideTo()"] {
+    List("::/96")
+    List("::/96")
+    List("::/98", "::4000:0/98", "::8000:0/98", "::c000:0/98")
+    List("::/98", "::4000:0/98", "::8000:0/98", "::c000:0/98")
+  }
+  ["Ipv6Network.rangeTo()"] {
+    2
+    0
+  }
   ["Ipv6Address.toExpandedString()"] {
     "fe80:0000:0000:0000:0000:0000:0000:0000"
     "fe80:0000:0000:0000:0000:0000:0000:0001"
@@ -441,6 +465,7 @@ examples {
     "000a:000b:000c:000d:000e:000f:0100:1e00"
     "0000:0000:0000:0000:0000:ffff:127.0.0.1"
     "0064:ff9b:0000:0000:0000:0000:127.0.0.1"
+    "0064:ff9b:0000:0000:0000:0000:0.0.1.2"
   }
   ["Ipv6Address.toString() compression"] {
     "1:2:3:4:5:6:7:8"
@@ -468,6 +493,7 @@ examples {
     "fe80::102:304"
     "fe80::"
     "::"
+    "64:ff9b::0.0.1.2"
   }
   ["Ipv6Address.toString()"] {
     "fe80::1"

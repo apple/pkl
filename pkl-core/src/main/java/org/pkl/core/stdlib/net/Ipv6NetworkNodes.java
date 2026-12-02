@@ -87,9 +87,9 @@ public class Ipv6NetworkNodes {
           && otherRepr.le(getLastAddress(repr, prefix));
     }
 
-    @Specialization(replaces = "eval")
+    @Specialization(guards = "addr.getVmClass() != getIpv6AddressClass()")
     protected boolean evalIpv6(
-        @SuppressWarnings("unused") VmTyped self, @SuppressWarnings("unused") VmTyped ip) {
+        @SuppressWarnings("unused") VmTyped self, @SuppressWarnings("unused") VmTyped addr) {
       return false;
     }
   }
@@ -171,14 +171,15 @@ public class Ipv6NetworkNodes {
     @Specialization
     protected VmList eval(VmTyped self, long target) {
       var prefix = getIpv6Prefix(self);
-      if (prefix == target) return VmList.of(this);
+      var base = getIpv6Base(self);
+      var scopeId = getIpv6ScopeId(base);
+      var addr = getFirstAddress(getIpv6Repr(base), prefix);
+      if (prefix == target) {
+        return VmList.of(makeIpv6Network(makeIpv6Address(addr, scopeId, this), target));
+      }
       assert target > prefix && target <= UInt128.SIZE;
       var count = 1 << (target - prefix);
       var step = 1 << (UInt128.SIZE - target);
-      var base = getIpv6Base(self);
-      var scopeId = getIpv6ScopeId(base);
-      var repr = getIpv6Repr(base);
-      var addr = getFirstAddress(repr, prefix);
       var builder = VmList.EMPTY.builder();
       for (var i = 0; i < count; i++, addr = addr.add(step)) {
         builder.add(makeIpv6Network(makeIpv6Address(addr, scopeId, this), target));
@@ -191,13 +192,16 @@ public class Ipv6NetworkNodes {
     @Specialization
     protected VmTyped eval(VmTyped self, long target, long n) {
       var prefix = getIpv6Prefix(self);
-      if (prefix == target) return self;
+      var base = getIpv6Base(self);
+      var scopeId = getIpv6ScopeId(base);
+      var init = getFirstAddress(getIpv6Repr(base), prefix);
+      if (prefix == target) {
+        return makeIpv6Network(makeIpv6Address(init, scopeId, this), target);
+      }
       assert target > prefix && target <= UInt128.SIZE;
       var step = UInt128.mask(UInt128.SIZE - target);
-      var base = getIpv6Base(self);
       try {
         var offset = step.mult(n);
-        var init = getFirstAddress(getIpv6Repr(base), prefix);
         return makeIpv6Network(
             makeIpv6Address(init.add(offset), getIpv6ScopeId(base), this), target);
       } catch (ArithmeticException e) {

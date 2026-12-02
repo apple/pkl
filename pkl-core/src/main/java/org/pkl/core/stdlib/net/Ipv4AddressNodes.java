@@ -42,8 +42,10 @@ public class Ipv4AddressNodes {
       var repr = getIpv4Repr(self);
       var max = getIpv4Repr(other);
       var builder = VmList.EMPTY.builder();
-      for (; repr <= max; repr++) {
+      for (; Integer.compareUnsigned(repr, max) <= 0; repr++) {
         builder.add(makeIpv4Address(repr));
+        // refuse to wrap around (max == 0xffffffff)
+        if (repr == -1) break;
       }
       return builder.build();
     }

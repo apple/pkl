@@ -51,6 +51,8 @@ public class Ipv6AddressNodes {
       var builder = VmList.EMPTY.builder();
       for (; repr.le(max); repr = repr.add(1)) {
         builder.add(makeIpv6Address(repr, scopeId, this));
+        // refuse to wrap around (max == UInt128.MAX_VALUE)
+        if (repr.equals(UInt128.MAX_VALUE)) break;
       }
       return builder.build();
     }
@@ -90,8 +92,8 @@ public class Ipv6AddressNodes {
   @TruffleBoundary
   public static String toAddressString(UInt128 repr, boolean expand) {
     var isIpv4 = isIpv4Mapped(repr) || isIpv4Embedded(repr);
-    var dcolonIdx = -1;
-    var dcolonLen = -1;
+    var dcolonIdx = -1; // index in :-delimited segments
+    var dcolonLen = -1; // length in :-delimited segments
     var bytes = repr.getBytes();
 
     // if applicable find the segment index and length of the ::
@@ -99,7 +101,8 @@ public class Ipv6AddressNodes {
     if (!expand) {
       var zeroStart = -1;
       var j = 0;
-      for (var i = 0; i < 8; i++, j += 2) {
+      var maxLen = isIpv4 ? 6 : 8;
+      for (var i = 0; i < maxLen; i++, j += 2) {
         if (bytes[j] == 0 && bytes[j + 1] == 0) {
           if (zeroStart < 0) {
             zeroStart = i;
@@ -116,7 +119,7 @@ public class Ipv6AddressNodes {
         }
       }
       if (zeroStart >= 0) {
-        var zeroLen = 8 - zeroStart;
+        var zeroLen = maxLen - zeroStart;
         if (zeroLen > dcolonLen) {
           dcolonIdx = zeroStart;
           dcolonLen = zeroLen;

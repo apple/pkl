@@ -352,7 +352,7 @@ external const function parseQuery(query: String): Mapping<String, Listing<Strin
 local const hex: String = "[0-9a-fA-F]"
 
 // language=RegExp
-local const decByte: String = #"(25[0-5]|2[0-4][0-9]|[01]?[0-9]{1,2})"#
+local const decByte: String = #"(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])"#
 
 local const ipv4String = #"(\#(decByte)\.){3}\#(decByte)"#
 
@@ -436,12 +436,21 @@ typealias Ipv4AddressString = String(matches(Regex(ipv4String)))
 typealias Ipv6AddressString = String(matches(Regex(ipv6String)))
 
 /// A string that contains an IPv4 address and port.
+///
+/// Accepts leading zeros in the port number.
 @Since { version = "0.34.0" }
-typealias Ipv4AddressPortString = String(matches(Regex(#"\#(ipv4String):[0-9]{1,5}"#)))
+typealias Ipv4AddressPortString =
+  String(matches(Regex(#"\#(ipv4String):0*[0-9]{1,5}"#)), hasValidPort)
 
 /// A string that contains an IPv6 address and port.
+///
+/// Accepts leading zeros in the port number.
 @Since { version = "0.34.0" }
-typealias Ipv6AddressPortString = String(matches(Regex(#"\[\#(ipv6String)\]:[0-9]{1,5}"#)))
+typealias Ipv6AddressPortString =
+  String(matches(Regex(#"\[\#(ipv6String)\]:0*[0-9]{1,5}"#)), hasValidPort)
+
+local const hasValidPort: (String) -> Boolean = (it) ->
+  it.drop(it.lastIndexOf(":") + 1).toInt() is UInt16
 
 /// A string that contains an IPv4 network CIDR.
 @Since { version = "0.34.0" }
@@ -552,6 +561,13 @@ external class Ipv4Address extends IpAddress {
 @Since { version = "0.34.0" }
 external const function Ipv6Address(ip: Ipv6AddressString): Ipv6Address
 
+/// An IPv6 address, as defined by [RFC 8020](https://datatracker.ietf.org/doc/html/rfc8200/).
+///
+/// Facts:
+/// ```
+/// net.Ipv6Address("::1").stringValue == "::1"
+/// net.Ipv6Address("::1").bytes == Bytes(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+/// ```
 @Since { version = "0.34.0" }
 external class Ipv6Address extends IpAddress {
   /// The byte buffer representation of the address.
@@ -609,7 +625,7 @@ external class Ipv6Address extends IpAddress {
   /// Returns the expanded string representation of this IPv6 address.
   ///
   /// In this representation:
-  /// * Abbreviation of zeroes using `::` does not occur.
+  /// * Abbreviation of zeros using `::` does not occur.
   /// * Each segment is zero-padded to 4 digits.
   ///
   /// As with [stringValue] and [toString()], if [isIpv4Mapped] or [isIpv4Embedded] are `true`,
@@ -634,9 +650,14 @@ external class Ipv6Address extends IpAddress {
   external function toString(): Ipv6AddressString
 }
 
+/// Creates an [IpNetwork] from an [IpCidrString].
 @Since { version = "0.34.0" }
 external const function IpNetwork(cidr: IpCidrString): IpNetwork
 
+/// An IP network, representing a range of addresses from [firstAddress] to [lastAddress].
+///
+/// Defined by a [base] address and a [prefix].
+/// The prefix specifies how many high bits of [base]'s internal representation cannot vary.
 @Since { version = "0.34.0" }
 abstract external class IpNetwork extends Any {
   /// The base IP address of this network.
@@ -681,6 +702,7 @@ abstract external class IpNetwork extends Any {
 @Since { version = "0.34.0" }
 external const function Ipv4Network(ip: Ipv4CidrString): Ipv4Network
 
+/// An IPv4 network, representing a range of addresses from [firstAddress] to [lastAddress].
 @Since { version = "0.34.0" }
 external class Ipv4Network extends IpNetwork {
   /// The base IPv4 address of this network.
@@ -732,6 +754,7 @@ external class Ipv4Network extends IpNetwork {
 @Since { version = "0.34.0" }
 external const function Ipv6Network(ip: Ipv6CidrString): Ipv6Network
 
+/// An IPv6 network, representing a range of addresses from [firstAddress] to [lastAddress].
 @Since { version = "0.34.0" }
 external class Ipv6Network extends IpNetwork {
   /// The base IPv6 address of this network.

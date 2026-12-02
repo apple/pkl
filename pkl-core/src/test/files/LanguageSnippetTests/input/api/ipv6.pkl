@@ -64,7 +64,7 @@ facts {
   }
   ["Ipv6AddressString (Ipv4-compatible)"] {
     "::0.0.0.0" is net.Ipv6AddressString
-    "::000.000.000.000" is net.Ipv6AddressString
+    !("::000.000.000.000" is net.Ipv6AddressString)
     "::255.255.255.255" is net.Ipv6AddressString
     !("::256.0.0.0" is net.Ipv6AddressString)
     !("::260.0.0.0" is net.Ipv6AddressString)
@@ -78,7 +78,7 @@ facts {
   }
   ["Ipv6AddressString (Ipv4-mapped)"] {
     "::ffff:0.0.0.0" is net.Ipv6AddressString
-    "::ffff:000.000.000.000" is net.Ipv6AddressString
+    !("::ffff:000.000.000.000" is net.Ipv6AddressString)
     "::ffff:255.255.255.255" is net.Ipv6AddressString
     !("::ffff:256.0.0.0" is net.Ipv6AddressString)
     !("::ffff:260.0.0.0" is net.Ipv6AddressString)
@@ -94,7 +94,7 @@ facts {
     "::ffff:0:0.0.0.0" is net.Ipv6AddressString
     "::ffff:0000:0.0.0.0" is net.Ipv6AddressString
     "::ffff:0:255.255.255.255" is net.Ipv6AddressString
-    "::ffff:0:000.000.000.000" is net.Ipv6AddressString
+    !("::ffff:0:000.000.000.000" is net.Ipv6AddressString)
     !("::ffff:0:256.0.0.0" is net.Ipv6AddressString)
     !("::ffff:0:260.0.0.0" is net.Ipv6AddressString)
     !("::ffff:0:300.0.0.0" is net.Ipv6AddressString)
@@ -111,7 +111,7 @@ facts {
     "0:0:0:0::0.0.0.0" is net.Ipv6AddressString
     "ffff:ffff:ffff:ffff::255.255.255.255" is net.Ipv6AddressString
     "64:ff9b::255.255.255.255" is net.Ipv6AddressString
-    "64:ff9b::000.000.000.000" is net.Ipv6AddressString
+    !("64:ff9b::000.000.000.000" is net.Ipv6AddressString)
     !("64:ff9b::256.0.0.0" is net.Ipv6AddressString)
     !("64:ff9b::260.0.0.0" is net.Ipv6AddressString)
     !("64:ff9b::300.0.0.0" is net.Ipv6AddressString)
@@ -245,6 +245,7 @@ facts {
     !("0.0.0.0:1" is net.Ipv6AddressPortString)
     !("[0.0.0.0]:1" is net.Ipv6AddressPortString)
     !("::1:10" is net.Ipv6AddressPortString)
+    !("[::1]:70000" is net.Ipv6AddressPortString)
   }
   ["Ipv6Address()"] {
     net.Ipv6Address("fe80::1").bytes == Bytes(0xFE, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
@@ -335,6 +336,12 @@ facts {
     !net.Ipv6Address("::1").isNonGlobalScope
     !net.Ipv6Address("fec0::").isNonGlobalScope // site-local, deprecated
   }
+  ["Ipv6Network.contains() with mixed addresses"] {
+    let (net6 = net.Ipv6Network("::/64"))
+      List(net.Ipv6Address("::1"), net.Ipv4Address("1.2.3.4"), net.Ipv6Address("::2"))
+        .map((a) -> net6.contains(a))
+        == List(true, false, true)
+  }
   ["Ipv6Network.contains() and scopeId"] {
     net.Ipv6Network("fe80::%1/96").contains(net.Ipv6Address("fe80::1"))
     net.Ipv6Network("fe80::%1/96").contains(net.Ipv6Address("fe80::1%1"))
@@ -376,6 +383,7 @@ facts {
     net.Ipv6Network("fe80::%1/64").overlaps(net.Ipv6Network("fe80::/96")) // other unscoped: ignored
     !net.Ipv6Network("fe80::%1/64").overlaps(net.Ipv6Network("fe80::%2/96")) // different scope
   }
+  ["Ipv6Network.subdivideTo()"] {}
   ["Ipv6Network.subdivideTo() preserves scopeId"] {
     net.Ipv6Network("fe80::%1/64").subdivideTo(67).toList().every((it) -> it.base.scopeId == "1")
     net.Ipv6Network("fe80::/64").subdivideTo(67).toList().every((it) -> it.base.scopeId == null)
@@ -412,7 +420,7 @@ facts {
     net.Ipv6Network("fe80::%1/64").subnet(80, 10).base.scopeId == "1"
     net.Ipv6Network("fe80::/64").subnet(80, 10).base.scopeId == null
   }
-  ["Ipv6Range() preserves scopeId as appropriate"] {
+  ["Ipv6Address.rangeTo() preserves scopeId as appropriate"] {
     net
       .Ipv6Address("fe80::%1")
       .rangeTo(net.Ipv6Address("fe80::10%1"))
@@ -455,6 +463,31 @@ facts {
 }
 
 examples {
+  ["Ipv6Address.reverseDnsHostname"] {
+    net.Ipv6Address("2001:db8::1").reverseDnsHostname
+    net.Ipv6Address("2001:db8:1::1").reverseDnsHostname
+  }
+  ["Ipv6Network.reverseDnsHostname"] {
+    net.Ipv6Network("2001:db8::/32").reverseDnsZone
+    net.Ipv6Network("2001:db8::/33").reverseDnsZone
+    net.Ipv6Network("2001:db8::/36").reverseDnsZone
+  }
+  ["Ipv6Network.subdivideTo()"] {
+    net.Ipv6Network("::2:0/96").subdivideTo(96).map((n) -> n.toString())
+    net.Ipv6Network("::/96").subdivideTo(96).map((n) -> n.toString())
+    net.Ipv6Network("::2:0/96").subdivideTo(98).map((n) -> n.toString())
+    net.Ipv6Network("::/96").subdivideTo(98).map((n) -> n.toString())
+  }
+  ["Ipv6Network.rangeTo()"] {
+    net
+      .Ipv6Address("ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe")
+      .rangeTo(net.Ipv6Address("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"))
+      .length
+    net
+      .Ipv6Address("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff")
+      .rangeTo(net.Ipv6Address("ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe"))
+      .length
+  }
   ["Ipv6Address.toExpandedString()"] {
     net.Ipv6Address("fe80::").toExpandedString()
     net.Ipv6Address("fe80::1").toExpandedString()
@@ -476,9 +509,10 @@ examples {
     net.Ipv6Address("ffff:ffff:ffff:ffff:0:0:255.255.255.255").toExpandedString() // 39 bytes long
     net.Ipv6Address("::1.2.3.4").toExpandedString()
     net.Ipv6Address("2001:db8::1.2.3.4").toExpandedString()
-    net.Ipv6Address("a:b:c:d:e:f:001.000.030.000").toExpandedString()
+    net.Ipv6Address("a:b:c:d:e:f:1.0.30.0").toExpandedString()
     net.Ipv6Address("::ffff:127.0.0.1").toExpandedString()
     net.Ipv6Address("64:ff9b::127.0.0.1").toExpandedString()
+    net.Ipv6Address("64:ff9b::0.0.1.2").toExpandedString()
   }
   ["Ipv6Address.toString() compression"] {
     net.Ipv6Address("0001:0002:0003:0004:0005:0006:0007:0008").toString()
@@ -502,10 +536,12 @@ examples {
   }
   ["Ipv6Address.toString() compression with Ipv4 suffix"] {
     net.Ipv6Address("::ffff:1.2.3.4").toString()
-    net.Ipv6Address("0000:0000:0000:0000:0000:ffff:001.020.000.004").toString()
+    net.Ipv6Address("0000:0000:0000:0000:0000:ffff:1.20.0.4").toString()
     net.Ipv6Address("fe80:0:0:0::1.2.3.4").toString()
     net.Ipv6Address("fe80:0:0:0:0:0:0.0.0.0").toString()
     net.Ipv6Address("::0.0.0.0").toString()
+    // test compressed :: segment running into IPv4 addr
+    net.Ipv6Address("64:ff9b::0.0.1.2").toString()
   }
   ["Ipv6Address.toString()"] {
     net.Ipv6Address("fe80::1").toString()
