@@ -54,13 +54,14 @@ public class Ipv4NetworkNodes {
     protected boolean eval(VmTyped self, VmTyped addr) {
       var repr = getIpv4Repr(getIpv4Base(self));
       var prefix = getIpv4Prefix(self);
-      var ip = getIpv4Repr(getIpv4Base(addr));
-      return getFirstAddress(repr, prefix) <= ip && ip <= getLastAddress(repr, prefix);
+      var ip = getIpv4Repr(addr);
+      return Integer.compareUnsigned(getFirstAddress(repr, prefix), ip) <= 0
+          && Integer.compareUnsigned(ip, getLastAddress(repr, prefix)) <= 0;
     }
 
-    @Specialization(replaces = "eval")
+    @Specialization(guards = "addr.getVmClass() != getIpv4AddressClass()")
     protected boolean evalIpv6(
-        @SuppressWarnings("unused") VmTyped self, @SuppressWarnings("unused") VmTyped ip) {
+        @SuppressWarnings("unused") VmTyped self, @SuppressWarnings("unused") VmTyped addr) {
       return false;
     }
   }
@@ -95,14 +96,15 @@ public class Ipv4NetworkNodes {
     @Specialization
     protected VmList eval(VmTyped self, long target) {
       var prefix = getIpv4Prefix(self);
-      if (prefix == target) return VmList.of(this);
+      var addr = getFirstAddress(getIpv4Repr(getIpv4Base(self)), prefix);
+      if (prefix == target) {
+        return VmList.of(makeIpv4Network(makeIpv4Address(addr), target));
+      }
       assert target > prefix && target <= Integer.SIZE;
-      var count = 1 << (target - prefix);
+      var count = 1L << (target - prefix);
       var step = 1 << (Integer.SIZE - target);
-      var repr = getIpv4Repr(getIpv4Base(self));
-      var addr = getFirstAddress(repr, prefix);
       var builder = VmList.EMPTY.builder();
-      for (var i = 0; i < count; i++, addr += step) {
+      for (var i = 0L; i < count; i++, addr += step) {
         builder.add(makeIpv4Network(makeIpv4Address(addr), target));
       }
       return builder.build();
@@ -113,13 +115,15 @@ public class Ipv4NetworkNodes {
     @Specialization
     protected VmTyped eval(VmTyped self, long target, long n) {
       var prefix = getIpv4Prefix(self);
-      if (prefix == target) return self;
+      var base = getIpv4Base(self);
+      var init = getFirstAddress(getIpv4Repr(base), prefix);
+      if (prefix == target) {
+        return makeIpv4Network(makeIpv4Address(init), target);
+      }
       assert target > prefix && target <= Integer.SIZE;
       var step = 1 << (Integer.SIZE - target);
-      var base = getIpv4Base(self);
       try {
         var offset = StrictMath.multiplyExact(step, n);
-        var init = getFirstAddress(getIpv4Repr(base), prefix);
         return makeIpv4Network(makeIpv4Address((int) (init + offset)), target);
       } catch (ArithmeticException e) {
         throw exceptionBuilder().evalError("integerOverflow").build();

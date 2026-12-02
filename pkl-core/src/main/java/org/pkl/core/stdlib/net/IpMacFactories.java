@@ -80,7 +80,7 @@ public class IpMacFactories {
               addr -> {
                 var bytes = addr.repr.getBytes();
                 return String.format(
-                    "%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x..%x.%x.%x.%x.%x.ip6.arpa",
+                    "%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.%x.ip6.arpa",
                     bytes[15] & 0xf,
                     (bytes[15] >>> 4) & 0xf,
                     bytes[14] & 0xf,
@@ -138,11 +138,14 @@ public class IpMacFactories {
 
                 var repr = getIpv4Repr(net.base);
                 var sb = new StringBuilder();
-                // i is the prefix len for each hostname segment
+                // i is (prefix len - IPV4_REVERSE_RESOLUTION) for each hostname segment
                 // aaa.bbb.ccc.ddd.in-addr.arpa
                 // ^^^ ^^^ ^^^ ^^^
-                // 32  24  16  8
-                for (var i = net.prefix - (net.prefix % IPV4_REVERSE_RESOLUTION);
+                // 24  16  8   0
+                for (var i =
+                        net.prefix
+                            - (net.prefix % IPV4_REVERSE_RESOLUTION)
+                            - IPV4_REVERSE_RESOLUTION;
                     i >= 0;
                     i -= IPV4_REVERSE_RESOLUTION) {
                   sb.append((repr >>> i) & 0xff);
@@ -164,17 +167,20 @@ public class IpMacFactories {
 
                 var repr = getIpv6Repr(net.base).getBytes();
                 var sb = new StringBuilder();
-                // i is the prefix len for each hostname segment
+                // i is (prefix len - IPV6_REVERSE_RESOLUTION) for each hostname segment
                 // a.b.c.d.e.f.g.h.i.j.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.z.0.1.2.3.4.5.ip6.arpa
                 // ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^
-                // 128 120 112 104 96| 88| 80| 72| 64| 56| 48| 40| 32| 24| 16| 8 |
-                //   124 116 108 100 92  84  76  68  60  52  44  36  28  20  12  4
-                for (var i = (int) (net.prefix - (net.prefix % IPV6_REVERSE_RESOLUTION));
+                // | 120 112 104 96| 88| 80| 72| 64| 56| 48| 40| 32| 24| 16| 8 | 0
+                // 124 116 108 100 92  84  76  68  60  52  44  36  28  20  12  4
+                for (var i =
+                        (int)
+                            (net.prefix
+                                - (net.prefix % IPV6_REVERSE_RESOLUTION)
+                                - IPV6_REVERSE_RESOLUTION);
                     i >= 0;
                     i -= IPV6_REVERSE_RESOLUTION) {
-                  var b = repr[i >> 1];
-                  // if even, use top 4 bits, if odd use the bottom 4
-                  sb.append(HEX_LUT[i % 2 == 0 ? (b >>> 4) : (b & 0xf)]);
+                  var b = repr[i >> 3];
+                  sb.append(HEX_LUT[(i % Byte.SIZE == 0 ? (b >>> 4) : b) & 0xf]);
                   sb.append('.');
                 }
                 sb.append("ip6.arpa");
