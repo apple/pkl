@@ -15,6 +15,7 @@
  */
 package org.pkl.cli
 
+import com.github.ajalt.clikt.core.parse
 import java.io.File
 import java.io.StringWriter
 import java.nio.file.Path
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
+import org.pkl.cli.commands.RootCommand
 import org.pkl.commons.cli.CliBaseOptions
 import org.pkl.commons.cli.CliException
 import org.pkl.commons.test.FileTestUtils
@@ -361,6 +363,53 @@ class CliProjectResolverTest {
       .isEqualTo(
         "WARN: local dependency `package://localhost:0/fruit@1.0.0` was overridden to remote dependency `package://localhost:0/fruit@1.0.5`.${IoUtils.getLineSeparator()}"
       )
+  }
+
+  @Test
+  fun `--project-dir loads the evaluator settings of that project`(@TempDir tempDir: Path) {
+    val projectDir =
+      tempDir
+        .writeFile(
+          "project/PklProject",
+          """
+          amends "pkl:Project"
+
+          dependencies {
+            ["birds"] {
+              uri = "package://example.com/birds@0.5.0"
+            }
+          }
+
+          evaluatorSettings {
+            http {
+              rewrites {
+                ["https://example.com/"] = "https://localhost:0/"
+              }
+            }
+          }
+          """
+            .trimIndent(),
+        )
+        .parent
+    RootCommand()
+      .parse(
+        arrayOf(
+          "project",
+          "resolve",
+          "--working-dir",
+          tempDir.toString(),
+          "--project-dir",
+          projectDir.toString(),
+          "--ca-certificates",
+          FileTestUtils.selfSignedCertificatePem.toString(),
+          "--test-port",
+          packageServer.port.toString(),
+          "--no-cache",
+        )
+      )
+    assertThat(projectDir.resolve("PklProject.deps.json"))
+      .content()
+      .contains("\"uri\": \"projectpackage://example.com/birds@0.5.0\"")
   }
 
   @Test
