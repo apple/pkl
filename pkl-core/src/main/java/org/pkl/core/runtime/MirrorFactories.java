@@ -126,7 +126,7 @@ public final class MirrorFactories {
                     : module.getVmClass().getModifierMirrors())
         .addStringProperty("name", module -> module.getModuleInfo().getModuleName())
         .addStringProperty(
-            "uri", module -> module.getModuleInfo().getModuleKey().getUri().toString())
+            "uri", module -> module.getModuleInfo().getModuleKey().getUri().toASCIIString())
         .addTypedProperty("reflectee", Property.identity())
         .addTypedProperty("moduleClass", module -> module.getVmClass().getMirror())
         .addProperty("supermodule", VmTyped::getSupermoduleMirror)

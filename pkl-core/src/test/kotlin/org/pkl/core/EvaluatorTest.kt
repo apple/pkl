@@ -217,6 +217,26 @@ class EvaluatorTest {
   }
 
   @Test
+  fun `reflected module URI is percent-encoded if module URI has non-ASCII characters`() {
+    val moduleUri = URI("file:///C:/täst/foo.pkl")
+    assertThat(moduleUri.toString()).contains("täst")
+    val module =
+      evaluator.evaluate(
+        create(
+          moduleUri,
+          """
+          import "pkl:reflect"
+          uri = reflect.Module(module).uri
+          isUri = uri is Uri
+          """
+            .trimIndent(),
+        )
+      )
+    assertThat(module.getProperty("uri")).isEqualTo("file:///C:/t%C3%A4st/foo.pkl")
+    assertThat(module.getProperty("isUri")).isEqualTo(true)
+  }
+
+  @Test
   fun `evaluating a broken module multiple times results in the same error every time`() {
     val e1 =
       assertThrows<PklException> {
