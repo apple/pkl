@@ -80,13 +80,16 @@ public final class ExecuteCustomThisWithRootNode extends ExpressionNode {
   @Override
   public Node deepCopy() {
     // The expression belongs to a separate root and is not copied as a child of this node.
-    return new ExecuteCustomThisWithRootNode(
-        sourceSection,
-        (ExpressionNode) expressionNode.deepCopy(),
-        frameDescriptor,
-        qualifiedName,
-        forGeneratorSlots,
-        parameterSlots);
+    var copy =
+        new ExecuteCustomThisWithRootNode(
+            sourceSection,
+            (ExpressionNode) expressionNode.deepCopy(),
+            frameDescriptor,
+            qualifiedName,
+            forGeneratorSlots,
+            parameterSlots);
+    copy.adoptChildren();
+    return copy;
   }
 
   @Override
