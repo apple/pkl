@@ -1,0 +1,7 @@
+import "pkl:reflect"
+import "../modules/日本語.pkl" as japanese
+
+local mod = reflect.Module(japanese)
+
+res1 = mod.uri
+res2 = mod.uri is Uri
