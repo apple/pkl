@@ -5,7 +5,7 @@ import java.lang.Override;
 import java.lang.String;
 import java.lang.StringBuilder;
 import java.util.Objects;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.pkl.config.java.mapper.Named;
 import org.pkl.core.Duration;
 
@@ -71,9 +71,9 @@ public final class Mod {
   }
 
   public static class Bar extends None {
-    protected final String two;
+    protected final @Nullable String two;
 
-    public Bar(@Named("one") long one, @Named("two") String two) {
+    public Bar(@Named("one") long one, @Named("two") @Nullable String two) {
       super(one);
       this.two = two;
     }
@@ -82,11 +82,11 @@ public final class Mod {
       return new Bar(one, two);
     }
 
-    public String getTwo() {
+    public @Nullable String getTwo() {
       return two;
     }
 
-    public Bar withTwo(String two) {
+    public Bar withTwo(@Nullable String two) {
       return new Bar(one, two);
     }
 
@@ -121,10 +121,10 @@ public final class Mod {
   }
 
   public static final class Baz extends Bar {
-    private final @NonNull Duration three;
+    private final Duration three;
 
-    public Baz(@Named("one") long one, @Named("two") String two,
-        @Named("three") @NonNull Duration three) {
+    public Baz(@Named("one") long one, @Named("two") @Nullable String two,
+        @Named("three") Duration three) {
       super(one, two);
       this.three = three;
     }
@@ -133,15 +133,15 @@ public final class Mod {
       return new Baz(one, two, three);
     }
 
-    public Baz withTwo(String two) {
+    public Baz withTwo(@Nullable String two) {
       return new Baz(one, two, three);
     }
 
-    public @NonNull Duration getThree() {
+    public Duration getThree() {
       return three;
     }
 
-    public Baz withThree(@NonNull Duration three) {
+    public Baz withThree(Duration three) {
       return new Baz(one, two, three);
     }
 
