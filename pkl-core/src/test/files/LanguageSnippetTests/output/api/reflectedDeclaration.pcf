@@ -999,17 +999,13 @@ alias {
             The parsing error when trying to parse [this] as a URL according to
             [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
             
-            [null] if this string is a valid URL.
+            An empty string if this string is a valid URL.
             """
-          annotations = List(new {
-            version = "0.34.0"
-          })
+          annotations = List()
           modifiers = Set()
           name = "urlParsingFailure"
           allModifiers = Set()
-          allAnnotations = List(new {
-            version = "0.34.0"
-          })
+          allAnnotations = List()
         }, "md5", new {
           location {
             line = XXXX
@@ -1415,17 +1411,13 @@ alias {
             The parsing error when trying to parse [this] as a URL according to
             [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
             
-            [null] if this string is a valid URL.
+            An empty string if this string is a valid URL.
             """
-          annotations = List(new {
-            version = "0.34.0"
-          })
+          annotations = List()
           modifiers = Set()
           name = "urlParsingFailure"
           allModifiers = Set()
-          allAnnotations = List(new {
-            version = "0.34.0"
-          })
+          allAnnotations = List()
         }, "md5", new {
           location {
             line = XXXX

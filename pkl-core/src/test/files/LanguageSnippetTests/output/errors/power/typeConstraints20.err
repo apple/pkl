@@ -2,7 +2,7 @@
 Type constraint `isDistinct` violated.
 Value: new Listing { 1; 2; 3; 1 }
 
-    isDistinctFailure == null
+    isDistinctFailure.isEmpty
     │                 │
     │                 false
     "Indices 0 and 3 are duplicates. Duplicate value: 1"

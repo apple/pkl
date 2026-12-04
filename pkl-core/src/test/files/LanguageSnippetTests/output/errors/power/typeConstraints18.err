@@ -2,7 +2,7 @@
 Type constraint `isRegex` violated.
 Value: "{abc"
 
-    regexParsingFailure == null
+    regexParsingFailure.isEmpty
     │                   │
     │                   false
     "Illegal repetition at index 1."

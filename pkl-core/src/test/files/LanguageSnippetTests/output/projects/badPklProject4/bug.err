@@ -2,7 +2,7 @@
 Type constraint `isValidUrl` violated.
 Value: "file:///not a valid uri"
 
-    urlParsingFailure == null
+    urlParsingFailure.isEmpty
     │                 │
     │                 false
     "The path `/not a valid uri` contains the character ` `, which must be percent-encoded."

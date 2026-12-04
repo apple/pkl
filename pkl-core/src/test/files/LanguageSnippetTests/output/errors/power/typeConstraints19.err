@@ -2,7 +2,7 @@
 Type constraint `isGlobPattern` violated.
 Value: "{abc"
 
-    globPatternParsingFailure == null
+    globPatternParsingFailure.isEmpty
     │                         │
     │                         false
     "Missing `}` character to terminate sub-pattern."

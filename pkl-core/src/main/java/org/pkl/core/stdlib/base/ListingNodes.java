@@ -93,7 +93,7 @@ public final class ListingNodes {
 
   public abstract static class isDistinctFailure extends ExternalPropertyNode {
     @Specialization
-    protected Object eval(
+    protected String eval(
         VirtualFrame frame,
         VmListing self,
         @Cached("create()") ReadCursorValueNode readCursorValueNode) {
@@ -110,7 +110,7 @@ public final class ListingNodes {
         }
         EconomicMaps.put(seenValuesByIndex, value, cursor.key());
       }
-      return VmNull.withoutDefault();
+      return "";
     }
   }
 

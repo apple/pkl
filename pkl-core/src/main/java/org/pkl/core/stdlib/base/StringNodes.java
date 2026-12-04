@@ -163,10 +163,10 @@ public final class StringNodes {
   public abstract static class regexParsingFailure extends ExternalPropertyNode {
     @Specialization
     @TruffleBoundary
-    protected Object eval(String self) {
+    protected String eval(String self) {
       try {
         Pattern.compile(self, Pattern.UNICODE_CASE);
-        return VmNull.withoutDefault();
+        return "";
       } catch (PatternSyntaxException e) {
         // `getMessage()` is multi-line and repeats the pattern; build our own from the parts
         return e.getIndex() < 0
@@ -180,10 +180,10 @@ public final class StringNodes {
   public abstract static class globPatternParsingFailure extends ExternalPropertyNode {
     @Specialization
     @TruffleBoundary
-    protected Object eval(String self) {
+    protected String eval(String self) {
       try {
         GlobResolver.toRegexString(self);
-        return VmNull.withoutDefault();
+        return "";
       } catch (InvalidGlobPatternException e) {
         return e.getMessage();
       }
@@ -209,7 +209,7 @@ public final class StringNodes {
     protected Object eval(String self) {
       var failure = UrlParser.urlParsingFailure(self);
       if (failure == null) {
-        return VmNull.withoutDefault();
+        return "";
       }
       return failure;
     }
