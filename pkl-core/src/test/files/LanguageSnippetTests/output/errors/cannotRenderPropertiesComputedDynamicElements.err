@@ -1,0 +1,17 @@
+–– Pkl Error ––
+Cannot render value of type `Listing` as Properties.
+Value: new Listing { 1 }
+
+x | res = new Dynamic { for (x in List(1)) { x } } { a = 1 }
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#PropertiesRenderer.renderDocument (file:///$snippetsDir/input/errors/cannotRenderPropertiesComputedDynamicElements.pkl)
+
+Consider adding a converter to `output.converters`.
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)
