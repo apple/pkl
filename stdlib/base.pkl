@@ -1323,9 +1323,9 @@ external class String extends Any {
 
   /// The parsing error when trying to parse [this] as a [Regex].
   ///
-  /// [null] if this string is a valid regex.
+  /// An empty string if this is a valid regex.
   @Since { version = "0.34.0" }
-  external local regexParsingFailure: String?
+  external local regexParsingFailure: String
 
   /// Tells if this string is a valid glob pattern.
   ///
@@ -1369,7 +1369,7 @@ external class String extends Any {
   /// [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
   ///
   /// An empty string if this string is a valid URL.
-  external urlParsingFailure: String
+  external local urlParsingFailure: String
 
   /// The [MD5](https://en.wikipedia.org/wiki/MD5)
   /// hash of this string's UTF-8 byte sequence
