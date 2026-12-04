@@ -2,9 +2,10 @@
 Type constraint `isValidUrl` violated.
 Value: "file:///not a valid uri"
 
-    isValidUrl
-    │
-    false
+    urlParsingFailure == null
+    │                 │
+    │                 false
+    "The path `/not a valid uri` contains the character ` `, which must be percent-encoded."
 
 xxxx | typealias Uri = String(isValidUrl)
                               ^^^^^^^^^^

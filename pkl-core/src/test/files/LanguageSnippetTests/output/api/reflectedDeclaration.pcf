@@ -910,9 +910,9 @@ alias {
           }
           docComment = "Tells if this string is a valid regular expression according to [Regex]."
           annotations = List()
-          modifiers = Set()
+          modifiers = Set("hidden", "fixed")
           name = "isRegex"
-          allModifiers = Set()
+          allModifiers = Set("hidden", "fixed")
           allAnnotations = List()
         }, "isGlobPattern", new {
           location {
@@ -929,9 +929,9 @@ alias {
           annotations = List(new {
             version = "0.32.0"
           })
-          modifiers = Set()
+          modifiers = Set("hidden", "fixed")
           name = "isGlobPattern"
-          allModifiers = Set()
+          allModifiers = Set("hidden", "fixed")
           allAnnotations = List(new {
             version = "0.32.0"
           })
@@ -983,11 +983,32 @@ alias {
           annotations = List(new {
             version = "0.33.0"
           })
-          modifiers = Set()
+          modifiers = Set("hidden", "fixed")
           name = "isValidUrl"
-          allModifiers = Set()
+          allModifiers = Set("hidden", "fixed")
           allAnnotations = List(new {
             version = "0.33.0"
+          })
+        }, "urlParsingFailure", new {
+          location {
+            line = XXXX
+            column = 3
+            displayUri = "https://github.com/apple/pkl/blob/$commitId/stdlib/base.pkl#LXXXX"
+          }
+          docComment = """
+            The parsing error when trying to parse [this] as a URL according to
+            [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
+            
+            [null] if this string is a valid URL.
+            """
+          annotations = List(new {
+            version = "0.34.0"
+          })
+          modifiers = Set()
+          name = "urlParsingFailure"
+          allModifiers = Set()
+          allAnnotations = List(new {
+            version = "0.34.0"
           })
         }, "md5", new {
           location {
@@ -1305,9 +1326,9 @@ alias {
           }
           docComment = "Tells if this string is a valid regular expression according to [Regex]."
           annotations = List()
-          modifiers = Set()
+          modifiers = Set("hidden", "fixed")
           name = "isRegex"
-          allModifiers = Set()
+          allModifiers = Set("hidden", "fixed")
           allAnnotations = List()
         }, "isGlobPattern", new {
           location {
@@ -1324,9 +1345,9 @@ alias {
           annotations = List(new {
             version = "0.32.0"
           })
-          modifiers = Set()
+          modifiers = Set("hidden", "fixed")
           name = "isGlobPattern"
-          allModifiers = Set()
+          allModifiers = Set("hidden", "fixed")
           allAnnotations = List(new {
             version = "0.32.0"
           })
@@ -1378,11 +1399,32 @@ alias {
           annotations = List(new {
             version = "0.33.0"
           })
-          modifiers = Set()
+          modifiers = Set("hidden", "fixed")
           name = "isValidUrl"
-          allModifiers = Set()
+          allModifiers = Set("hidden", "fixed")
           allAnnotations = List(new {
             version = "0.33.0"
+          })
+        }, "urlParsingFailure", new {
+          location {
+            line = XXXX
+            column = 3
+            displayUri = "https://github.com/apple/pkl/blob/$commitId/stdlib/base.pkl#LXXXX"
+          }
+          docComment = """
+            The parsing error when trying to parse [this] as a URL according to
+            [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
+            
+            [null] if this string is a valid URL.
+            """
+          annotations = List(new {
+            version = "0.34.0"
+          })
+          modifiers = Set()
+          name = "urlParsingFailure"
+          allModifiers = Set()
+          allAnnotations = List(new {
+            version = "0.34.0"
           })
         }, "md5", new {
           location {

@@ -2,9 +2,10 @@
 Type constraint `isValidUrl` violated.
 Value: "foo <>"
 
-    isValidUrl
-    │
-    false
+    urlParsingFailure == null
+    │                 │
+    │                 false
+    "A URL must start with a scheme, but `foo <>` is a relative reference."
 
 xxxx | typealias Uri = String(isValidUrl)
                               ^^^^^^^^^^

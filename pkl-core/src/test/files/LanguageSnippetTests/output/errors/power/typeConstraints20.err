@@ -1,0 +1,24 @@
+–– Pkl Error ––
+Type constraint `isDistinct` violated.
+Value: new Listing { 1; 2; 3; 1 }
+
+    isDistinctFailure == null
+    │                 │
+    │                 false
+    "Indices 0 and 3 are duplicates. Duplicate value: 1"
+
+x | foo: Listing(isDistinct) = new {
+                 ^^^^^^^^^^
+at typeConstraints20#foo (file:///$snippetsDir/input/errors/power/typeConstraints20.pkl)
+
+x | foo: Listing(isDistinct) = new {
+                               ^^^^^
+at typeConstraints20#foo (file:///$snippetsDir/input/errors/power/typeConstraints20.pkl)
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)

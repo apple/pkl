@@ -30,6 +30,7 @@ import org.pkl.core.ast.lambda.ApplyVmFunction1NodeGen;
 import org.pkl.core.runtime.*;
 import org.pkl.core.stdlib.*;
 import org.pkl.core.util.ByteArrayUtils;
+import org.pkl.core.util.ErrorMessages;
 import org.pkl.core.util.GlobResolver;
 import org.pkl.core.util.GlobResolver.InvalidGlobPatternException;
 import org.pkl.core.util.Pair;
@@ -159,28 +160,32 @@ public final class StringNodes {
     }
   }
 
-  public abstract static class isRegex extends ExternalPropertyNode {
+  public abstract static class regexParsingFailure extends ExternalPropertyNode {
     @Specialization
     @TruffleBoundary
-    protected boolean eval(String self) {
+    protected Object eval(String self) {
       try {
         Pattern.compile(self, Pattern.UNICODE_CASE);
-        return true;
+        return VmNull.withoutDefault();
       } catch (PatternSyntaxException e) {
-        return false;
+        // `getMessage()` is multi-line and repeats the pattern; build our own from the parts
+        return e.getIndex() < 0
+            ? ErrorMessages.create("cannotParseRegex", e.getDescription())
+            : ErrorMessages.create(
+                "cannotParseRegexAtIndex", e.getDescription(), String.valueOf(e.getIndex()));
       }
     }
   }
 
-  public abstract static class isGlobPattern extends ExternalPropertyNode {
+  public abstract static class globPatternParsingFailure extends ExternalPropertyNode {
     @Specialization
     @TruffleBoundary
-    protected boolean eval(String self) {
+    protected Object eval(String self) {
       try {
         GlobResolver.toRegexString(self);
-        return true;
+        return VmNull.withoutDefault();
       } catch (InvalidGlobPatternException e) {
-        return false;
+        return e.getMessage();
       }
     }
   }
@@ -198,11 +203,15 @@ public final class StringNodes {
     }
   }
 
-  public abstract static class isValidUrl extends ExternalPropertyNode {
+  public abstract static class urlParsingFailure extends ExternalPropertyNode {
     @Specialization
     @TruffleBoundary
-    protected boolean eval(String self) {
-      return UrlParser.isValidUrl(self);
+    protected Object eval(String self) {
+      var failure = UrlParser.urlParsingFailure(self);
+      if (failure == null) {
+        return VmNull.withoutDefault();
+      }
+      return failure;
     }
   }
 

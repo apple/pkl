@@ -1319,14 +1319,26 @@ external class String extends Any {
   external isNotBlank: Boolean
 
   /// Tells if this string is a valid regular expression according to [Regex].
-  external isRegex: Boolean
+  hidden fixed isRegex: Boolean = regexParsingFailure == null
+
+  /// The parsing error when trying to parse [this] as a [Regex].
+  ///
+  /// [null] if this string is a valid regex.
+  @Since { version = "0.34.0" }
+  external local regexParsingFailure: String?
 
   /// Tells if this string is a valid glob pattern.
   ///
   /// For reference, see
   /// <https://pkl-lang.org/main/current/language-reference/index.html#glob-patterns>.
   @Since { version = "0.32.0" }
-  external isGlobPattern: Boolean
+  hidden fixed isGlobPattern: Boolean = globPatternParsingFailure == null
+
+  /// The parsing error when trying to parse [this] as a glob pattern.
+  ///
+  /// [null] if this string is a valid glob pattern.
+  @Since { version = "0.34.0" }
+  external local globPatternParsingFailure: String?
 
   /// Tells if this is a valid base64-encoded string.
   ///
@@ -1352,7 +1364,14 @@ external class String extends Any {
   /// !"http://example.com/some path".isValidUrl
   /// ```
   @Since { version = "0.33.0" }
-  external isValidUrl: Boolean
+  hidden fixed isValidUrl: Boolean = urlParsingFailure == null
+
+  /// The parsing error when trying to parse [this] as a URL according to
+  /// [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
+  ///
+  /// [null] if this string is a valid URL.
+  @Since { version = "0.34.0" }
+  external urlParsingFailure: String?
 
   /// The [MD5](https://en.wikipedia.org/wiki/MD5)
   /// hash of this string's UTF-8 byte sequence
@@ -2142,7 +2161,13 @@ class Listing<out Element> extends Object {
   /// !new Listing { 1; 2; 1 }.isDistinct
   /// ```
   @AlsoKnownAs { names { "isUnique" } }
-  external isDistinct: Boolean
+  hidden fixed isDistinct: Boolean = isDistinctFailure == null
+
+  /// The error message if this listing contains duplicate elements.
+  ///
+  /// [null] if there are no duplicates.
+  @Since { version = "0.34.0" }
+  external local isDistinctFailure: String?
 
   /// Tells if this listing has no elements that are duplicates after applying [selector].
   ///
