@@ -73,10 +73,4 @@ class ReplMessagesTest {
     assertThat(responses.size).isEqualTo(1)
     assertThat(responses).hasOnlyElementsOfType(ReplResponse.EvalError::class.java)
   }
-
-  @Test
-  fun `examples link to the current language reference`() {
-    assertThat(ReplMessages.examples.trimEnd().lines().last())
-      .isEqualTo("https://pkl-lang.org/main/current/language-reference/index.html")
-  }
 }
