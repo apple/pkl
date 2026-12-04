@@ -80,6 +80,15 @@ examples {
     list1.length
   }
 
+  ["difference()"] {
+    List(3, 2, 1, 2, 3).difference(List(2, 2, 4))
+    List().difference(list1)
+    list1.difference(List())
+    list1.difference(list1)
+    List(null, "1", 1).difference(List(null, 1))
+    List(1).difference(List(1, new Bird { name = throw("unused") }))
+  }
+
   ["filter()"] {
     list1.filter((x) -> x > 1)
     list1.filter((x) -> x > 3)

@@ -230,6 +230,20 @@ public final class ListNodes {
     }
   }
 
+  public abstract static class difference extends ExternalMethod1Node {
+    @Specialization
+    protected VmList eval(VmList self, VmList other) {
+      if (other.isEmpty()) return self;
+
+      var builder = self.builder();
+      for (var elem : self) {
+        if (!other.contains(elem)) builder.add(elem);
+      }
+      LoopNode.reportLoopCount(this, self.getLength());
+      return builder.build();
+    }
+  }
+
   public abstract static class find extends ExternalMethod1Node {
     @Child private ApplyVmFunction1Node applyLambdaNode = ApplyVmFunction1Node.create();
 
