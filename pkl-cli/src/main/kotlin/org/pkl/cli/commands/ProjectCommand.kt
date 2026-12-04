@@ -31,6 +31,7 @@ import org.pkl.cli.CliProjectPackager
 import org.pkl.cli.CliProjectResolver
 import org.pkl.commons.cli.commands.BaseCommand
 import org.pkl.commons.cli.commands.NoOpCommand
+import org.pkl.commons.cli.commands.ProjectOptions
 import org.pkl.commons.cli.commands.TestOptions
 import org.pkl.commons.cli.commands.single
 
@@ -60,14 +61,23 @@ class ResolveCommand : BaseCommand(name = "resolve", helpLink = helpLink) {
 
   # Resolve dependencies for all projects within the `packages/` directory.
   $ pkl project resolve packages/*/
+
+  # Resolve dependencies for the project in `my-project/`, using its evaluator settings.
+  $ pkl project resolve --project-dir my-project/
   ```
   """
+
+  private val projectOptions by ProjectOptions()
 
   private val projectDirs: List<Path> by
     argument("dir", "The project directories to resolve dependencies for").path().multiple()
 
   override fun run() {
-    CliProjectResolver(baseOptions.baseOptions(emptyList()), projectDirs).run()
+    CliProjectResolver(
+        baseOptions.baseOptions(emptyList(), projectOptions),
+        projectDirs.ifEmpty { listOfNotNull(projectOptions.projectDir) },
+      )
+      .run()
   }
 }
 
