@@ -390,6 +390,79 @@ public final class VmUtils {
   }
 
   /**
+   * Whether {@code node} is being re-evaluated so that a value tracker can observe it, in which
+   * case it must not serve its result from a cache.
+   *
+   * <p>Only call this after a cache hit: there is no need to ask on a miss.
+   */
+  public static boolean isReevaluating(Node node) {
+    return VmLanguage.get(node).localContext.get().isReevaluating(node.getSourceSection());
+  }
+
+  /**
+   * Like {@link #readMemberOrNull(VmObjectLike, Object, boolean, IndirectCallNode)}, but for a read
+   * performed by {@code node}: a cached value is ignored (and the cache left untouched) if {@code
+   * node} is being re-evaluated for value tracking.
+   */
+  public static @Nullable Object readMemberOrNull(
+      Node node,
+      VmObjectLike receiver,
+      Object memberKey,
+      boolean checkType,
+      IndirectCallNode callNode) {
+    var cachedValue = receiver.getCachedValue(memberKey);
+    if (cachedValue == null) {
+      return readMemberOrNull(receiver, memberKey, checkType, callNode);
+    }
+    return isReevaluating(node)
+        ? readMemberOrNullUncached(receiver, memberKey, checkType, callNode)
+        : cachedValue;
+  }
+
+  /**
+   * Reads the local, non-constant {@code property}, which is defined in {@code owner}, of {@code
+   * receiver} on behalf of {@code node}. The value is cached, unless {@code node} is being
+   * re-evaluated for value tracking (in which case it is computed again and the cache is left
+   * untouched).
+   */
+  public static Object readLocalMember(
+      Node node,
+      VmObjectLike receiver,
+      VmObjectLike owner,
+      ObjectMember property,
+      DirectCallNode callNode) {
+    var result = receiver.getCachedValue(property);
+    if (result == null) {
+      result = callNode.call(receiver, owner, property.getName());
+      receiver.setCachedValue(property, result);
+      return result;
+    }
+    return isReevaluating(node) ? callNode.call(receiver, owner, property.getName()) : result;
+  }
+
+  /**
+   * Like {@link #readMemberOrNull(VmObjectLike, Object, boolean, IndirectCallNode)}, but executes
+   * the member's body even if its value is cached, and leaves the cache untouched. Used to
+   * re-evaluate a member so that its sub-expressions can be observed.
+   */
+  public static @Nullable Object readMemberOrNullUncached(
+      VmObjectLike receiver, Object memberKey, boolean checkType, IndirectCallNode callNode) {
+    for (var owner = receiver; owner != null; owner = owner.getParent()) {
+      var member = owner.getMember(memberKey);
+      if (member == null) continue;
+      if (member.getConstantValue() != null || (member.isConst() && owner != receiver)) {
+        // nothing to observe, or a value that is shared with the prototype
+        return doReadMember(receiver, owner, memberKey, member, checkType, callNode);
+      }
+      var callTarget = member.getCallTarget();
+      return checkType
+          ? callNode.call(callTarget, receiver, owner, memberKey)
+          : callNode.call(callTarget, receiver, owner, memberKey, VmUtils.SKIP_TYPECHECK_MARKER);
+    }
+    return null;
+  }
+
+  /**
    * Before calling this method, always try `VmObject.getCachedValue()`. (This method writes to the
    * cache, but doesn't read from it.)
    */

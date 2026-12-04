@@ -1,0 +1,24 @@
+–– Pkl Error ––
+Type constraint `isRegex` violated.
+Value: "{abc"
+
+    regexParsingFailure.isEmpty
+    │                   │
+    │                   false
+    "Illegal repetition at index 1."
+
+x | foo: String(isRegex) = "{abc"
+                ^^^^^^^
+at typeConstraints18#foo (file:///$snippetsDir/input/errors/power/typeConstraints18.pkl)
+
+x | foo: String(isRegex) = "{abc"
+                           ^^^^^^
+at typeConstraints18#foo (file:///$snippetsDir/input/errors/power/typeConstraints18.pkl)
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)
