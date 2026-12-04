@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -71,7 +71,7 @@ public record Release(
     var flavor = TruffleOptions.AOT ? "native" : "Java " + System.getProperty("java.version");
     var versionInfo = "Pkl " + version + " (" + os + ", " + flavor + ")";
     var commitish = version.isNormal() ? version.toString() : commitId;
-    var docsVersion = version.isNormal() ? version.toString() : "latest";
+    var docsVersion = version.isNormal() ? version.getMajor() + "." + version.getMinor() : "latest";
     var docsHomepage = DOCUMENTATION_HOMEPAGE + docsVersion + "/";
     var stdlibModules =
         new LinkedHashSet<>(List.of(properties.getProperty("stdlibModules").split(",")));
