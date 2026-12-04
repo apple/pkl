@@ -103,7 +103,7 @@ public final class ListingNodes {
         var value = readCursorValueNode.execute(frame, cursor);
         if (!EconomicSets.add(seenValues, value)) {
           return ErrorMessages.create(
-              "duplicateElementFalure",
+              "duplicateElementFailure",
               seenValuesByIndex.get(value),
               cursor.key(),
               VmValueRenderer.singleLine(100).render(value));
