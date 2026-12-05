@@ -1,3 +1,7 @@
 res {
   prop = "value"
 }
+nestedEntryKeys {
+  ["ax"] = "a"
+  ["bx"] = "b"
+}
