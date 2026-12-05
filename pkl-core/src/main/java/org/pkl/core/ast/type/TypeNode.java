@@ -44,7 +44,6 @@ import org.pkl.core.PklBugException;
 import org.pkl.core.ast.*;
 import org.pkl.core.ast.expression.primary.GetModuleNode;
 import org.pkl.core.ast.expression.primary.GetReceiverClassNode;
-import org.pkl.core.ast.expression.primary.GetReceiverNode;
 import org.pkl.core.ast.frame.WriteFrameSlotNode;
 import org.pkl.core.ast.frame.WriteFrameSlotNodeGen;
 import org.pkl.core.ast.internal.SyntheticNode;
@@ -526,11 +525,12 @@ public abstract class TypeNode extends PklNode {
           MirrorFactories.moduleTypeFactory);
     }
 
-    public static NonFinalSelfTypeNode thisType(SourceSection sourceSection, VmClass clazz) {
+    public static NonFinalSelfTypeNode thisType(
+        SourceSection sourceSection, VmClass clazz, boolean isCustomThisScope) {
       return new NonFinalSelfTypeNode(
           sourceSection,
           clazz,
-          new GetReceiverNode(),
+          VmUtils.createThisNode(sourceSection, isCustomThisScope),
           VmType.NonFinalThisType::new,
           MirrorFactories.thisTypeFactory);
     }
@@ -542,7 +542,7 @@ public abstract class TypeNode extends PklNode {
 
     @Override
     protected Object executeLazily(VirtualFrame frame, Object value) {
-      var clazz = ((VmObjectLike) getTargetNode.executeGeneric(frame)).getVmClass();
+      var clazz = VmUtils.getClass(getTargetNode.executeGeneric(frame));
       if (clazz.isSuperclassOf(VmUtils.getClass(value))) return value;
       throw typeMismatch(value, clazz);
     }
@@ -565,7 +565,7 @@ public abstract class TypeNode extends PklNode {
         String qualifiedName,
         boolean isPreCall,
         VmTypeArgument @Nullable [] typeArgumentOverrides) {
-      var clazz = ((VmObjectLike) getTargetNode.executeGeneric(frame)).getVmClass();
+      var clazz = VmUtils.getClass(getTargetNode.executeGeneric(frame));
       return TypeNode.createDefaultValue(clazz);
     }
   }
