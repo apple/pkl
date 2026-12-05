@@ -1,0 +1,7 @@
+a {}
+b = true
+c1 = 2
+c2 {}
+d {}
+e = Map()
+mods = Set("hidden")
