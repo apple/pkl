@@ -27,6 +27,7 @@ plugins {
 val toolchainVersion = 25
 
 dependencies {
+  implementation(libs.dokkaPlugin)
   implementation(libs.downloadTaskPlugin)
   implementation(libs.errorPronePlugin)
   implementation(libs.nullawayPlugin)
