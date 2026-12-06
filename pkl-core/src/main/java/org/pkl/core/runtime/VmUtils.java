@@ -391,7 +391,8 @@ public final class VmUtils {
 
   /**
    * Before calling this method, always try `VmObject.getCachedValue()`. (This method writes to the
-   * cache, but doesn't read from it.)
+   * cache, but doesn't read from it. When {@code checkType} is {@code false}, the computed value is
+   * not cached because it might not have been type checked.)
    */
   public static Object doReadMember(
       VmObjectLike receiver,
@@ -417,7 +418,9 @@ public final class VmUtils {
         return cachedValue;
       }
       var result = doReadMember(owner, owner, memberKey, member, checkType, callNode);
-      receiver.setCachedValue(memberKey, result);
+      if (checkType) {
+        receiver.setCachedValue(memberKey, result);
+      }
       return result;
     }
 
@@ -453,7 +456,9 @@ public final class VmUtils {
         result = listingOrMapping.executeTypeCasts(constantValue, owner, callNode, member);
       }
 
-      receiver.setCachedValue(memberKey, result);
+      if (checkType) {
+        receiver.setCachedValue(memberKey, result);
+      }
       return result;
     }
 
@@ -461,10 +466,15 @@ public final class VmUtils {
     Object result;
     if (checkType) {
       result = callNode.call(callTarget, receiver, owner, memberKey);
+      receiver.setCachedValue(memberKey, result);
     } else {
+      // The caller opted out of type checking (e.g., `InferParentWithinPropertyNode` reads a
+      // property's default value from the prototype to amend it). Don't cache the result: it has
+      // not been type checked, and caching it would make later reads (`getCachedValue()`) return
+      // it unchecked.
+      // https://github.com/apple/pkl/issues/2013
       result = callNode.call(callTarget, receiver, owner, memberKey, VmUtils.SKIP_TYPECHECK_MARKER);
     }
-    receiver.setCachedValue(memberKey, result);
     return result;
   }
 
