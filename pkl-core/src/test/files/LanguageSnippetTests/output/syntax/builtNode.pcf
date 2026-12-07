@@ -33,4 +33,11 @@ facts {
     true
     true
   }
+  ["an identifier's text and name are derived from each other"] {
+    true
+    true
+    true
+    true
+    true
+  }
 }

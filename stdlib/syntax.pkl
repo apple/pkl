@@ -1372,12 +1372,19 @@ class TypeParameterNode extends SyntaxNode {
 local const function unquote(identifier: String): String =
   if (identifier.startsWith("`")) identifier.drop(1).dropLast(1) else identifier
 
+/// Encloses [name] in backticks if it is not a regular Pkl identifier (e.g. a keyword).
+external local const function quote(name: String): String
+
 /// An identifier (a name occurring in the source, e.g. a property or class name).
+///
+/// Set either [text] or [name]; the other one is derived from it.
 class IdentifierNode extends SyntaxNode {
   /// The verbatim identifier text, including the enclosing backticks of a quoted identifier.
   ///
   /// For example, the text of `` `my ## foo` `` is ``"`my ## foo`"``.
-  text: String
+  ///
+  /// Defaults to [name], quoted if it is not a regular Pkl identifier.
+  text: String = quote(name)
 
   /// The identifier name, with the enclosing backticks of a quoted identifier stripped.
   ///

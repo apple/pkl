@@ -180,4 +180,12 @@ facts {
     renameIdentifier("x = someProp", "someProp", "other prop") == fmt("x = `other prop`")
     renameIdentifier("x = `some prop`", "`some prop`", "otherProp") == fmt("x = otherProp")
   }
+
+  ["an identifier's text and name are derived from each other"] {
+    ident("foo").text == "foo"
+    ident("my ## foo").text == "`my ## foo`"
+    ident("class").text == "`class`"
+    new syntax.IdentifierNode { text = "`my ## foo`" }.name == "my ## foo"
+    new syntax.IdentifierNode { text = "foo" }.name == "foo"
+  }
 }
