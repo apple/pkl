@@ -184,7 +184,7 @@ When you instantiate a class, all the properties for which you _don't_ provide a
 
 In our examples of tutorial parts, only the `name` and `part` varied across instances.
 You can express this by adding default values to the (module) class definition.
-Instead of starting from a particular tutorial part, you can define the module `tutorialPart` as follows:
+Instead of starting from a particular tutorial part, you can define the module `TutorialPart` as follows:
 
 [source,{pkl}]
 .TutorialPart.pkl
@@ -204,7 +204,7 @@ bandwidthRequirementPerSecond: DataSize = 52.4288.mb // <2>
 <1> No default value given.
 <2> Default value given.
 
-Running this through Pkl gives an error, or course, because of the missing values:
+Running this through Pkl gives an error, of course, because of the missing values:
 
 [source, shell]
 ----
@@ -244,7 +244,7 @@ bandwidthRequirementPerSecond = 52.4288.mb
 ----
 
 This now behaves exactly like our `pklTutorialPart3: TutorialPart = (pklTutorialPart1) {...` before.
-`pklTutorialPart3` is now defined as the value we get by amending `tutorialPart` and giving it a `name` and a `part`.
+`pklTutorialPart3` is now defined as the value we get by amending `TutorialPart` and giving it a `name` and a `part`.
 
 [IMPORTANT]
 ====
