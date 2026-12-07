@@ -3,7 +3,7 @@ amends "../snippetTest.pkl"
 import "pkl:syntax"
 
 local function parse(source: String): syntax.ModuleNode =
-  new syntax.Parser {}.parseModule(source).toSyntaxNode()
+  new syntax.Parser {}.parseModule(source).toSyntaxNode
 
 local function body(source: String) =
   let (result = parse("x { \(source) }"))
@@ -75,14 +75,14 @@ facts {
   ["object spread"] {
     local b = body("...other")
     b.spreads.length == 1
-    b.spreads.first.keyword == "..."
+    b.spreads.first.operator == "..."
     b.spreads.first.expression is syntax.UnqualifiedAccessExprNode
   }
 
   ["nullable object spread"] {
     local b = body("...?other")
     b.spreads.length == 1
-    b.spreads.first.keyword == "...?"
+    b.spreads.first.operator == "...?"
   }
 
   ["member predicate"] {

@@ -22,7 +22,7 @@ local function reparses(node: syntax.ExprNode) =
 
 /// Same as [reparses()], but for a type node.
 local function typeReparses(node: syntax.TypeNode) =
-  let (mod: syntax.ModuleNode = parser.parseModule("x: " + renderType(node)).toSyntaxNode())
+  let (mod: syntax.ModuleNode = parser.parseModule("x: " + renderType(node)).toSyntaxNode)
     let (property = mod.properties["x"]!!)
       shape(property.typeAnnotation!!.builtNode) == shape(node.builtNode)
 
@@ -315,7 +315,7 @@ facts {
   }
 
   ["parentheses are added when a parsed operand is replaced"] {
-    local module_: syntax.ModuleNode = parser.parseModule("x = !(a && b)").toSyntaxNode()
+    local module_: syntax.ModuleNode = parser.parseModule("x = !(a && b)").toSyntaxNode
     local property = module_.properties["x"]!!
     local modified = (module_) {
       members {
@@ -330,7 +330,7 @@ facts {
   }
 
   ["parentheses of a parsed operand are kept"] {
-    local module_: syntax.ModuleNode = parser.parseModule("x = !(a && b)").toSyntaxNode()
+    local module_: syntax.ModuleNode = parser.parseModule("x = !(a && b)").toSyntaxNode
     renderer.renderValue(module_.builtNode) == "x = !(a && b)\n"
   }
 }

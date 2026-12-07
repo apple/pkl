@@ -3,7 +3,7 @@ amends "../snippetTest.pkl"
 import "pkl:syntax"
 
 local function parse(source: String): syntax.ModuleNode =
-  new syntax.Parser {}.parseModule(source).toSyntaxNode()
+  new syntax.Parser {}.parseModule(source).toSyntaxNode
 
 local function typeOf(typeSource: String) =
   parse("x: \(typeSource) = 0").properties["x"].typeAnnotation

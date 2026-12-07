@@ -6,7 +6,7 @@ import "pkl:test"
 local parser = new syntax.Parser {}
 
 local function mod(source: String): syntax.ModuleNode =
-  parser.parseModule(source).toSyntaxNode() as syntax.ModuleNode
+  parser.parseModule(source).toSyntaxNode as syntax.ModuleNode
 
 local sample: syntax.ModuleNode =
   mod(

@@ -3,10 +3,10 @@ amends "../snippetTest.pkl"
 import "pkl:syntax"
 
 local function expr(source: String): syntax.ExprNode =
-  new syntax.Parser {}.parseExpression(source).toSyntaxNode()
+  new syntax.Parser {}.parseExpression(source).toSyntaxNode
 
 local function parse(source: String): syntax.ModuleNode =
-  new syntax.Parser {}.parseModule(source).toSyntaxNode()
+  new syntax.Parser {}.parseModule(source).toSyntaxNode
 
 facts {
   ["literals"] {

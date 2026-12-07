@@ -216,7 +216,7 @@ public final class ParserNodes {
   private static final VmObjectFactory<VmTyped> objectSpreadNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getObjectSpreadNodeClass)
           .addProperty("node", vm -> vm)
-          .addStringProperty("keyword", ParserNodes::objectSpreadKeyword)
+          .addStringProperty("operator", ParserNodes::objectSpreadOperator)
           .addTypedProperty("expression", ParserNodes::soleExpr);
   private static final VmObjectFactory<VmTyped> whenGeneratorNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getWhenGeneratorNodeClass)
@@ -967,7 +967,7 @@ public final class ParserNodes {
     return objectBodiesOf(entryVm);
   }
 
-  private static String objectSpreadKeyword(VmTyped spreadVm) {
+  private static String objectSpreadOperator(VmTyped spreadVm) {
     return firstTerminalText(spreadVm, "...");
   }
 

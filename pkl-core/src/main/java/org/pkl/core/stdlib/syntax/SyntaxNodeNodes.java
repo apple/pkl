@@ -229,7 +229,7 @@ public final class SyntaxNodeNodes {
       case "ObjectSpreadNode" ->
           branch(
               "object_spread",
-              List.of(terminal(str(self, "keyword")), build(reqNode(self, "expression"))));
+              List.of(terminal(str(self, "operator")), build(reqNode(self, "expression"))));
       case "MemberPredicateNode" -> buildMemberPredicate(self);
       case "ForGeneratorNode" -> buildForGenerator(self);
       case "WhenGeneratorNode" -> buildWhenGenerator(self);

@@ -34,9 +34,9 @@ import org.pkl.core.runtime.VmList;
 import org.pkl.core.runtime.VmNull;
 import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.runtime.VmUtils;
-import org.pkl.core.stdlib.ExternalMethod0Node;
 import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.stdlib.ExternalMethod2Node;
+import org.pkl.core.stdlib.ExternalPropertyNode;
 import org.pkl.core.stdlib.PklName;
 import org.pkl.core.stdlib.syntax.SyntaxNodes.Rebuild;
 
@@ -45,7 +45,7 @@ public final class NodeNodes {
   private NodeNodes() {}
 
   @PklName("toSyntaxNode")
-  public abstract static class toSyntaxNode extends ExternalMethod0Node {
+  public abstract static class toSyntaxNode extends ExternalPropertyNode {
     @Child private IndirectCallNode callNode = IndirectCallNode.create();
 
     @Specialization

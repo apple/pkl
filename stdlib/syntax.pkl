@@ -21,7 +21,7 @@ module pkl.syntax
 
 /// Utilities to parse Pkl source code to a syntax tree.
 ///
-/// Parsing yields a [Node]; use [Node.toSyntaxNode()] to convert it to a typed [SyntaxNode].
+/// Parsing yields a [Node]; use [Node.toSyntaxNode] to convert it to a typed [SyntaxNode].
 class Parser {
   /// Parse the string or resource as a Pkl module, returning either a syntax node or
   /// throwing an error.
@@ -155,12 +155,17 @@ class Node {
   /// This node converted to a typed [SyntaxNode].
   ///
   /// ```
-  /// new Parser {}.parseModule("x = 1").toSyntaxNode() // a ModuleNode
+  /// new Parser {}.parseModule("x = 1").toSyntaxNode // a ModuleNode
   /// ```
   ///
   /// Throws if this node has no typed counterpart, as is the case for the structural nodes that
   /// only the generic tree models (`terminal`, `modifier_list`, `argument_list`, and the like).
-  external function toSyntaxNode(): SyntaxNode
+  ///
+  /// Line comments, block comments, and semicolons have no typed fields, so the typed API doesn't
+  /// expose them. Doc comments are kept, as `docComment`. The affixes stay in
+  /// [SyntaxNode.builtNode] only for parts of the tree that were not modified. A modified or
+  /// constructed node is rebuilt from its fields, and the affixes directly inside it are dropped.
+  external hidden fixed toSyntaxNode: SyntaxNode
 
   /// Returns the first child matching [predicate], searching depth-first in pre-order.
   ///
@@ -501,15 +506,15 @@ typealias ModuleMemberNodeType = "class_property" | "class_method" | "class" | "
 /// Base class for all typed syntax nodes.
 ///
 /// A syntax node may be *backed* by a parsed [Node] (available via [node]) or
-/// constructed from scratch (in which case [node] is [null]). Its typed fields
-/// are read from [node] when backed, or supplied directly when constructed.
+/// constructed from scratch (in which case [node] is [null]).
+/// Its typed fields are read from [node] when backed, or supplied directly when constructed.
 abstract class SyntaxNode {
   /// The original parsed node, or [null] when this was built from scratch.
-  hidden node: Node? = null
+  hidden node: Node?
 
   /// This node rebuilt into a [Node].
   ///
-  /// A node that is verbatim from [Node.toSyntaxNode()] yields its [node] unchanged, as
+  /// A node that is verbatim from [Node.toSyntaxNode] yields its [node] unchanged, as
   /// does any part of this node's subtree that was not modified. Modified and constructed nodes are
   /// rebuilt from their fields.
   ///
@@ -623,7 +628,7 @@ class ExtendsOrAmendsClauseNode extends SyntaxNode {
 /// An import declaration.
 class ImportNode extends SyntaxNode {
   /// The keyword used (`"import"` or `"import*"`).
-  keyword: "import" | "import*"
+  keyword: *"import" | "import*"
 
   /// The URI string of the import.
   uri: String
@@ -854,8 +859,8 @@ class ObjectEntryNode extends SyntaxNode {
 
 /// An object spread (`...expr` or `...?expr`).
 class ObjectSpreadNode extends SyntaxNode {
-  /// The keyword used (`"..."` or `"...?"`).
-  keyword: "..." | "...?"
+  /// The operator used (`"..."` or `"...?"`).
+  operator: *"..." | "...?"
 
   /// The spread expression.
   expression: ExprNode
@@ -988,7 +993,7 @@ local const function multiLineStringPart(match: RegexMatch): MultiLineStringPart
 /// To interpolate expressions, set [SingleLineStringLiteralExprNode.parts] directly,
 /// using [StringInterpolationNode] parts.
 const function singleLineStringLiteral(value: String): SingleLineStringLiteralExprNode = new {
-  parts { ...singleLineStringChunks.findMatchesIn(value).map((match) -> stringPart(match)) }
+  parts = singleLineStringChunks.findMatchesIn(value).map((match) -> stringPart(match)).toListing()
 }
 
 /// Creates a multi-line string literal expression that evaluates to [value].
@@ -1026,7 +1031,7 @@ class QualifiedAccessExprNode extends ExprNode {
   receiver: ExprNode
 
   /// The operator used (`"."` or `"?."` for null-safe access).
-  operator: "." | "?." = "."
+  operator: *"." | "?."
 
   /// The accessed member name.
   identifier: IdentifierNode
@@ -1102,7 +1107,7 @@ class TraceExprNode extends ExprNode {
 /// An `import("uri")` or `import*("uri")` expression.
 class ImportExprNode extends ExprNode {
   /// The keyword used (`"import"` or `"import*"`).
-  keyword: "import" | "import*" = "import"
+  keyword: *"import" | "import*"
 
   /// The import URI string.
   uri: String

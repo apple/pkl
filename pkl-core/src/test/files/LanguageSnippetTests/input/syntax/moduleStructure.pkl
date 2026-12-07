@@ -5,7 +5,7 @@ import "pkl:syntax"
 local parser = new syntax.Parser {}
 
 local function parse(source: String): syntax.ModuleNode =
-  parser.parseModule(source).toSyntaxNode()
+  parser.parseModule(source).toSyntaxNode
 
 facts {
   ["module declaration"] {
