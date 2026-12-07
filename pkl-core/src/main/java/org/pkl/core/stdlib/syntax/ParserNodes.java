@@ -244,7 +244,7 @@ public final class ParserNodes {
       new VmObjectFactory<VmTyped>(SyntaxModule::getDeclaredTypeNodeClass)
           .addProperty("node", vm -> vm)
           .addTypedProperty("name", ParserNodes::declaredTypeName)
-          .addListingProperty("typeArguments", ParserNodes::declaredTypeArguments);
+          .addListingProperty("typeArguments", ParserNodes::typeArgumentsOf);
   private static final VmObjectFactory<VmTyped> nullableTypeNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getNullableTypeNodeClass)
           .addProperty("node", vm -> vm)
@@ -304,6 +304,7 @@ public final class ParserNodes {
       new VmObjectFactory<VmTyped>(SyntaxModule::getUnqualifiedAccessExprNodeClass)
           .addProperty("node", vm -> vm)
           .addTypedProperty("identifier", ParserNodes::identifierNodeOf)
+          .addListingProperty("typeArguments", ParserNodes::typeArgumentsOf)
           .addProperty("arguments", ParserNodes::unqualifiedAccessArguments);
   private static final VmObjectFactory<VmTyped> qualifiedAccessExprNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getQualifiedAccessExprNodeClass)
@@ -311,6 +312,7 @@ public final class ParserNodes {
           .addTypedProperty("receiver", ParserNodes::qualifiedAccessReceiver)
           .addStringProperty("operator", ParserNodes::qualifiedAccessOperator)
           .addTypedProperty("identifier", ParserNodes::qualifiedAccessIdentifier)
+          .addListingProperty("typeArguments", ParserNodes::qualifiedAccessTypeArguments)
           .addProperty("arguments", ParserNodes::qualifiedAccessArguments);
   private static final VmObjectFactory<VmTyped> subscriptExprNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getSubscriptExprNodeClass)
@@ -321,6 +323,7 @@ public final class ParserNodes {
       new VmObjectFactory<VmTyped>(SyntaxModule::getSuperAccessExprNodeClass)
           .addProperty("node", vm -> vm)
           .addTypedProperty("identifier", ParserNodes::identifierNodeOf)
+          .addListingProperty("typeArguments", ParserNodes::typeArgumentsOf)
           .addProperty("arguments", ParserNodes::argumentsOrNull);
   private static final VmObjectFactory<VmTyped> superSubscriptExprNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getSuperSubscriptExprNodeClass)
@@ -590,8 +593,10 @@ public final class ParserNodes {
     return qualifiedIdentifierNodeFactory.create(name);
   }
 
-  private static VmListing declaredTypeArguments(VmTyped typeVm) {
-    var list = findChildVm(typeVm, NodeType.TYPE_ARGUMENT_LIST);
+  // The types in the `type_argument_list` child of `ownerVm` (a declared type or an access
+  // expression), or empty if it has none.
+  private static VmListing typeArgumentsOf(VmTyped ownerVm) {
+    var list = findChildVm(ownerVm, NodeType.TYPE_ARGUMENT_LIST);
     if (list == null) {
       return VmListing.empty();
     }
@@ -696,6 +701,11 @@ public final class ParserNodes {
 
   private static VmTyped qualifiedAccessIdentifier(VmTyped exprVm) {
     return identifierNodeOf(lastChildVm(exprVm, NodeType.UNQUALIFIED_ACCESS_EXPR));
+  }
+
+  private static VmListing qualifiedAccessTypeArguments(VmTyped exprVm) {
+    var member = lastChildVm(exprVm, NodeType.UNQUALIFIED_ACCESS_EXPR);
+    return member == null ? VmListing.empty() : typeArgumentsOf(member);
   }
 
   private static Object qualifiedAccessArguments(VmTyped exprVm) {

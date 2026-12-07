@@ -58,6 +58,22 @@ facts {
     true
     true
   }
+  ["access expressions with type arguments"] {
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+  }
   ["binary operators"] {
     true
     true

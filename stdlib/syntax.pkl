@@ -1013,10 +1013,15 @@ const function multiLineStringLiteral(value: String): MultiLineStringLiteralExpr
   }
 }
 
-/// An unqualified access expression (`name` or `name(args)`).
+/// An unqualified access expression (`name`, `name(args)`, or `name<Type>(args)`).
 class UnqualifiedAccessExprNode extends ExprNode {
   /// The identifier being accessed.
   identifier: IdentifierNode
+
+  /// The explicit type arguments of a function call (`foo<Int>()`).
+  ///
+  /// Type arguments can only be given together with [arguments].
+  typeArguments: Listing<TypeNode>(isEmpty || arguments != null)
 
   /// The arguments, if this is a function call.
   ///
@@ -1025,7 +1030,7 @@ class UnqualifiedAccessExprNode extends ExprNode {
 }
 
 /// A qualified access expression (`receiver.member` or `receiver?.member`,
-/// optionally with arguments for method calls).
+/// optionally with type arguments and arguments for method calls).
 class QualifiedAccessExprNode extends ExprNode {
   /// The receiver expression.
   receiver: ExprNode
@@ -1035,6 +1040,11 @@ class QualifiedAccessExprNode extends ExprNode {
 
   /// The accessed member name.
   identifier: IdentifierNode
+
+  /// The explicit type arguments of a method call (`receiver.foo<Int>()`).
+  ///
+  /// Type arguments can only be given together with [arguments].
+  typeArguments: Listing<TypeNode>(isEmpty || arguments != null)
 
   /// The arguments, if this is a method call.
   ///
@@ -1051,10 +1061,16 @@ class SubscriptExprNode extends ExprNode {
   index: ExprNode
 }
 
-/// A `super.member` access expression (`super.member` or `super.member(args)`).
+/// A `super.member` access expression (`super.member`, `super.member(args)`, or
+/// `super.member<Type>(args)`).
 class SuperAccessExprNode extends ExprNode {
   /// The accessed member name.
   identifier: IdentifierNode
+
+  /// The explicit type arguments of a method call (`super.foo<Int>()`).
+  ///
+  /// Type arguments can only be given together with [arguments].
+  typeArguments: Listing<TypeNode>(isEmpty || arguments != null)
 
   /// The arguments, if this is a method call.
   ///

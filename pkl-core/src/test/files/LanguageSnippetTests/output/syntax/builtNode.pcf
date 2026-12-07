@@ -15,6 +15,14 @@ facts {
   ["build super subscript from scratch"] {
     true
   }
+  ["build calls with type arguments from scratch"] {
+    true
+    true
+    true
+  }
+  ["parsed type arguments are kept when a call is modified"] {
+    true
+  }
   ["an identifier name is quoted as needed"] {
     true
     true

@@ -37,6 +37,12 @@ local function accessNamed(newName: String): String =
       }.builtNode,
   )
 
+// Formats `x = 0` with the `0` replaced by `value`.
+local function withValue(value: syntax.ExprNode): String =
+  replaceFormat("x = 0", (n) -> n.type == "int_literal_expr", (_) -> value.builtNode)
+
+local function ident(identifierName: String): syntax.IdentifierNode = new { name = identifierName }
+
 facts {
   ["replace a leaf via a typed node"] {
     replaceFormat(
@@ -97,6 +103,52 @@ facts {
           index = new syntax.IntLiteralExprNode { value = 0 }
         }.builtNode,
     ) == fmt("x = super[0]")
+  }
+
+  ["build calls with type arguments from scratch"] {
+    withValue(
+      new syntax.UnqualifiedAccessExprNode {
+        identifier = ident("foo")
+        typeArguments {
+          new syntax.UnknownTypeNode {}
+          new syntax.NothingTypeNode {}
+        }
+        arguments { new syntax.IntLiteralExprNode { value = 1 } }
+      },
+    ) == fmt("x = foo<unknown, nothing>(1)")
+
+    withValue(
+      new syntax.QualifiedAccessExprNode {
+        receiver = new syntax.UnqualifiedAccessExprNode {
+          identifier = ident("a")
+          arguments = null
+        }
+        operator = "?."
+        identifier = ident("foo")
+        typeArguments { new syntax.UnknownTypeNode {} }
+        arguments { new syntax.IntLiteralExprNode { value = 1 } }
+      },
+    ) == fmt("x = a?.foo<unknown>(1)")
+
+    withValue(
+      new syntax.SuperAccessExprNode {
+        identifier = ident("foo")
+        typeArguments { new syntax.UnknownTypeNode {} }
+        arguments { new syntax.IntLiteralExprNode { value = 1 } }
+      },
+    ) == fmt("x = super.foo<unknown>(1)")
+  }
+
+  ["parsed type arguments are kept when a call is modified"] {
+    local call =
+      parser.parseExpression("a.foo<Int, String>(1)").toSyntaxNode
+        as syntax.QualifiedAccessExprNode
+    local modified = (call) {
+      arguments {
+        [0] = new syntax.IntLiteralExprNode { value = 2 }
+      }
+    }
+    withValue(modified) == fmt("x = a.foo<Int, String>(2)")
   }
 
   ["an identifier name is quoted as needed"] {

@@ -646,6 +646,7 @@ public final class SyntaxNodeNodes {
   private static VmTyped buildUnqualifiedAccess(VmTyped self) {
     var children = new ArrayList<>();
     children.add(build(reqNode(self, "identifier")));
+    addTypeArgumentList(children, self);
     var arguments = optList(self, "arguments");
     if (arguments != null) {
       children.add(argumentListNode(arguments));
@@ -656,6 +657,7 @@ public final class SyntaxNodeNodes {
   private static VmTyped buildQualifiedAccess(VmTyped self) {
     var member = new ArrayList<>();
     member.add(build(reqNode(self, "identifier")));
+    addTypeArgumentList(member, self);
     var arguments = optList(self, "arguments");
     if (arguments != null) {
       member.add(argumentListNode(arguments));
@@ -673,6 +675,7 @@ public final class SyntaxNodeNodes {
     children.add(terminal("super"));
     children.add(terminal("."));
     children.add(build(reqNode(self, "identifier")));
+    addTypeArgumentList(children, self);
     var arguments = optList(self, "arguments");
     if (arguments != null) {
       children.add(argumentListNode(arguments));
@@ -771,23 +774,27 @@ public final class SyntaxNodeNodes {
   }
 
   private static VmTyped buildDeclaredType(VmTyped self) {
-    var name = build(reqNode(self, "name"));
+    var children = new ArrayList<>();
+    children.add(build(reqNode(self, "name")));
+    addTypeArgumentList(children, self);
+    return branch("declared_type", children);
+  }
+
+  // Appends a `type_argument_list` for the `typeArguments` of `self`, if there are any.
+  private static void addTypeArgumentList(List<Object> children, VmTyped self) {
     var typeArguments = listMember(self, "typeArguments");
     if (typeArguments.isEmpty()) {
-      return branch("declared_type", List.of(name));
+      return;
     }
-    return branch(
-        "declared_type",
-        List.of(
-            name,
-            branch(
-                "type_argument_list",
-                List.of(
-                    terminal("<"),
-                    branch(
-                        "type_argument_list_elements",
-                        interleave(buildAll(typeArguments), SyntaxNodeNodes::comma)),
-                    terminal(">")))));
+    children.add(
+        branch(
+            "type_argument_list",
+            List.of(
+                terminal("<"),
+                branch(
+                    "type_argument_list_elements",
+                    interleave(buildAll(typeArguments), SyntaxNodeNodes::comma)),
+                terminal(">"))));
   }
 
   private static VmTyped buildUnionType(VmTyped self) {

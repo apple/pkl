@@ -118,6 +118,28 @@ facts {
     (subscript as syntax.SubscriptExprNode).index is syntax.IntLiteralExprNode
   }
 
+  ["access expressions with type arguments"] {
+    local call = expr("foo<Int, String>(1)") as syntax.UnqualifiedAccessExprNode
+    call.typeArguments.length == 2
+    (call.typeArguments[0] as syntax.DeclaredTypeNode).name.value == "Int"
+    (call.typeArguments[1] as syntax.DeclaredTypeNode).name.value == "String"
+    call.arguments.length == 1
+    (expr("foo(1)") as syntax.UnqualifiedAccessExprNode).typeArguments.isEmpty
+    (expr("foo") as syntax.UnqualifiedAccessExprNode).typeArguments.isEmpty
+
+    local method = expr("a?.foo<Int>(1)") as syntax.QualifiedAccessExprNode
+    method.identifier.name == "foo"
+    method.typeArguments.length == 1
+    (method.typeArguments[0] as syntax.DeclaredTypeNode).name.value == "Int"
+    method.arguments.length == 1
+    (expr("a.foo(1)") as syntax.QualifiedAccessExprNode).typeArguments.isEmpty
+
+    local superCall = expr("super.foo<unknown>()") as syntax.SuperAccessExprNode
+    superCall.typeArguments.length == 1
+    superCall.typeArguments[0] is syntax.UnknownTypeNode
+    superCall.arguments.isEmpty
+  }
+
   ["binary operators"] {
     local add = expr("1 + 2")
     add is syntax.AdditionExprNode
