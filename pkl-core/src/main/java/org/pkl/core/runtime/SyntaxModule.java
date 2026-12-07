@@ -141,6 +141,10 @@ public final class SyntaxModule extends StdLibModule {
     return StringNewlineNodeClass.instance;
   }
 
+  public static VmClass getStringContinuationNodeClass() {
+    return StringContinuationNodeClass.instance;
+  }
+
   public static VmClass getStringInterpolationNodeClass() {
     return StringInterpolationNodeClass.instance;
   }
@@ -495,6 +499,10 @@ public final class SyntaxModule extends StdLibModule {
 
   private static final class StringNewlineNodeClass {
     static final VmClass instance = loadClass("StringNewlineNode");
+  }
+
+  private static final class StringContinuationNodeClass {
+    static final VmClass instance = loadClass("StringContinuationNode");
   }
 
   private static final class StringInterpolationNodeClass {

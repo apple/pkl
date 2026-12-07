@@ -940,7 +940,11 @@ typealias SingleLineStringPartNode = StringCharsNode | StringEscapeNode | String
 
 /// A part of a multi-line string literal.
 typealias MultiLineStringPartNode =
-  StringCharsNode | StringEscapeNode | StringInterpolationNode | StringNewlineNode
+  StringCharsNode
+    | StringEscapeNode
+    | StringInterpolationNode
+    | StringNewlineNode
+    | StringContinuationNode
 
 /// A single-line string literal expression.
 class SingleLineStringLiteralExprNode extends ExprNode {
@@ -950,9 +954,10 @@ class SingleLineStringLiteralExprNode extends ExprNode {
 
 /// A multi-line string literal expression.
 ///
-/// Use [StringNewlineNode] entries in [parts] to separate lines.
+/// Use [StringNewlineNode] entries in [parts] to separate lines, and [StringContinuationNode]
+/// entries to break a line without adding a newline to the string's value.
 class MultiLineStringLiteralExprNode extends ExprNode {
-  /// The string parts (chars, escapes, newlines, interpolations).
+  /// The string parts (chars, escapes, newlines, continuations, interpolations).
   parts: Listing<MultiLineStringPartNode>
 }
 
@@ -1132,7 +1137,7 @@ class ImportExprNode extends ExprNode {
 /// A `read(expr)`, `read*(expr)`, or `read?(expr)` expression.
 class ReadExprNode extends ExprNode {
   /// The keyword used (`"read"`, `"read?"`, or `"read*"`).
-  keyword: "read" | "read?" | "read*"
+  keyword: *"read" | "read?" | "read*"
 
   /// The expression to be read.
   expression: ExprNode
@@ -1412,6 +1417,9 @@ class StringEscapeNode {
 
 /// A newline in a multi-line string literal.
 class StringNewlineNode
+
+/// A line continuation in a multi-line string literal: a `\` at the end of a line.
+class StringContinuationNode
 
 /// An interpolation in a string literal (`\(expr)`).
 class StringInterpolationNode {

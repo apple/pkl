@@ -23,6 +23,9 @@ facts {
   ["parsed type arguments are kept when a call is modified"] {
     true
   }
+  ["build a multi-line string with a continuation from scratch"] {
+    true
+  }
   ["an identifier name is quoted as needed"] {
     true
     true

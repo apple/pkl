@@ -454,6 +454,8 @@ public final class ParserNodes {
           .addStringProperty("value", ParserNodes::literalText);
   private static final VmObjectFactory<VmTyped> stringNewlineNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getStringNewlineNodeClass);
+  private static final VmObjectFactory<VmTyped> stringContinuationNodeFactory =
+      new VmObjectFactory<VmTyped>(SyntaxModule::getStringContinuationNodeClass);
   private static final VmObjectFactory<VmTyped> stringInterpolationNodeFactory =
       new VmObjectFactory<VmTyped>(SyntaxModule::getStringInterpolationNodeClass)
           .addTypedProperty("expression", ParserNodes::wrapExpr);
@@ -1087,6 +1089,10 @@ public final class ParserNodes {
         }
         case STRING_NEWLINE -> {
           parts.add(stringNewlineNodeFactory.create((VmTyped) childrenVm.get(i)));
+          i++;
+        }
+        case STRING_CONTINUATION -> {
+          parts.add(stringContinuationNodeFactory.create((VmTyped) childrenVm.get(i)));
           i++;
         }
         case INTERPOLATION_START -> {

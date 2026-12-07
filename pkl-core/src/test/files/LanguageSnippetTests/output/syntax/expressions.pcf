@@ -35,6 +35,14 @@ facts {
     true
     true
   }
+  ["multi-line string continuations"] {
+    true
+    true
+    true
+    true
+    true
+    true
+  }
   ["keyword expressions"] {
     true
     true

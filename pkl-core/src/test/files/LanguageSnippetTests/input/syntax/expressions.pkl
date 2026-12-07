@@ -79,6 +79,25 @@ facts {
     mlParts[4] is syntax.StringNewlineNode
   }
 
+  ["multi-line string continuations"] {
+    local continued =
+      expr(
+        #"""
+        """
+        one \
+        line
+        """
+        """#,
+      )
+    local parts = (continued as syntax.MultiLineStringLiteralExprNode).parts
+    parts.length == 5
+    parts[0] is syntax.StringNewlineNode
+    (parts[1] as syntax.StringCharsNode).value == "one "
+    parts[2] is syntax.StringContinuationNode
+    (parts[3] as syntax.StringCharsNode).value == "line"
+    parts[4] is syntax.StringNewlineNode
+  }
+
   ["keyword expressions"] {
     local thisExpr = expr("this")
     thisExpr is syntax.ThisExprNode

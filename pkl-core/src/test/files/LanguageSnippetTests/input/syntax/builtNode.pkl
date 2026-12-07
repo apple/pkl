@@ -151,6 +151,28 @@ facts {
     withValue(modified) == fmt("x = a.foo<Int, String>(2)")
   }
 
+  ["build a multi-line string with a continuation from scratch"] {
+    withValue(
+      new syntax.MultiLineStringLiteralExprNode {
+        parts {
+          new syntax.StringNewlineNode {}
+          new syntax.StringCharsNode { value = "one " }
+          new syntax.StringContinuationNode {}
+          new syntax.StringCharsNode { value = "line" }
+          new syntax.StringNewlineNode {}
+        }
+      },
+    )
+      == fmt(
+        #"""
+        x = """
+          one \
+          line
+          """
+        """#,
+      )
+  }
+
   ["an identifier name is quoted as needed"] {
     accessNamed("foo") == fmt("x = foo")
     accessNamed("my ## foo") == fmt("x = `my ## foo`")

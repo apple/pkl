@@ -634,6 +634,8 @@ public final class SyntaxNodeNodes {
       case "StringCharsNode" -> List.of(leaf("string_chars", str(part, "value")));
       case "StringEscapeNode" -> List.of(leaf("string_escape", str(part, "value")));
       case "StringNewlineNode" -> List.of(leaf("string_newline", "\n"));
+      // rebuilt strings never have custom delimiters, so the continuation needs no `#`s
+      case "StringContinuationNode" -> List.of(leaf("string_continuation", "\\\n"));
       case "StringInterpolationNode" ->
           List.of(terminal("\\("), build(reqNode(part, "expression")), terminal(")"));
       default ->
