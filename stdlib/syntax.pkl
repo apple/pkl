@@ -508,7 +508,7 @@ typealias ModuleMemberNodeType = "class_property" | "class_method" | "class" | "
 /// A syntax node may be *backed* by a parsed [Node] (available via [node]) or
 /// constructed from scratch (in which case [node] is [null]).
 /// Its typed fields are read from [node] when backed, or supplied directly when constructed.
-abstract class SyntaxNode {
+abstract external class SyntaxNode {
   /// The original parsed node, or [null] when this was built from scratch.
   hidden node: Node?
 
@@ -555,10 +555,10 @@ abstract class SyntaxNode {
 }
 
 /// Base class for expression nodes.
-abstract class ExprNode extends SyntaxNode
+abstract external class ExprNode extends SyntaxNode
 
 /// Base class for type nodes.
-abstract class TypeNode extends SyntaxNode
+abstract external class TypeNode extends SyntaxNode
 
 /// A member of a [ModuleNode].
 typealias ModuleMember = ClassNode | TypeAliasNode | ClassPropertyNode | ClassMethodNode
@@ -1165,7 +1165,7 @@ class AmendsExprNode extends ExprNode {
 }
 
 /// Base class for binary operator expressions (`left op right`).
-abstract class BinaryOpExprNode extends ExprNode {
+abstract external class BinaryOpExprNode extends ExprNode {
   /// The left-hand expression.
   left: ExprNode
 
