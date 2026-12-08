@@ -1,0 +1,22 @@
+import "pkl:reflect"
+
+open class A {
+  res: Int = 0
+}
+
+open class B extends A {
+  hidden res: Int = 1
+}
+
+class C extends B {
+  res: Int = 2
+}
+
+a = new B { res = 2 }
+b = new B { res = 2 } == new B { res = 3 }
+local c0 = new B { res = 2 }
+c1 = c0.res
+c2 = c0
+d = new C {}
+e = new B {}.toMap()
+mods = reflect.Class(B).allProperties["res"].allModifiers

@@ -903,8 +903,11 @@ public final class VmClass extends VmValue {
       result.addAll(superclass.getAllRegularPropertyNames());
     }
     for (var property : EconomicMaps.getValues(declaredProperties)) {
-      if (!(property.isLocal() || isHiddenProperty(property.getName()) || property.isExternal())) {
-        result.add(property.getName());
+      var name = property.getName();
+      if (isHiddenProperty(name)) {
+        result.remove(name);
+      } else if (!(property.isLocal() || property.isExternal())) {
+        result.add(name);
       }
     }
     return result;
