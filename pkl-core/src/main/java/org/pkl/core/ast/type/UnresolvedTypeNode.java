@@ -303,10 +303,6 @@ public abstract class UnresolvedTypeNode extends PklNode {
           return ClassClassTypeNodeGen.create(sourceSection, typeArgumentNodes[0].execute(frame));
         }
 
-        if (clazz.isVarArgsClass()) {
-          return new VarArgsTypeNode(sourceSection, typeArgumentNodes[0].execute(frame));
-        }
-
         if (clazz.isReferenceClass()) {
           return ReferenceTypeNodeGen.create(
               sourceSection,

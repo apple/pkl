@@ -358,8 +358,18 @@ class SexpRenderer {
     val oldTab = increaseTab()
     for (arg in argumentList.arguments) {
       buf.append('\n')
-      renderExpr(arg)
+      renderArgument(arg)
     }
+    buf.append(')')
+    tab = oldTab
+  }
+
+  fun renderArgument(argument: ArgumentList.Argument) {
+    buf.append(tab)
+    buf.append("(argument")
+    val oldTab = increaseTab()
+    buf.append('\n')
+    renderExpr(argument.expr)
     buf.append(')')
     tab = oldTab
   }

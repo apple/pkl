@@ -210,6 +210,8 @@ public interface ParserVisitor<Result> {
 
   Result visitArgumentList(ArgumentList argumentList);
 
+  Result visitArgument(ArgumentList.Argument argumentList);
+
   Result visitStringPart(StringPart part);
 
   Result visitDocComment(DocComment docComment);

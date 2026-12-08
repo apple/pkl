@@ -1,0 +1,7 @@
+class Person {
+  name: String
+}
+
+function doIt(...items: List<Person>) = items.toListing()
+
+res = doIt(new { name = "Alice"}, new { name = "Bob" })

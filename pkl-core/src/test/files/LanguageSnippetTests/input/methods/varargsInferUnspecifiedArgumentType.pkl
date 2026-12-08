@@ -1,0 +1,3 @@
+function doIt(...items: List) = items.map((it) -> it.getClass().toString()).toListing()
+
+res = doIt(new {}, new {})

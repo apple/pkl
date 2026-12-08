@@ -1,0 +1,8 @@
+–– Pkl Error ––
+Cannot tell which parent to amend.
+
+x | res = doIt(...new {})
+                  ^^^
+at varargsInferSpreadArgumentType#res (file:///$snippetsDir/input/errors/varargsInferSpreadArgumentType.pkl)
+
+Please specify a parent explicitly, for example `new Person { ... }` instead of `new { ... }`.

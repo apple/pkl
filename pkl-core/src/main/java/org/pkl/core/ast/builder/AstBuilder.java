@@ -52,6 +52,7 @@ import org.pkl.core.ast.builder.SymbolTable.ClassScope;
 import org.pkl.core.ast.builder.SymbolTable.LetExpressionScope;
 import org.pkl.core.ast.builder.SymbolTable.ModuleScope;
 import org.pkl.core.ast.builder.SymbolTable.ObjectScope;
+import org.pkl.core.ast.builder.SymbolTable.Scope;
 import org.pkl.core.ast.builder.VariableResolution.ForGeneratorVariableOrLetBinding;
 import org.pkl.core.ast.builder.VariableResolution.ImplicitBaseProperty;
 import org.pkl.core.ast.builder.VariableResolution.ImplicitThisProperty;
@@ -89,7 +90,7 @@ import org.pkl.core.ast.expression.generator.GeneratorSpreadNodeGen;
 import org.pkl.core.ast.expression.generator.GeneratorWhenNode;
 import org.pkl.core.ast.expression.generator.RestoreForBindingsNode;
 import org.pkl.core.ast.expression.literal.AmendModuleNodeGen;
-import org.pkl.core.ast.expression.literal.BytesLiteralNode;
+import org.pkl.core.ast.expression.literal.BytesLiteralNodeGen;
 import org.pkl.core.ast.expression.literal.CheckIsAnnotationClassNode;
 import org.pkl.core.ast.expression.literal.ConstantEntriesLiteralNodeGen;
 import org.pkl.core.ast.expression.literal.ElementsEntriesLiteralNodeGen;
@@ -134,6 +135,7 @@ import org.pkl.core.ast.expression.primary.GetOwnerNode;
 import org.pkl.core.ast.expression.primary.GetReceiverClassNode;
 import org.pkl.core.ast.expression.primary.GetReceiverNode;
 import org.pkl.core.ast.expression.primary.GetTypeAliasModuleNode;
+import org.pkl.core.ast.expression.primary.MethodArgumentSpreadNode;
 import org.pkl.core.ast.expression.primary.OuterNode;
 import org.pkl.core.ast.expression.primary.ThisNode;
 import org.pkl.core.ast.expression.ternary.IfElseNode;
@@ -175,10 +177,20 @@ import org.pkl.core.ast.type.ResolveSimpleDeclaredTypeNode;
 import org.pkl.core.ast.type.TypeCastNode;
 import org.pkl.core.ast.type.TypeConstraintNode;
 import org.pkl.core.ast.type.TypeConstraintNodeGen;
-import org.pkl.core.ast.type.TypeNode;
+import org.pkl.core.ast.type.TypeNode.UnknownTypeNode;
 import org.pkl.core.ast.type.TypeTestNode;
 import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.ast.type.UnresolvedTypeNode.Constrained;
+import org.pkl.core.ast.type.UnresolvedTypeNode.Declared;
+import org.pkl.core.ast.type.UnresolvedTypeNode.Function;
+import org.pkl.core.ast.type.UnresolvedTypeNode.Nothing;
+import org.pkl.core.ast.type.UnresolvedTypeNode.Parameterized;
+import org.pkl.core.ast.type.UnresolvedTypeNode.StringLiteral;
+import org.pkl.core.ast.type.UnresolvedTypeNode.This;
+import org.pkl.core.ast.type.UnresolvedTypeNode.TypeVariable;
+import org.pkl.core.ast.type.UnresolvedTypeNode.Union;
+import org.pkl.core.ast.type.UnresolvedTypeNode.UnionOfStringLiterals;
+import org.pkl.core.ast.type.UnresolvedTypeNode.Unknown;
 import org.pkl.core.module.ModuleKey;
 import org.pkl.core.module.ModuleKeys;
 import org.pkl.core.module.ResolvedModuleKey;
@@ -215,6 +227,7 @@ import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 import org.pkl.parser.Span;
 import org.pkl.parser.syntax.Annotation;
 import org.pkl.parser.syntax.ArgumentList;
+import org.pkl.parser.syntax.ArgumentList.Argument.Kind;
 import org.pkl.parser.syntax.Class;
 import org.pkl.parser.syntax.ClassMethod;
 import org.pkl.parser.syntax.ClassProperty;
@@ -365,12 +378,12 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
 
   @Override
   public UnresolvedTypeNode visitUnknownType(UnknownType type) {
-    return new UnresolvedTypeNode.Unknown(createSourceSection(type));
+    return new Unknown(createSourceSection(type));
   }
 
   @Override
   public UnresolvedTypeNode visitNothingType(NothingType type) {
-    return new UnresolvedTypeNode.Nothing(createSourceSection(type));
+    return new Nothing(createSourceSection(type));
   }
 
   @Override
@@ -389,7 +402,6 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     if (!currentScope.getConstLevel().isConst()) {
       return;
     }
-    String errorMessage = null;
     // only classes/typealiases/annotations will apply "MODULE" const level
     if (currentScope.getConstLevel() == ConstLevel.MODULE) {
       for (var scope = currentScope; scope != null; scope = scope.getParent()) {
@@ -491,13 +503,12 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
           ReadPropertyNodeGen.create(
               sourceSection, className, false, new GetModuleNode(sourceSection));
     }
-    return new UnresolvedTypeNode.This(sourceSection, getClassNode);
+    return new This(sourceSection, getClassNode);
   }
 
   @Override
   public UnresolvedTypeNode visitStringLiteralType(StringLiteralType type) {
-    return new UnresolvedTypeNode.StringLiteral(
-        createSourceSection(type), type.getStr().getString());
+    return new StringLiteral(createSourceSection(type), type.getStr().getString());
   }
 
   @Override
@@ -510,7 +521,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
         var text = identifier.getIdentifiers().get(0).getValue();
         var typeParameterResolution = symbolTable.getCurrentScope().resolveTypeParameter(text);
         if (typeParameterResolution != null) {
-          return new UnresolvedTypeNode.TypeVariable(
+          return new TypeVariable(
               createSourceSection(type),
               typeParameterResolution.typeParameter(),
               typeParameterResolution.ownerType(),
@@ -518,8 +529,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
         }
       }
 
-      return new UnresolvedTypeNode.Declared(
-          createSourceSection(type), doVisitTypeName(identifier));
+      return new Declared(createSourceSection(type), doVisitTypeName(identifier));
     }
 
     var targs = args.getTypes();
@@ -528,7 +538,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       argTypes[i] = visitType(targs.get(i));
     }
 
-    return new UnresolvedTypeNode.Parameterized(
+    return new Parameterized(
         createSourceSection(type), language, doVisitTypeName(identifier), argTypes);
   }
 
@@ -574,7 +584,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
         });
   }
 
-  private ExpressionNode getExprWithinCustomThis(SymbolTable.Scope scope, ExpressionNode expr) {
+  private ExpressionNode getExprWithinCustomThis(Scope scope, ExpressionNode expr) {
     return new ExecuteCustomThisWithRootNode(
         expr.getSourceSection(),
         expr,
@@ -598,7 +608,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     int defaultIndex = type.getDefaultIndex();
 
     if (isUnionOfStringLiterals) {
-      return new UnresolvedTypeNode.UnionOfStringLiterals(
+      return new UnionOfStringLiterals(
           createSourceSection(type),
           defaultIndex,
           elementTypes.stream().map(it -> ((StringLiteralType) it).getStr().getString()).toList());
@@ -609,7 +619,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       elements[i] = visitType(elementTypes.get(i));
     }
 
-    return new UnresolvedTypeNode.Union(createSourceSection(type), defaultIndex, elements);
+    return new Union(createSourceSection(type), defaultIndex, elements);
   }
 
   @Override
@@ -619,8 +629,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       pars[i] = visitType(type.getArgs().get(i));
     }
 
-    return new UnresolvedTypeNode.Function(
-        createSourceSection(type), pars, visitType(type.getRet()));
+    return new Function(createSourceSection(type), pars, visitType(type.getRet()));
   }
 
   @Override
@@ -1143,7 +1152,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
             && (ifExpr.getThen() == child || ifExpr.getEls() == child)
         || parent instanceof TraceExpr
         || parent instanceof LetExpr letExpr && letExpr.getExpr() == child
-        || parent instanceof ParenthesizedExpr) {
+        || parent instanceof ParenthesizedExpr
+        || parent instanceof ArgumentList.Argument arg && arg.getKind() == Kind.NORMAL) {
       child = parent;
       parent = parent.parent();
     }
@@ -1178,6 +1188,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       // - pkl.base intrinsic constructors: List(), Set(), Map(), Bytes()
       // - generic methods: pkl.base#Pair(), etc.
       // these will throw cannotInferParent at runtime
+      @SuppressWarnings("SuspiciousMethodCalls")
       var argIndex = argumentList.getArguments().indexOf(child);
       var methodSlot = symbolTable.getCurrentScope().frameDescriptorBuilder.getOrAddMethodSlot();
       inferredParentNode =
@@ -1407,14 +1418,14 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
         descriptorBuilder,
         scope -> {
           var exprNode = visitExpr(expr.getExpr());
-          var parameterTypeNodes = doVisitParameterTypes(params);
+          var parameterTypeNodes = doVisitParameterTypes(params.getParameters(), "lambdas");
           var functionNode =
               new UnresolvedFunctionNode(
                   language,
                   scope.buildFrameDescriptor(),
                   new Lambda(sourceSection, scope.getQualifiedName()),
                   paramCount,
-                  parameterTypeNodes,
+                  parameterTypeNodes.first,
                   null,
                   exprNode);
 
@@ -1430,83 +1441,111 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   private ExpressionNode doVisitListLiteral(Expr expr, ArgumentList argList) {
     var elementNodes = createCollectionArgumentNodes(argList);
 
-    if (elementNodes.first.length == 0) {
+    if (elementNodes.arguments.length == 0) {
       return new ConstantValueNode(VmList.EMPTY);
     }
 
-    return elementNodes.second
+    return elementNodes.isAllConstants
         ? new ConstantValueNode(
-            createSourceSection(expr), VmList.createFromConstantNodes(elementNodes.first))
-        : new ListLiteralNode(createSourceSection(expr), elementNodes.first);
+            createSourceSection(expr), VmList.createFromConstantNodes(elementNodes.arguments))
+        : new ListLiteralNode(
+            createSourceSection(expr), elementNodes.arguments, elementNodes.containsSpread);
   }
 
   private ExpressionNode doVisitSetLiteral(Expr expr, ArgumentList argList) {
     var elementNodes = createCollectionArgumentNodes(argList);
 
-    if (elementNodes.first.length == 0) {
+    if (elementNodes.arguments.length == 0) {
       return new ConstantValueNode(VmSet.EMPTY);
     }
 
-    return elementNodes.second
+    return elementNodes.isAllConstants
         ? new ConstantValueNode(
-            createSourceSection(expr), VmSet.createFromConstantNodes(elementNodes.first))
-        : new SetLiteralNode(createSourceSection(expr), elementNodes.first);
+            createSourceSection(expr), VmSet.createFromConstantNodes(elementNodes.arguments))
+        : new SetLiteralNode(
+            createSourceSection(expr), elementNodes.arguments, elementNodes.containsSpread);
   }
 
   private ExpressionNode doVisitMapLiteral(Expr expr, ArgumentList argList) {
     var keyAndValueNodes = createCollectionArgumentNodes(argList);
 
-    if (keyAndValueNodes.first.length == 0) {
+    if (keyAndValueNodes.arguments.length == 0) {
       return new ConstantValueNode(VmMap.EMPTY);
     }
 
-    if (keyAndValueNodes.first.length % 2 != 0) {
+    var sourceSection = createSourceSection(expr);
+    if (keyAndValueNodes.containsSpread) {
+      throw exceptionBuilder()
+          .evalError("spreadNotAllowedInMapConstructor")
+          .withSourceSection(sourceSection)
+          .build();
+    }
+
+    if (keyAndValueNodes.arguments.length % 2 != 0) {
       throw exceptionBuilder()
           .evalError("missingMapValue")
           .withSourceSection(createSourceSection(argList.span().stopSpan()))
           .build();
     }
 
-    return keyAndValueNodes.second
+    return keyAndValueNodes.isAllConstants
         ? new ConstantValueNode(
-            createSourceSection(expr), VmMap.createFromConstantNodes(keyAndValueNodes.first))
-        : new MapLiteralNode(createSourceSection(expr), keyAndValueNodes.first);
+            sourceSection, VmMap.createFromConstantNodes(keyAndValueNodes.arguments))
+        : new MapLiteralNode(sourceSection, keyAndValueNodes.arguments);
   }
 
   private ExpressionNode doVisitBytesLiteral(Expr expr, ArgumentList argList) {
     var elementNodes = createCollectionArgumentBytesNodes(argList);
 
-    if (elementNodes.first.length == 0) {
+    if (elementNodes.arguments.length == 0) {
       return new ConstantValueNode(VmBytes.EMPTY);
     }
-    return elementNodes.second
+    return elementNodes.isAllConstants
         ? new ConstantValueNode(
-            createSourceSection(expr), VmBytes.createFromConstantNodes(elementNodes.first))
-        : new BytesLiteralNode(createSourceSection(expr), elementNodes.first);
+            createSourceSection(expr), VmBytes.createFromConstantNodes(elementNodes.arguments))
+        : BytesLiteralNodeGen.create(
+            createSourceSection(expr), elementNodes.arguments, elementNodes.containsSpread);
   }
 
-  private Pair<ExpressionNode[], Boolean> createCollectionArgumentNodes(ArgumentList exprs) {
+  private ConstructorInfo createCollectionArgumentNodes(ArgumentList exprs) {
     var args = exprs.getArguments();
     var elementNodes = new ExpressionNode[args.size()];
     var isConstantNodes = true;
+    var containsSpreads = false;
 
     for (var i = 0; i < elementNodes.length; i++) {
-      var exprNode = visitExpr(args.get(i));
-      elementNodes[i] = exprNode;
+      var arg = args.get(i);
+      var exprNode = visitExpr(arg.getExpr());
+      elementNodes[i] =
+          switch (arg.getKind()) {
+            case NORMAL -> exprNode;
+            case SPREAD -> {
+              containsSpreads = true;
+              yield new MethodArgumentSpreadNode(exprNode, false, createSourceSection(arg));
+            }
+            case NULLABLE_SPREAD -> {
+              containsSpreads = true;
+              yield new MethodArgumentSpreadNode(exprNode, true, createSourceSection(arg));
+            }
+          };
       isConstantNodes = isConstantNodes && exprNode instanceof ConstantNode;
     }
 
-    return Pair.of(elementNodes, isConstantNodes);
+    return new ConstructorInfo(elementNodes, isConstantNodes, containsSpreads);
   }
 
-  private Pair<ExpressionNode[], Boolean> createCollectionArgumentBytesNodes(ArgumentList exprs) {
+  private ConstructorInfo createCollectionArgumentBytesNodes(ArgumentList exprs) {
     var args = exprs.getArguments();
     var expressionNodes = new ExpressionNode[args.size()];
     var isAllByteLiterals = true;
+    var containsSpreads = false;
 
     for (var i = 0; i < args.size(); i++) {
-      var expr = args.get(i);
-      if (expr instanceof IntLiteralExpr intLiteralExpr && isAllByteLiterals) {
+      var arg = args.get(i);
+      var expr = arg.getExpr();
+      if (arg.getKind() == Kind.NORMAL
+          && expr instanceof IntLiteralExpr intLiteralExpr
+          && isAllByteLiterals) {
         try {
           var byt = parseInt(intLiteralExpr, Byte::parseByte);
           expressionNodes[i] = new ByteConstantValueNode(byt);
@@ -1518,11 +1557,23 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
         }
       } else {
         isAllByteLiterals = false;
-        expressionNodes[i] = visitExpr(expr);
+        var exprNode = visitExpr(arg.getExpr());
+        expressionNodes[i] =
+            switch (arg.getKind()) {
+              case NORMAL -> exprNode;
+              case SPREAD -> {
+                containsSpreads = true;
+                yield new MethodArgumentSpreadNode(exprNode, false, createSourceSection(arg));
+              }
+              case NULLABLE_SPREAD -> {
+                containsSpreads = true;
+                yield new MethodArgumentSpreadNode(exprNode, true, createSourceSection(arg));
+              }
+            };
       }
     }
 
-    return Pair.of(expressionNodes, isAllByteLiterals);
+    return new ConstructorInfo(expressionNodes, isAllByteLiterals, containsSpreads);
   }
 
   public GeneratorMemberNode visitObjectMember(org.pkl.parser.syntax.ObjectMember member) {
@@ -1656,13 +1707,13 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     // if possible, initialize immediately to avoid later insert
     var keyTypeNode =
         header.unresolvedKeyTypeNode == null && keyBinding != null
-            ? new TypeNode.UnknownTypeNode(VmUtils.unavailableSourceSection())
+            ? new UnknownTypeNode(VmUtils.unavailableSourceSection())
                 .initWriteSlotNode(keyBinding.slot())
             : null;
     // if possible, initialize immediately to avoid later insert
     var valueTypeNode =
         header.unresolvedValueTypeNode == null && valueBinding != null
-            ? new TypeNode.UnknownTypeNode(VmUtils.unavailableSourceSection())
+            ? new UnknownTypeNode(VmUtils.unavailableSourceSection())
                 .initWriteSlotNode(valueBinding.slot())
             : null;
 
@@ -1745,8 +1796,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
                 + mod.getProperties().size());
 
     if (!moduleInfo.isAmend()) {
-      var supertypeNode =
-          new UnresolvedTypeNode.Declared(supermoduleNode.getSourceSection(), supermoduleNode);
+      var supertypeNode = new Declared(supermoduleNode.getSourceSection(), supermoduleNode);
       var moduleProperties =
           doVisitModuleProperties(
               importMembers,
@@ -1916,7 +1966,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   }
 
   private void registerClassScopeNames(
-      SymbolTable.Scope scope, List<ClassProperty> properties, List<ClassMethod> methods) {
+      Scope scope, List<ClassProperty> properties, List<ClassMethod> methods) {
     for (var prop : properties) {
       var local = hasLocalModifier(prop.getModifiers());
       scope.addProperty(
@@ -1978,14 +2028,14 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
                   ? visitType(supertypeCtx)
                   : isBaseModule && className == org.pkl.core.runtime.Identifier.ANY
                       ? null
-                      : new UnresolvedTypeNode.Declared(
+                      : new Declared(
                           VmUtils.unavailableSourceSection(),
                           resolveBaseModuleClass(
                               org.pkl.core.runtime.Identifier.TYPED, BaseModule::getTypedClass));
 
           if (!(supertypeNode == null
-              || supertypeNode instanceof UnresolvedTypeNode.Declared
-              || supertypeNode instanceof UnresolvedTypeNode.Parameterized
+              || supertypeNode instanceof Declared
+              || supertypeNode instanceof Parameterized
               || supertypeNode instanceof UnresolvedTypeNode.Module)) {
             throw exceptionBuilder()
                 .evalError("invalidSupertype", supertypeNode.getSourceSection().getCharacters())
@@ -2269,7 +2319,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
               scope.getQualifiedName(),
               paramCount,
               typeParameters,
-              parameterTypes,
+              parameterTypes.first,
+              parameterTypes.second,
               typeAnnotationNode,
               isMethodReturnTypeChecked,
               bodyNode);
@@ -2381,12 +2432,12 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       Variance variance;
       var nodeVariance = paramCtx.getVariance();
       if (nodeVariance == null) {
-        variance = org.pkl.core.TypeParameter.Variance.INVARIANT;
+        variance = Variance.INVARIANT;
       } else {
         variance =
             switch (nodeVariance) {
-              case IN -> org.pkl.core.TypeParameter.Variance.CONTRAVARIANT;
-              case OUT -> org.pkl.core.TypeParameter.Variance.COVARIANT;
+              case IN -> Variance.CONTRAVARIANT;
+              case OUT -> Variance.COVARIANT;
             };
       }
       var parameterName = paramCtx.getIdentifier().getValue();
@@ -2421,8 +2472,15 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     var frameDescriptorBuilder = symbolTable.getCurrentScope().frameDescriptorBuilder;
     var initialState = frameDescriptorBuilder.state();
     for (var i = 0; i < arguments.length; i++) {
-      var expr = args.get(i);
-      arguments[i] = visitExpr(expr);
+      var arg = args.get(i);
+      var exprNode = visitExpr(arg.getExpr());
+      arguments[i] =
+          switch (arg.getKind()) {
+            case NORMAL -> exprNode;
+            case SPREAD -> new MethodArgumentSpreadNode(exprNode, false, createSourceSection(arg));
+            case NULLABLE_SPREAD ->
+                new MethodArgumentSpreadNode(exprNode, true, createSourceSection(arg));
+          };
     }
     var argsRequiresInference = frameDescriptorBuilder.state() > initialState;
     var methodSlot =
@@ -2522,20 +2580,22 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
         parametersFrameDescriptorBuilder,
         (scope) -> {
           addObjectNamesToScope(scope, body);
+
+          // must visit parameter types before building the parameters frame descriptor, since
+          // constraints (e.g. containing `let` expressions) may add further slots to it
+          // must visit paramter types prior to empty body optimization to catch disallowed varargs
+          var parameterTypes = doVisitParameterTypes(body);
+          var parametersDescriptor =
+              parametersFrameDescriptorBuilder == null
+                  ? null
+                  : parametersFrameDescriptorBuilder.build();
+
           var objectMembers = body.getMembers();
           if (objectMembers.isEmpty()) {
             return EmptyObjectLiteralNodeGen.create(
                 Objects.requireNonNull(createSourceSection(body.parent())), parentNode);
           }
           var sourceSection = createSourceSection(body.parent());
-
-          // must visit parameter types before building the parameters frame descriptor, since
-          // constraints (e.g. containing `let` expressions) may add further slots to it
-          var parameterTypes = doVisitParameterTypes(body);
-          var parametersDescriptor =
-              parametersFrameDescriptorBuilder == null
-                  ? null
-                  : parametersFrameDescriptorBuilder.build();
 
           var members = EconomicMaps.<Object, ObjectMember>create();
           var elements = new ArrayList<ObjectMember>();
@@ -2925,7 +2985,8 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
                   body,
                   paramList.getParameters().size(),
                   typeParameters,
-                  parameterTypeNodes,
+                  parameterTypeNodes.first,
+                  parameterTypeNodes.second,
                   typeNode);
 
           member.initMemberNode(node);
@@ -3118,23 +3179,41 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   }
 
   private UnresolvedTypeNode[] doVisitParameterTypes(ObjectBody body) {
-    return doVisitParameterTypes(body.getParameters());
+    return doVisitParameterTypes(body.getParameters(), "object bodies").first;
   }
 
-  private UnresolvedTypeNode[] doVisitParameterTypes(ParameterList paramList) {
-    return doVisitParameterTypes(paramList.getParameters());
+  private Pair<UnresolvedTypeNode[], Boolean> doVisitParameterTypes(ParameterList paramList) {
+    return doVisitParameterTypes(paramList.getParameters(), null);
   }
 
-  private UnresolvedTypeNode[] doVisitParameterTypes(List<org.pkl.parser.syntax.Parameter> params) {
+  private Pair<UnresolvedTypeNode[], Boolean> doVisitParameterTypes(
+      List<org.pkl.parser.syntax.Parameter> params, @Nullable String forbidVarArgContext) {
     var typeNodes = new UnresolvedTypeNode[params.size()];
+    var isVarArgs = false;
     for (int i = 0; i < typeNodes.length; i++) {
-      if (params.get(i) instanceof TypedIdentifier typedIdentifier) {
+      var param = params.get(i);
+      if (param.isVarArg()) {
+        if (forbidVarArgContext != null) {
+          throw exceptionBuilder()
+              .evalError("varargsNotAllowed", forbidVarArgContext)
+              .withSourceSection(createSourceSection(param))
+              .build();
+        }
+        if (i != typeNodes.length - 1) {
+          throw exceptionBuilder()
+              .evalError("varargsOnlyAllowedForLastParameter")
+              .withSourceSection(createSourceSection(param))
+              .build();
+        }
+        isVarArgs = true;
+      }
+      if (param instanceof TypedIdentifier typedIdentifier) {
         typeNodes[i] = visitTypeAnnotation(typedIdentifier.getTypeAnnotation());
       } else {
         typeNodes[i] = null;
       }
     }
-    return typeNodes;
+    return Pair.of(typeNodes, isVarArgs);
   }
 
   // TODO: use Set<String> and checkDuplicateMember() to find duplicates between local and non-local
@@ -3286,16 +3365,13 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       return;
     }
     var forExprCtx = ctx.parent();
-    while (forExprCtx != null
-        && forExprCtx.getClass() != org.pkl.parser.syntax.ObjectMember.ForGenerator.class) {
+    while (forExprCtx != null && forExprCtx.getClass() != ForGenerator.class) {
       forExprCtx = forExprCtx.parent();
     }
     assert forExprCtx != null;
     throw exceptionBuilder()
         .evalError(errorMessageKey)
-        .withSourceSection(
-            createSourceSection(
-                ((org.pkl.parser.syntax.ObjectMember.ForGenerator) forExprCtx).forSpan()))
+        .withSourceSection(createSourceSection(((ForGenerator) forExprCtx).forSpan()))
         .build();
   }
 
@@ -3319,7 +3395,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
         .withMemberName(symbolTable.getCurrentScope().getQualifiedName());
   }
 
-  private SymbolTable.@Nullable Scope getParentLexicalScope() {
+  private @Nullable Scope getParentLexicalScope() {
     var parent = symbolTable.getCurrentScope().getLexicalScope().getParent();
     if (parent != null) return parent.getLexicalScope();
     return null;
@@ -3455,6 +3531,9 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   }
 
   public record ArgInfo(ExpressionNode[] arguments, int methodSlot) {}
+
+  private record ConstructorInfo(
+      ExpressionNode[] arguments, boolean isAllConstants, boolean containsSpread) {}
 
   private record ForGeneratorHeader(
       @Nullable UnresolvedTypeNode unresolvedKeyTypeNode,

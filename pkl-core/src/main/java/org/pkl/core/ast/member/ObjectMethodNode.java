@@ -34,6 +34,7 @@ public final class ObjectMethodNode extends RegularMemberNode implements Method 
   private final TypeParameter[] typeParameters;
   @Children private final @Nullable UnresolvedTypeNode[] unresolvedParameterTypeNodes;
   @Child private @Nullable UnresolvedTypeNode unresolvedReturnTypeNode;
+  private final boolean isVarArgs;
 
   @CompilationFinal private @Nullable FunctionNode functionNode;
 
@@ -45,6 +46,7 @@ public final class ObjectMethodNode extends RegularMemberNode implements Method 
       int parameterCount,
       TypeParameter[] typeParameters,
       @Nullable UnresolvedTypeNode[] unresolvedParameterTypeNodes,
+      boolean isVarArgs,
       @Nullable UnresolvedTypeNode unresolvedReturnTypeNode) {
     super(language, descriptor, member, bodyNode);
 
@@ -52,6 +54,7 @@ public final class ObjectMethodNode extends RegularMemberNode implements Method 
     this.parameterCount = parameterCount;
     this.typeParameters = typeParameters;
     this.unresolvedParameterTypeNodes = unresolvedParameterTypeNodes;
+    this.isVarArgs = isVarArgs;
     this.unresolvedReturnTypeNode = unresolvedReturnTypeNode;
   }
 
@@ -94,6 +97,7 @@ public final class ObjectMethodNode extends RegularMemberNode implements Method 
 
     var parameterTypeNodes =
         VmUtils.resolveParameterTypes(frame, getFrameDescriptor(), unresolvedParameterTypeNodes);
+    VmUtils.checkVarArgs(isVarArgs, parameterTypeNodes, this::exceptionBuilder);
     var returnTypeNode =
         unresolvedReturnTypeNode != null ? unresolvedReturnTypeNode.execute(frame) : null;
     var typeParamterNodes = VmUtils.resolveTypeParameters(typeParameters);
@@ -105,6 +109,7 @@ public final class ObjectMethodNode extends RegularMemberNode implements Method 
             member,
             parameterCount,
             parameterTypeNodes,
+            isVarArgs,
             returnTypeNode,
             true,
             typeParamterNodes,

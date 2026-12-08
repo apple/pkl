@@ -43,6 +43,8 @@ import org.pkl.core.util.SyntaxHighlighter;
 import org.pkl.parser.Lexer;
 import org.pkl.parser.Parser;
 import org.pkl.parser.Token;
+import org.pkl.parser.syntax.ArgumentList.Argument;
+import org.pkl.parser.syntax.ArgumentList.Argument.Kind;
 import org.pkl.parser.syntax.Expr;
 import org.pkl.parser.syntax.Expr.BinaryOperatorExpr;
 import org.pkl.parser.syntax.Expr.BoolLiteralExpr;
@@ -173,7 +175,7 @@ public class PowerAssertions {
     }
     var argsList = accessExpr.getArgumentList();
     assert argsList != null;
-    return argsList.getArguments().stream().allMatch(PowerAssertions::isLiteral);
+    return argsList.getArguments().stream().allMatch(it -> isLiteral(it.getExpr()));
   }
 
   private static boolean shouldHide(
@@ -212,6 +214,9 @@ public class PowerAssertions {
     }
     if (parserNode == null) {
       return null;
+    }
+    if (parserNode instanceof Argument arg && arg.getKind() == Kind.NORMAL) {
+      return findParserNode(node, arg.getExpr(), offset);
     }
     var span = parserNode.span();
     var charIndex = span.charIndex() + offset;

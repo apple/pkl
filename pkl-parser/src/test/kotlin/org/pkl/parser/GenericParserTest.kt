@@ -139,8 +139,9 @@ class GenericParserTest {
                   (qualifiedIdentifier
                     (identifier))))
               (argumentList
-                (unqualifiedAccessExpr
-                  (identifier))))))
+                (argument
+                  (unqualifiedAccessExpr
+                    (identifier)))))))
         """
           .trimIndent()
       )

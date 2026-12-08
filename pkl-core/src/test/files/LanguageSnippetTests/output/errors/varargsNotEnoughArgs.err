@@ -1,0 +1,18 @@
+–– Pkl Error ––
+Expected at least 1 function argument but got 0.
+
+x | function foo(first, ...items: List) = items.add(first)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at varargsNotEnoughArgs#foo (file:///$snippetsDir/input/errors/varargsNotEnoughArgs.pkl)
+
+x | res = foo()
+          ^^^^^
+at varargsNotEnoughArgs#res (file:///$snippetsDir/input/errors/varargsNotEnoughArgs.pkl)
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)

@@ -1253,6 +1253,10 @@ public abstract class TypeNode extends PklNode {
     public List<String> getDeclaredStringLiterals() {
       return declaredStringLiterals;
     }
+
+    public Set<String> getStringLiterals() {
+      return stringLiterals;
+    }
   }
 
   public static final class CollectionTypeNode extends ObjectSlotTypeNode {
@@ -2169,46 +2173,6 @@ public abstract class TypeNode extends PklNode {
             && firstTypeNode.acceptTypeNode(true, consumer)
             && secondTypeNode.acceptTypeNode(true, consumer);
       }
-      return consumer.accept(this);
-    }
-  }
-
-  public static class VarArgsTypeNode extends ObjectSlotTypeNode {
-    private final TypeNode elementTypeNode; // not a child: never executes
-
-    public VarArgsTypeNode(SourceSection sourceSection, TypeNode elementTypeNode) {
-      super(sourceSection);
-      this.elementTypeNode = elementTypeNode;
-    }
-
-    @Override
-    protected VmType doGetType() {
-      return new VmType.ClassType(BaseModule.getVarArgsClass(), elementTypeNode.getType());
-    }
-
-    @Override
-    public @Nullable Object createDefaultValue(
-        VirtualFrame frame,
-        VmLanguage language,
-        SourceSection headerSection,
-        String qualifiedName,
-        boolean isPreCall,
-        VmTypeArgument @Nullable [] typeArgumentOverrides) {
-      CompilerDirectives.transferToInterpreter();
-      throw exceptionBuilder()
-          .evalError("internalStdLibClass", "VarArgs")
-          .withSourceSection(headerSection)
-          .build();
-    }
-
-    @Override
-    protected Object executeLazily(VirtualFrame frame, Object value) {
-      CompilerDirectives.transferToInterpreter();
-      throw exceptionBuilder().evalError("internalStdLibClass", "VarArgs").build();
-    }
-
-    @Override
-    protected boolean acceptTypeNode(boolean visitTypeArguments, TypeNodeConsumer consumer) {
       return consumer.accept(this);
     }
   }
