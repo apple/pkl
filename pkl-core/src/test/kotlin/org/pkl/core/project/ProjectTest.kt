@@ -16,6 +16,7 @@
 package org.pkl.core.project
 
 import java.net.URI
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.regex.Pattern
 import kotlin.io.path.createDirectories
@@ -179,7 +180,7 @@ class ProjectTest {
     val projectUri = URI("file", "", projectPath.toUri().path, null)
     val project = Project.load(ModuleSource.uri(projectUri))
 
-    assertThat(project.resolvedEvaluatorSettings.rootDir()).isSameFileAs(projectDir)
+    assertThat(Files.isSameFile(project.resolvedEvaluatorSettings.rootDir(), projectDir)).isTrue()
   }
 
   @Test
