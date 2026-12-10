@@ -196,6 +196,7 @@ facts {
     "ff00::%eth0" is net.Ipv6AddressString
     !("ff00::%1%1" is net.Ipv6AddressString)
     !("ff00:1:2:3:4:5:6:7:8%1" is net.Ipv6AddressString)
+    "ff02:abcd::1%eth0" is net.Ipv6AddressString
   }
   ["Global Ipv6AddressString can't be scoped"] {
     !("::%0" is net.Ipv6AddressString) // technically this is implementation-defined, we don't support it
@@ -336,6 +337,9 @@ facts {
     !net.Ipv6Address("::1").isNonGlobalScope
     !net.Ipv6Address("fec0::").isNonGlobalScope // site-local, deprecated
   }
+  ["Ipv6Network"] {
+    net.IpNetwork("fe80::%a/1/64").toString() == "fe80::%a/1/64"
+  }
   ["Ipv6Network.contains() with mixed addresses"] {
     let (net6 = net.Ipv6Network("::/64"))
       List(net.Ipv6Address("::1"), net.Ipv4Address("1.2.3.4"), net.Ipv6Address("::2"))
@@ -383,10 +387,9 @@ facts {
     net.Ipv6Network("fe80::%1/64").overlaps(net.Ipv6Network("fe80::/96")) // other unscoped: ignored
     !net.Ipv6Network("fe80::%1/64").overlaps(net.Ipv6Network("fe80::%2/96")) // different scope
   }
-  ["Ipv6Network.subdivideTo()"] {}
   ["Ipv6Network.subdivideTo() preserves scopeId"] {
-    net.Ipv6Network("fe80::%1/64").subdivideTo(67).toList().every((it) -> it.base.scopeId == "1")
     net.Ipv6Network("fe80::/64").subdivideTo(67).toList().every((it) -> it.base.scopeId == null)
+    net.Ipv6Network("fe80::%1/64").subdivideTo(67).toList().every((it) -> it.base.scopeId == "1")
   }
   ["Ipv6Network first/last address preserves scopeId"] {
     net.Ipv6Network("fe80::%1/64").firstAddress.scopeId == "1"
@@ -402,6 +405,7 @@ facts {
       == net.Ipv6Network("2001:db8:a:960:ffff::/80") // last valid subnet
     net.Ipv6Network("2001:db8:a:960::/64").subnet(64, 0) == net.Ipv6Network("2001:db8:a:960::/64") // target == prefix
     module.catchOrNull(() -> net.Ipv6Network("2001:db8:a:960::/64").subnet(80, 65536)) != null // one past the last valid subnet
+    net.Ipv6Network("2001:db8::/32").subnet(48, 1) == net.Ipv6Network("2001:db8:1::/48")
   }
   ["Ipv6Network.subnet() at the top of the address space (/128)"] {
     // subdividing all the way down to individual hosts, right at the last IP in the address space
@@ -477,6 +481,8 @@ examples {
     net.Ipv6Network("::/96").subdivideTo(96).map((n) -> n.toString())
     net.Ipv6Network("::2:0/96").subdivideTo(98).map((n) -> n.toString())
     net.Ipv6Network("::/96").subdivideTo(98).map((n) -> n.toString())
+    net.Ipv6Network("fe80::/64").subdivideTo(67).take(3).map((it) -> it.toString())
+    net.Ipv6Network("2001:db8::/32").subdivideTo(34).map((it) -> it.toString())
   }
   ["Ipv6Network.rangeTo()"] {
     net
@@ -525,6 +531,7 @@ examples {
     net.Ipv6Address("FE80::A:B:C:D:E:F").toString()
     net.Ipv6Address("2001:0:0:1:0:0:0:1").toString()
     net.Ipv6Address("2001:db8:0:0:1:0:0:1").toString()
+    net.Ipv6Address("1:2:3:4:0:6:7:8").toString()
   }
   ["Ipv6Address.toString() compression with scoped addresses"] {
     net.Ipv6Address("fe80:0000:0000:0000:0005:0006:0007:0008%0").toString()
@@ -556,5 +563,9 @@ examples {
     net.Ipv6Address("fe80::1%1").toString()
     net.Ipv6Address("ff11::1%02").toString()
     net.Ipv6Address("fe80::%0").toString()
+  }
+  ["Ipv6Network.subnet()"] {
+    net.Ipv6Network("::/0").subnet(2, 2).toString()
+    net.Ipv6Network("::/0").subnet(2, 3).toString()
   }
 }

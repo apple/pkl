@@ -191,6 +191,7 @@ facts {
     true
     true
     true
+    true
   }
   ["Global Ipv6AddressString can't be scoped"] {
     true
@@ -321,6 +322,9 @@ facts {
     true
     true
   }
+  ["Ipv6Network"] {
+    true
+  }
   ["Ipv6Network.contains() with mixed addresses"] {
     true
   }
@@ -363,7 +367,6 @@ facts {
     true
     true
   }
-  ["Ipv6Network.subdivideTo()"] {}
   ["Ipv6Network.subdivideTo() preserves scopeId"] {
     true
     true
@@ -375,6 +378,7 @@ facts {
     true
   }
   ["Ipv6Network.subnet()"] {
+    true
     true
     true
     true
@@ -436,6 +440,8 @@ examples {
     List("::/96")
     List("::/98", "::4000:0/98", "::8000:0/98", "::c000:0/98")
     List("::/98", "::4000:0/98", "::8000:0/98", "::c000:0/98")
+    List("fe80::/67", "fe80::2000:0:0:0/67", "fe80::4000:0:0:0/67")
+    List("2001:db8::/34", "2001:db8:4000::/34", "2001:db8:8000::/34", "2001:db8:c000::/34")
   }
   ["Ipv6Network.rangeTo()"] {
     2
@@ -471,13 +477,14 @@ examples {
     "1:2:3:4:5:6:7:8"
     "fe80::1:0:0:1"
     "fe80::1:0:0:1"
-    "1:2:3:4::6:7:8"
-    "1:2:3:4::6:7:8"
+    "1:2:3:4:0:6:7:8"
+    "1:2:3:4:0:6:7:8"
     "::"
     "::"
-    "fe80::a:b:c:d:e:f"
+    "fe80:0:a:b:c:d:e:f"
     "2001:0:0:1::1"
     "2001:db8::1:0:0:1"
+    "1:2:3:4:0:6:7:8"
   }
   ["Ipv6Address.toString() compression with scoped addresses"] {
     "fe80::5:6:7:8%0"
@@ -508,5 +515,9 @@ examples {
     "fe80::1%1"
     "ff11::1%02"
     "fe80::%0"
+  }
+  ["Ipv6Network.subnet()"] {
+    "8000::/2"
+    "c000::/2"
   }
 }

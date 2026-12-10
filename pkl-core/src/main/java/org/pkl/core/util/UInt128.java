@@ -84,7 +84,7 @@ public record UInt128(long hi, long lo) {
     if (bit < Long.SIZE) {
       lo = 1L << bit;
     } else {
-      hi = 1L << (Long.SIZE - bit);
+      hi = 1L << (bit - Long.SIZE);
     }
     return new UInt128(hi, lo);
   }
@@ -130,9 +130,7 @@ public record UInt128(long hi, long lo) {
 
   public UInt128 mult(long other) {
     var newLo = lo * other;
-    var newHi =
-        StrictMath.addExact(
-            ExactMath.multiplyHighUnsigned(lo, other), StrictMath.multiplyExact(hi, other));
+    var newHi = StrictMath.addExact(ExactMath.multiplyHighUnsigned(lo, other), hi * other);
     return new UInt128(newHi, newLo);
   }
 

@@ -22,7 +22,6 @@ import static org.pkl.core.stdlib.net.IpMacFactories.getIpv4Repr;
 import static org.pkl.core.stdlib.net.IpMacFactories.getLastAddress;
 import static org.pkl.core.stdlib.net.IpMacFactories.makeIpv4Address;
 import static org.pkl.core.stdlib.net.IpMacFactories.makeIpv4Network;
-import static org.pkl.core.stdlib.net.IpMacFactories.maskHi;
 
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.dsl.ImportStatic;
@@ -36,17 +35,8 @@ import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.stdlib.ExternalMethod0Node;
 import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.stdlib.ExternalMethod2Node;
-import org.pkl.core.stdlib.ExternalPropertyNode;
 
 public class Ipv4NetworkNodes {
-
-  public abstract static class subnetMask extends ExternalPropertyNode {
-    @Specialization
-    protected VmTyped eval(VmTyped self) {
-      var prefix = getIpv4Prefix(self);
-      return makeIpv4Address(maskHi(prefix));
-    }
-  }
 
   @ImportStatic(NetModule.class)
   public abstract static class contains extends ExternalMethod1Node {
