@@ -13,13 +13,3 @@ local foos: Mapping<String, Mixin<Foo>> = new Mapping<String, Mixin<Foo>> {
 }
 
 res = foos["foo"].apply(new Foo {})
-
-nestedEntryKeys = new Mapping {
-  for (outerKey in List("a", "b")) {
-    [new Mapping {
-      for (innerKey in List("x")) {
-        [outerKey + innerKey] = 1
-      }
-    }.keys.toList()[0]] = outerKey
-  }
-}

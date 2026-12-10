@@ -1,0 +1,29 @@
+// regression tests for https://github.com/apple/pkl/issues/2006
+
+nestedEntryKeys = new Mapping {
+  for (outerKey in List("a", "b")) {
+    [new Mapping {
+      for (innerKey in List("x")) {
+        [outerKey + innerKey] = 1
+      }
+    }.keys.toList()[0]] = outerKey
+  }
+}
+
+nestedWhenGenerator = new Listing {
+  for (k1 in List("a", "bc")) {
+    when (
+      new Listing {
+        for (k2 in k1.chars) {
+          when (k1.length.isEven) {
+            k2
+          }
+        }
+      }
+        .length
+        .isEven
+    ) {
+      k1
+    }
+  }
+}
