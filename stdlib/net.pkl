@@ -356,26 +356,28 @@ local const decByte: String = #"(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])"#
 
 local const ipv4String = #"(\#(decByte)\.){3}\#(decByte)"#
 
+local const ipv6Segment = #"\#(hex){1,4}"#
+
 local const ipv6String =
   #"""
   (?x:
-  (\#(hex){1,4}:){7}\#(hex){1,4}           # x:x:x:x:x:x:x:x
-  | (\#(hex){1,4}:){1,7}:                    # x:: … x:x:x:x:x:x:x::
-  | (\#(hex){1,4}:){6}:\#(hex){1,4}          # x:x:x:x:x:x::x
-  | (\#(hex){1,4}:){5}(:\#(hex){1,4}){1,2}   # x:x:x:x:x::x … x:x:x:x:x::x:x
-  | (\#(hex){1,4}:){4}(:\#(hex){1,4}){1,3}   # x:x:x:x::x … x:x:x:x::x:x:x
-  | (\#(hex){1,4}:){3}(:\#(hex){1,4}){1,4}   # x:x:x::x … x:x:x::x:x:x:x
-  | (\#(hex){1,4}:){2}(:\#(hex){1,4}){1,5}   # x:x::x … x:x::x:x:x:x:x
-  | \#(hex){1,4}:(:\#(hex){1,4}){1,6}        # x::x … x::x:x:x:x:x:x
-  | :((:\#(hex){1,4}){1,7}|:)                # ::x … ::x:x:x:x:x:x:x, ::
+  (\#(ipv6Segment):){7}\#(ipv6Segment)           # x:x:x:x:x:x:x:x
+  | (\#(ipv6Segment):){1,7}:                    # x:: … x:x:x:x:x:x:x::
+  | (\#(ipv6Segment):){6}:\#(ipv6Segment)          # x:x:x:x:x:x::x
+  | (\#(ipv6Segment):){5}(:\#(ipv6Segment)){1,2}   # x:x:x:x:x::x … x:x:x:x:x::x:x
+  | (\#(ipv6Segment):){4}(:\#(ipv6Segment)){1,3}   # x:x:x:x::x … x:x:x:x::x:x:x
+  | (\#(ipv6Segment):){3}(:\#(ipv6Segment)){1,4}   # x:x:x::x … x:x:x::x:x:x:x
+  | (\#(ipv6Segment):){2}(:\#(ipv6Segment)){1,5}   # x:x::x … x:x::x:x:x:x:x
+  | \#(ipv6Segment):(:\#(ipv6Segment)){1,6}        # x::x … x::x:x:x:x:x:x
+  | :((:\#(ipv6Segment)){1,7}|:)                # ::x … ::x:x:x:x:x:x:x, ::
   | (?: # IPv6 with trailing IPv4
-  (\#(hex){1,4}:){6}                      # x:x:x:x:x:x:
-  | (\#(hex){1,4}:){5}:                     # x:x:x:x:x::
-  | (\#(hex){1,4}:){4}(:\#(hex){1,4})?:     # x:x:x:x:: … x:x:x:x::x:
-  | (\#(hex){1,4}:){3}(:\#(hex){1,4}){0,2}: # x:x:x:: … x:x:x::x:x:
-  | (\#(hex){1,4}:){2}(:\#(hex){1,4}){0,3}: # x:x:: … x:x::x:x:x:
-  | \#(hex){1,4}:(:\#(hex){1,4}){0,4}:      # x:: … x::x:x:x:x:
-  | :(:\#(hex){1,4}){0,5}:                  # :: … ::x:x:x:x:x:
+  (\#(ipv6Segment):){6}                      # x:x:x:x:x:x:
+  | (\#(ipv6Segment):){5}:                     # x:x:x:x:x::
+  | (\#(ipv6Segment):){4}(:\#(ipv6Segment))?:     # x:x:x:x:: … x:x:x:x::x:
+  | (\#(ipv6Segment):){3}(:\#(ipv6Segment)){0,2}: # x:x:x:: … x:x:x::x:x:
+  | (\#(ipv6Segment):){2}(:\#(ipv6Segment)){0,3}: # x:x:: … x:x::x:x:x:
+  | \#(ipv6Segment):(:\#(ipv6Segment)){0,4}:      # x:: … x::x:x:x:x:
+  | :(:\#(ipv6Segment)){0,5}:                  # :: … ::x:x:x:x:x:
   )\#(ipv4String)                           # …d.d.d.d
   | \#(nonGlobalIpv6String)%[^%]+ # Scoped address
   )
@@ -385,24 +387,24 @@ local const ipv6String =
 local const nonGlobalIpv6String =
   #"""
   (?xi-U:
-  ff[0-9a-f][0-9a-d](?:                    # multicast (FF00::/8 with "scop" less than E (global scope))
-  (:[0-9a-f]{1,4}){7}                        # FFxx:x:x:x:x:x:x:x
-  | :(:|(:[0-9a-f]{1,4}){1,6})               # FFxx:: … FFxx::x:x:x:x:x:x
-  | :[0-9a-f]:(:|(:[0-9a-f]{1,4}){1,5})      # FFxx:x:: … FFxx:x::x:x:x:x:x
-  | (:[0-9a-f]){2}:(:|(:[0-9a-f]{1,4}){1,4}) # FFxx:x:x:: … FFxx:x:x::x:x:x:x
-  | (:[0-9a-f]){3}:(:|(:[0-9a-f]{1,4}){1,3}) # FFxx:x:x:x:: … FFxx:x:x:x::x:x:x
-  | (:[0-9a-f]){4}:(:|(:[0-9a-f]{1,4}){1,2}) # FFxx:x:x:x:x:: … FFxx:x:x:x:x::x:x
-  | (:[0-9a-f]){5}:(:|(:[0-9a-f]{1,4}))      # FFxx:x:x:x:x:x:: … FFxx:x:x:x:x:x::x
-  | (:[0-9a-f]){6}::                         # FFxx:x:x:x:x:x:x::
+  ff\#(hex)[0-9a-d](?:                    # multicast (FF00::/8 with "scop" less than E (global scope))
+  (:\#(ipv6Segment)){7}                        # FFxx:x:x:x:x:x:x:x
+  | :(:|(:\#(ipv6Segment)){1,6})               # FFxx:: … FFxx::x:x:x:x:x:x
+  | :\#(ipv6Segment):(:|(:\#(ipv6Segment)){1,5})      # FFxx:x:: … FFxx:x::x:x:x:x:x
+  | (:\#(ipv6Segment)){2}:(:|(:\#(ipv6Segment)){1,4}) # FFxx:x:x:: … FFxx:x:x::x:x:x:x
+  | (:\#(ipv6Segment)){3}:(:|(:\#(ipv6Segment)){1,3}) # FFxx:x:x:x:: … FFxx:x:x:x::x:x:x
+  | (:\#(ipv6Segment)){4}:(:|(:\#(ipv6Segment)){1,2}) # FFxx:x:x:x:x:: … FFxx:x:x:x:x::x:x
+  | (:\#(ipv6Segment)){5}:(:|(:\#(ipv6Segment)))      # FFxx:x:x:x:x:x:: … FFxx:x:x:x:x:x::x
+  | (:\#(ipv6Segment)){6}::                         # FFxx:x:x:x:x:x:x::
   )
   | fe80(?:                                # link-local unicast (FE80::/10)
   (:0{1,4}){3}(?:                            # FE80:0:0:0…
-  :: | :(:[0-9a-f]{1,4}){1,3}                # FE80:0:0:0:: … FE80:0:0:0::x:x:x
-  | :[0-9a-f]{1,4}:(:|(:[0-9a-f]{1,4}){1,2}) # FE80:0:0:0:x:: … FE80:0:0:0:x::x:x
-  | (:[0-9a-f]{1,4}){2}::([0-9a-f]{1,4})?    # FE80:0:0:0:x:x:: … FE80:0:0:0:x:x::x
-  | (:[0-9a-f]{1,4}){3}:(:|[0-9a-f]{1,4})    # FE80:0:0:0:x:x:x::, FE80:0:0:0:x:x:x:x
+  :: | :(:\#(ipv6Segment)){1,3}                # FE80:0:0:0:: … FE80:0:0:0::x:x:x
+  | :\#(ipv6Segment):(:|(:\#(ipv6Segment)){1,2}) # FE80:0:0:0:x:: … FE80:0:0:0:x::x:x
+  | (:\#(ipv6Segment)){2}::(\#(ipv6Segment))?    # FE80:0:0:0:x:x:: … FE80:0:0:0:x:x::x
+  | (:\#(ipv6Segment)){3}:(:|\#(ipv6Segment))    # FE80:0:0:0:x:x:x::, FE80:0:0:0:x:x:x:x
   )
-  | (:0{1,4}){0,2}:(:|(:[0-9a-f]{1,4}){1,4})  # FE80:: … FE80:0:0::x:x:x:x
+  | (:0{1,4}){0,2}:(:|(:\#(ipv6Segment)){1,4})  # FE80:: … FE80:0:0::x:x:x:x
   )
   )
   """#
@@ -561,7 +563,7 @@ external class Ipv4Address extends IpAddress {
 @Since { version = "0.34.0" }
 external const function Ipv6Address(ip: Ipv6AddressString): Ipv6Address
 
-/// An IPv6 address, as defined by [RFC 8020](https://datatracker.ietf.org/doc/html/rfc8200/).
+/// An IPv6 address, as defined by [RFC 8200](https://datatracker.ietf.org/doc/html/rfc8200/).
 ///
 /// Facts:
 /// ```

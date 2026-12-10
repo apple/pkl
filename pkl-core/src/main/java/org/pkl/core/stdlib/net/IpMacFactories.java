@@ -148,7 +148,7 @@ public class IpMacFactories {
                             - IPV4_REVERSE_RESOLUTION;
                     i >= 0;
                     i -= IPV4_REVERSE_RESOLUTION) {
-                  sb.append((repr >>> i) & 0xff);
+                  sb.append((repr >>> (Integer.SIZE - IPV4_REVERSE_RESOLUTION - i)) & 0xff);
                   sb.append('.');
                 }
                 sb.append("in-addr.arpa");
@@ -307,11 +307,12 @@ public class IpMacFactories {
 
   @TruffleBoundary
   public static VmTyped parseIpv4Network(String cidr) {
-    var parts = cidr.split("/", 2);
-    assert parts.length == 2;
-    var base = parseIpv4Address(parts[0]);
+    var slashIdx = cidr.lastIndexOf('/');
+    var baseStr = cidr.substring(0, slashIdx);
+    var prefixStr = cidr.substring(slashIdx + 1);
+    var base = parseIpv4Address(baseStr);
     try {
-      var prefix = Long.parseLong(parts[1]);
+      var prefix = Long.parseLong(prefixStr);
       return makeIpv4Network(base, prefix);
     } catch (NumberFormatException e) {
       throw PklBugException.unreachableCode();
@@ -325,11 +326,12 @@ public class IpMacFactories {
 
   @TruffleBoundary
   public static VmTyped parseIpv6Network(String cidr, @Nullable Node node) {
-    var parts = cidr.split("/", 2);
-    assert parts.length == 2;
-    var base = parseIpv6Address(parts[0], node);
+    var slashIdx = cidr.lastIndexOf('/');
+    var baseStr = cidr.substring(0, slashIdx);
+    var prefixStr = cidr.substring(slashIdx + 1);
+    var base = parseIpv6Address(baseStr, node);
     try {
-      var prefix = Integer.parseInt(parts[1]);
+      var prefix = Integer.parseInt(prefixStr);
       return makeIpv6Network(base, prefix);
     } catch (NumberFormatException e) {
       throw PklBugException.unreachableCode();

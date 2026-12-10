@@ -127,6 +127,17 @@ facts {
 }
 
 examples {
+  ["Ipv4Address.reverseDnsHostname"] {
+    net.Ipv4Address("10.1.2.3").reverseDnsHostname
+  }
+  ["Ipv4Network.reverseDnsZone"] {
+    net.Ipv4Network("10.1.2.3/0").reverseDnsZone
+    net.Ipv4Network("10.1.2.3/4").reverseDnsZone
+    net.Ipv4Network("10.1.2.3/8").reverseDnsZone
+    net.Ipv4Network("10.1.2.3/12").reverseDnsZone
+    net.Ipv4Network("10.1.2.3/16").reverseDnsZone
+    net.Ipv4Network("10.1.2.3/32").reverseDnsZone
+  }
   ["Ipv4Network.subdivideTo()"] {
     net.Ipv4Network("10.0.0.0/8").subdivideTo(8).map((n) -> n.toString())
     net.Ipv4Network("10.2.0.0/8").subdivideTo(8).map((n) -> n.toString())

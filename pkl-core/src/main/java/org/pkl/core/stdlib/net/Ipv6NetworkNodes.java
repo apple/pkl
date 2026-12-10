@@ -33,7 +33,6 @@ import org.pkl.core.ast.internal.ToStringNode;
 import org.pkl.core.ast.internal.ToStringNodeGen;
 import org.pkl.core.runtime.NetModule;
 import org.pkl.core.runtime.VmList;
-import org.pkl.core.runtime.VmNull;
 import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.stdlib.ExternalMethod0Node;
 import org.pkl.core.stdlib.ExternalMethod1Node;
@@ -137,36 +136,6 @@ public class Ipv6NetworkNodes {
     }
   }
 
-  public abstract static class reverse extends ExternalPropertyNode {
-    private static final byte REVERSE_RESOLUTION = 4;
-    private static final char[] HEX_LUT =
-        new char[] {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
-
-    @Specialization
-    protected Object eval(VmTyped self) {
-      var prefix = getIpv6Prefix(self);
-      if (prefix < REVERSE_RESOLUTION) return VmNull.withoutDefault();
-
-      var repr = getIpv6Repr(getIpv6Base(self)).getBytes();
-      var sb = new StringBuilder();
-      // i is the prefix len for each hostname segment
-      // a.b.c.d.e.f.g.h.i.j.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.z.0.1.2.3.4.5.ip6.arpa
-      // ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^
-      // 128 120 112 104 96| 88| 80| 72| 64| 56| 48| 40| 32| 24| 16| 8 |
-      //   124 116 108 100 92  84  76  68  60  52  44  36  28  20  12  4
-      for (var i = (int) (prefix - (prefix % REVERSE_RESOLUTION));
-          i >= 0;
-          i -= REVERSE_RESOLUTION) {
-        var b = repr[i / 2];
-        // if even use top 4 bits, if odd use the bottom 4
-        sb.append(HEX_LUT[i % 2 == 0 ? (b >>> 4) : (b & 0xf)]);
-        sb.append('.');
-      }
-      sb.append("ip6.arpa");
-      return sb.toString();
-    }
-  }
-
   public abstract static class subdivideTo extends ExternalMethod1Node {
     @Specialization
     protected VmList eval(VmTyped self, long target) {
@@ -178,10 +147,10 @@ public class Ipv6NetworkNodes {
         return VmList.of(makeIpv6Network(makeIpv6Address(addr, scopeId, this), target));
       }
       assert target > prefix && target <= UInt128.SIZE;
-      var count = 1 << (target - prefix);
-      var step = 1 << (UInt128.SIZE - target);
+      var count = UInt128.mask(target - prefix);
+      var step = UInt128.mask(UInt128.SIZE - target);
       var builder = VmList.EMPTY.builder();
-      for (var i = 0; i < count; i++, addr = addr.add(step)) {
+      for (var i = UInt128.ZERO; i.lt(count); i = i.add(1), addr = addr.add(step)) {
         builder.add(makeIpv6Network(makeIpv6Address(addr, scopeId, this), target));
       }
       return builder.build();

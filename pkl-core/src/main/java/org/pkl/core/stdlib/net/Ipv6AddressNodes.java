@@ -125,6 +125,11 @@ public class Ipv6AddressNodes {
           dcolonLen = zeroLen;
         }
       }
+      // don't compress runs of a single segment
+      if (dcolonLen <= 1) {
+        dcolonIdx = -1;
+        dcolonLen = -1;
+      }
     }
 
     var sb = new StringBuilder();

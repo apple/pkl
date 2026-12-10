@@ -118,6 +118,17 @@ facts {
   }
 }
 examples {
+  ["Ipv4Address.reverseDnsHostname"] {
+    "3.2.1.10.in-addr.arpa"
+  }
+  ["Ipv4Network.reverseDnsZone"] {
+    null
+    null
+    "10.in-addr.arpa"
+    "10.in-addr.arpa"
+    "1.10.in-addr.arpa"
+    "3.2.1.10.in-addr.arpa"
+  }
   ["Ipv4Network.subdivideTo()"] {
     List("10.0.0.0/8")
     List("10.0.0.0/8")
