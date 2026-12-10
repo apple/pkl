@@ -1,0 +1,8 @@
+import "pkl:base"
+
+local l1 = List(4, 5, 6)
+
+list = base.List(0, 1, 2, ...l1)
+set = base.Set(0, 1, 2, ...l1)
+bytes = base.Bytes(0, 1, 2, ...l1)
+map = base.Map(0, 1, 2, ...l1)

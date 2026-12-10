@@ -27,6 +27,8 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.pkl.parser.syntax.Annotation;
 import org.pkl.parser.syntax.ArgumentList;
+import org.pkl.parser.syntax.ArgumentList.Argument;
+import org.pkl.parser.syntax.ArgumentList.Argument.Kind;
 import org.pkl.parser.syntax.Class;
 import org.pkl.parser.syntax.ClassBody;
 import org.pkl.parser.syntax.ClassMethod;
@@ -1510,11 +1512,18 @@ final class ParserImpl {
   }
 
   private Parameter parseParameter() {
+    var start = spanLookahead;
+    var isVarArg = false;
+    if (lookahead == Token.SPREAD) {
+      next();
+      isVarArg = true;
+    }
+
     if (lookahead == Token.UNDERSCORE) {
       var span = next().span;
-      return new Parameter.Underscore(span);
+      return new Parameter.Underscore(isVarArg, spanLookahead.endWith(span));
     }
-    return parseTypedIdentifier();
+    return parseTypedIdentifier(isVarArg, start);
   }
 
   private Modifier parseModifier() {
@@ -1628,9 +1637,24 @@ final class ParserImpl {
     if (lookahead == Token.RPAREN) {
       return new ArgumentList(new ArrayList<>(), start.endWith(next().span));
     }
-    var exprs = parseListOf(Token.COMMA, Token.RPAREN, this::parseExpr);
+    var args = parseListOf(Token.COMMA, Token.RPAREN, this::parseArgument);
     var end = expect(Token.RPAREN, "unexpectedToken2", ",", ")").span;
-    return new ArgumentList(exprs, start.endWith(end));
+    return new ArgumentList(args, start.endWith(end));
+  }
+
+  private Argument parseArgument() {
+    var start = spanLookahead;
+    var kind = Kind.NORMAL;
+    if (lookahead == Token.SPREAD) {
+      next();
+      kind = Kind.SPREAD;
+    } else if (lookahead == Token.QSPREAD) {
+      next();
+      kind = Kind.NULLABLE_SPREAD;
+    }
+
+    var expr = parseExpr();
+    return new Argument(expr, kind, start.endWith(expr.span()));
   }
 
   private TypeParameter parseTypeParameter(boolean allowVarianceModifier) {
@@ -1653,7 +1677,7 @@ final class ParserImpl {
     return new TypeParameter(variance, identifier, start.endWith(identifier.span()));
   }
 
-  private TypedIdentifier parseTypedIdentifier() {
+  private TypedIdentifier parseTypedIdentifier(boolean isVarArg, Span start) {
     var identifier = parseIdentifier();
     TypeAnnotation typeAnnotation = null;
     var end = identifier.span();
@@ -1661,7 +1685,7 @@ final class ParserImpl {
       typeAnnotation = parseTypeAnnotation();
       end = typeAnnotation.span();
     }
-    return new TypedIdentifier(identifier, typeAnnotation, identifier.span().endWith(end));
+    return new TypedIdentifier(identifier, typeAnnotation, isVarArg, start.endWith(end));
   }
 
   private TypeAnnotation parseTypeAnnotation() {

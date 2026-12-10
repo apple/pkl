@@ -63,6 +63,14 @@ public final class VmBytes extends VmValue implements Iterable<Long> {
     this.bytes = bytes;
   }
 
+  public VmBytes(VmList vmList) {
+    this.vmList = vmList;
+    bytes = new byte[vmList.getLength()];
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] = ((Long) vmList.get(i)).byteValue();
+    }
+  }
+
   @Override
   public VmClass getVmClass() {
     return BaseModule.getBytesClass();

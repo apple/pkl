@@ -34,6 +34,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
@@ -1216,5 +1217,26 @@ public final class VmUtils {
     }
     return thisSource.getCharIndex() <= otherSource.getCharIndex()
         && thisSource.getCharEndIndex() >= otherSource.getCharEndIndex();
+  }
+
+  public static void checkVarArgs(
+      boolean isVarArgs,
+      TypeNode[] parameterTypeNodes,
+      Supplier<VmExceptionBuilder> exceptionBuilder) {
+    if (!isVarArgs) return;
+    assert parameterTypeNodes.length > 0;
+
+    var lastTypeNode = parameterTypeNodes[parameterTypeNodes.length - 1];
+    var lastType = lastTypeNode.getType();
+    while (lastType instanceof VmType.ConstrainedType constrainedType) {
+      lastType = constrainedType.getBaseType();
+    }
+    if (!(lastType instanceof VmType.ClassType classType && classType.getVmClass().isListClass())) {
+      throw exceptionBuilder
+          .get()
+          .evalError("varargsMustHaveListTypeAnnotation")
+          .withSourceSection(lastTypeNode.getSourceSection())
+          .build();
+    }
   }
 }

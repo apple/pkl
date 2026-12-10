@@ -1,0 +1,18 @@
+–– Pkl Error ––
+Spread arguments may only apply to variadic parameters.
+
+x | res = foo(...List(1, 2, 3))
+              ^^^^^^^^^^^^^^^^
+at varargsSpreadToRegularParam#foo (file:///$snippetsDir/input/errors/varargsSpreadToRegularParam.pkl)
+
+x | res = foo(...List(1, 2, 3))
+          ^^^^^^^^^^^^^^^^^^^^^
+at varargsSpreadToRegularParam#res (file:///$snippetsDir/input/errors/varargsSpreadToRegularParam.pkl)
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)

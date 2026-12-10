@@ -86,6 +86,7 @@ public final class AmendFunctionNode extends PklNode {
               new Lambda(sourceSection, hostNode.qualifiedScopeName + ".<function>"),
               parameterCount,
               parameterTypeNodes,
+              false,
               null,
               true,
               new TypeParameterNode[0],

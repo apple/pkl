@@ -542,11 +542,6 @@ public final class VmClass extends VmValue {
   }
 
   @Idempotent
-  public boolean isVarArgsClass() {
-    return isClass(BaseModule.getVarArgsClass(), "pkl.base#VarArgs");
-  }
-
-  @Idempotent
   public boolean isReferenceClass() {
     return isClass(RefModule.getReferenceClass(), "pkl.ref#Reference");
   }

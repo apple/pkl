@@ -1,0 +1,23 @@
+import "pkl:test"
+
+local b1 = Bytes(1, 2, 3)
+local b2 = Bytes(0xa, 0xb, 0xc)
+local l1 = List(4, 5, 6)
+local l2 = List(0x100)
+local s1 = IntSeq(1, 0xff)
+local s2 = IntSeq(1, 0x100)
+local ll1 = new Listing { 0xd; 0xe; 0xf }
+local d1 = new Dynamic { 0xd; 0xe; 0xf }
+local d2 = new Dynamic { foo = "bar" }
+
+res1 = Bytes(...b1) // <- "passthrough" fast path
+res2 = Bytes(...b1, 7, 8, 9)
+res3 = Bytes(7, 8, 9, ...b2)
+res4 = Bytes(...b1, 7, 8, 9, ...b2)
+res5 = Bytes(...b1, ...l1, 7, 8, 9, ...b2)
+res6 = test.catch(() -> Bytes(...b1, ...l2))
+res7 = Bytes(0, ...s1)
+res8 = test.catch(() -> Bytes(0, ...s2))
+res9 = Bytes(...b1, ...l1, 7, 8, 9, ...b2, ...ll1)
+res10 = Bytes(...b1, ...l1, 7, 8, 9, ...b2, ...d1)
+res11 = test.catch(() -> Bytes(...b1, ...l1, 7, 8, 9, ...b2, ...d2))

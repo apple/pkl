@@ -21,7 +21,7 @@ import org.pkl.parser.Span;
 
 public final class ArgumentList extends AbstractNode {
 
-  public ArgumentList(List<Expr> arguments, Span span) {
+  public ArgumentList(List<Argument> arguments, Span span) {
     super(span, arguments);
   }
 
@@ -31,7 +31,37 @@ public final class ArgumentList extends AbstractNode {
   }
 
   @SuppressWarnings("unchecked")
-  public List<Expr> getArguments() {
-    return (List<Expr>) children;
+  public List<Argument> getArguments() {
+    return (List<Argument>) children;
+  }
+
+  public static final class Argument extends AbstractNode {
+    private final Kind kind;
+
+    public Argument(Expr expr, Kind kind, Span span) {
+      super(span, List.of(expr));
+      this.kind = kind;
+    }
+
+    @Override
+    public <T> T accept(ParserVisitor<T> visitor) {
+      return visitor.visitArgument(this);
+    }
+
+    public Kind getKind() {
+      return kind;
+    }
+
+    public Expr getExpr() {
+      var ret = (Expr) children.get(0);
+      assert ret != null;
+      return ret;
+    }
+
+    public enum Kind {
+      NORMAL,
+      SPREAD,
+      NULLABLE_SPREAD
+    }
   }
 }

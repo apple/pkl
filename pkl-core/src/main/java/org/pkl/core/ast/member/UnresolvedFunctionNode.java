@@ -68,6 +68,7 @@ public final class UnresolvedFunctionNode extends PklNode {
         member,
         parameterCount,
         parameterTypeNodes,
+        false,
         returnTypeNode,
         true,
         new TypeParameterNode[0],

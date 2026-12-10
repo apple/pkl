@@ -3066,12 +3066,6 @@ external class IntSeq extends Any {
   external function toListing(): Listing<Int>
 }
 
-/// A variable number of method arguments of type [Type].
-///
-/// The purpose of this class is to document methods that accept a variable number of arguments.
-/// Only standard library methods can accept a variable number of arguments.
-external class VarArgs<Type>
-
 /// Creates a list containing the given [elements].
 ///
 /// This method accepts any number of arguments.
@@ -3081,7 +3075,7 @@ external class VarArgs<Type>
 /// List().isEmpty
 /// List("one", "two", "three").contains("two")
 /// ```
-external const function List<Element>(elements: VarArgs<Element>): List<Element>
+external const function List<Element>(...elements: List<Element>): List<Element>
 
 /// An indexed sequence of elements.
 ///
@@ -3426,7 +3420,7 @@ external class List<out Element> extends Collection<Element> {
 /// Set().isEmpty
 /// Set("one", "two", "three").contains("two")
 /// ```
-external const function Set<Element>(elements: VarArgs<Element>): Set<Element>
+external const function Set<Element>(...elements: List<Element>): Set<Element>
 
 /// A collection of unique elements.
 ///
@@ -3587,7 +3581,7 @@ external class Set<out Element> extends Collection<Element> {
 /// Map("name", "Pigeon", "age", 42).keys == Set("name", "age")
 /// Map("name", "Pigeon", "age", 42).values == List("Pigeon", 42)
 /// ```
-external const function Map<Key, Value>(keysAndValues: VarArgs<Key | Value>): Map<Key, Value>
+external const function Map<Key, Value>(...keysAndValues: List<Key | Value>): Map<Key, Value>
 
 /// A mapping from keys to values.
 ///
@@ -3713,7 +3707,7 @@ external class Map<out Key, out Value> extends Any {
 /// bytes = Bytes(0x1, 0x2, 0x3, 0x4)
 /// ```
 @Since { version = "0.29.0" }
-external const function Bytes(values: VarArgs<UInt8>): Bytes
+external const function Bytes(...values: List<UInt8>): Bytes
 
 /// A sequence of [UInt8] values.
 ///

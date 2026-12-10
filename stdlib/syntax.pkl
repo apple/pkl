@@ -305,6 +305,7 @@ typealias NodeType =
     | "type_parameter_list_elements"
     | "argument_list"
     | "argument_list_elements"
+    | "argument"
     | "type_argument_list"
     | "type_argument_list_elements"
     | "object_parameter_list"

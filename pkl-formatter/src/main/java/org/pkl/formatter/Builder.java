@@ -131,6 +131,7 @@ final class Builder {
       case QUALIFIED_IDENTIFIER -> formatQualifiedIdentifier(node);
       case ARGUMENT_LIST -> formatArgumentList(node, false);
       case ARGUMENT_LIST_ELEMENTS -> formatArgumentListElements(node, false, false);
+      case ARGUMENT -> formatArgument(node);
       case OBJECT_PARAMETER_LIST -> formatObjectParameterList(node);
       case IF_EXPR -> formatIf(node);
       case IF_HEADER -> formatIfHeader(node);
@@ -346,7 +347,7 @@ final class Builder {
         flat.add(child);
         if (isMethodCall(child)) {
           methodCallCount[0]++;
-          if (hasFunctionLiteral(child, 2)) {
+          if (hasFunctionLiteral(child, 3)) {
             lambdaCount[0]++;
           }
         } else if (methodCallCount[0] == 0) {
@@ -597,7 +598,10 @@ final class Builder {
 
   private FormatNode formatParameter(Node node) {
     if (node.children.size() == 1) return format(node.children.get(0)); // underscore
-    return new Group(newId(), formatGeneric(node.children, spaceOrLine()));
+    return new Group(
+        newId(),
+        formatGeneric(
+            node.children, (prev, next) -> prev.type == NodeType.SPREAD ? null : spaceOrLine()));
   }
 
   private FormatNode formatParameterList(Node node, @Nullable Integer id) {
@@ -674,7 +678,7 @@ final class Builder {
       // if the args have a trailing lambda, group them differently
       var splitIndex = -1;
       for (var i = children.size() - 1; i >= 0; i--) {
-        if (SAME_LINE_EXPRS.contains(children.get(i).type)) {
+        if (SAME_LINE_EXPRS.contains(getArgExpr(children.get(i)).type)) {
           splitIndex = i;
           break;
         }
@@ -694,6 +698,10 @@ final class Builder {
           new Group(newId(), paramNodes), separator, new Group(newId(), lastNodes), trailingNode);
     }
     return new Indent(formatGeneric(children, sep));
+  }
+
+  private FormatNode formatArgument(Node node) {
+    return new Group(newId(), formatGenericWithGen(node.children, (prev, next) -> null, null));
   }
 
   private boolean shouldMultilineNodes(Node node, Predicate<Node> predicate) {
@@ -743,8 +751,9 @@ final class Builder {
       if (isProper(child)) properArgCount++;
     }
     for (var i = children.size() - 1; i >= 0; i--) {
-      var child = children.get(i);
-      if (!isProper(child)) continue;
+      var arg = children.get(i);
+      if (!isProper(arg)) continue;
+      var child = getArgExpr(arg);
       if (!seenLambda) {
         if (!SAME_LINE_EXPRS.contains(child.type)) return false;
         // preceded by Line() comment
@@ -756,6 +765,11 @@ final class Builder {
     }
     return properArgCount <= 2
         || !shouldMultilineNodes(elementsNode, n -> n.type == NodeType.COMMA);
+  }
+
+  private Node getArgExpr(Node arg) {
+    // arg's last child is always its expr
+    return arg.children.get(arg.children.size() - 1);
   }
 
   private List<Node> pairArguments(List<Node> nodes) {

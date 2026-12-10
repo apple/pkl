@@ -1,0 +1,3 @@
+function foo(first, ...items: List) = items.add(first)
+
+res = foo()

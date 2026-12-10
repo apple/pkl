@@ -20,11 +20,14 @@ import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.dsl.Cached;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.frame.VirtualFrame;
+import org.pkl.core.runtime.VmBytes;
 import org.pkl.core.runtime.VmIntSeq;
 import org.pkl.core.runtime.VmList;
+import org.pkl.core.runtime.VmMap;
 import org.pkl.core.runtime.VmNull;
 import org.pkl.core.runtime.VmPair;
 import org.pkl.core.runtime.VmRegex;
+import org.pkl.core.runtime.VmSet;
 import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.stdlib.ExternalMethod0Node;
@@ -105,28 +108,43 @@ public final class BaseNodes {
 
   public abstract static class List extends ExternalMethod1Node {
     @Specialization
-    protected VmList eval(VirtualFrame frame, VmTyped self, Object args) {
-      // invocations of this method are handled specially in AstBuilder
-      CompilerDirectives.transferToInterpreter();
-      throw exceptionBuilder().bug("Node `BaseNodes.List` should never be executed.").build();
+    protected VmList eval(VmTyped self, VmList args) {
+      // unqualified invocations of this method are handled specially in AstBuilder
+      // qualified invocations are handled here
+      return args;
     }
   }
 
   public abstract static class Set extends ExternalMethod1Node {
     @Specialization
-    protected VmList eval(VirtualFrame frame, VmTyped self, Object args) {
-      // invocations of this method are handled specially in AstBuilder
-      CompilerDirectives.transferToInterpreter();
-      throw exceptionBuilder().bug("Node `BaseNodes.Set` should never be executed.").build();
+    protected VmSet eval(VmTyped self, VmList args) {
+      // unqualified invocations of this method are handled specially in AstBuilder
+      // qualified invocations are handled here
+      return args.toSet();
     }
   }
 
   public abstract static class Map extends ExternalMethod1Node {
     @Specialization
-    protected VmList eval(VirtualFrame frame, VmTyped self, Object args) {
-      // invocations of this method are handled specially in AstBuilder
-      CompilerDirectives.transferToInterpreter();
-      throw exceptionBuilder().bug("Node `BaseNodes.Map` should never be executed.").build();
+    protected VmMap eval(VmTyped self, VmList args) {
+      // unqualified invocations of this method are handled specially in AstBuilder
+      // qualified invocations are handled here
+      if (args.getLength() % 2 != 0) {
+        CompilerDirectives.transferToInterpreter();
+        throw exceptionBuilder().evalError("missingMapValue").build();
+      }
+
+      Object key = null;
+      var builder = VmMap.builder();
+      for (var elem : args) {
+        if (key == null) {
+          key = elem;
+        } else {
+          builder.add(key, elem);
+          key = null;
+        }
+      }
+      return builder.build();
     }
   }
 
@@ -146,10 +164,10 @@ public final class BaseNodes {
 
   public abstract static class Bytes extends ExternalMethod1Node {
     @Specialization
-    protected VmList eval(VirtualFrame frame, VmTyped self, Object args) {
-      // invocations of this method are handled specially in AstBuilder
-      CompilerDirectives.transferToInterpreter();
-      throw exceptionBuilder().bug("Node `BaseNodes.Bytes` should never be executed.").build();
+    protected VmBytes eval(VmTyped self, VmList args) {
+      // unqualified invocations of this method are handled specially in AstBuilder
+      // qualified invocations are handled here
+      return new VmBytes(args);
     }
   }
 }

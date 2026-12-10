@@ -58,6 +58,10 @@ public final class FunctionNode extends RegularMemberNode {
   private final @Nullable TypeNode checkedReturnTypeNode;
   @Child private @Nullable TypeNode returnTypeNode;
 
+  @Child private @Nullable ArgumentSpreadNode spreadNode;
+
+  public record ArgumentSpread(Object value, SourceSection sourceSection) {}
+
   @TruffleBoundary
   public FunctionNode(
       VmLanguage language,
@@ -65,6 +69,7 @@ public final class FunctionNode extends RegularMemberNode {
       Member member,
       int paramCount,
       TypeNode[] parameterTypeNodes,
+      boolean isVarArgs,
       @Nullable TypeNode returnTypeNode,
       boolean isReturnTypeChecked,
       TypeParameterNode[] typeParameterNodes,
@@ -81,6 +86,7 @@ public final class FunctionNode extends RegularMemberNode {
     this.checkedReturnTypeNode = isReturnTypeChecked ? returnTypeNode : null;
     this.returnTypeNode = returnTypeNode;
     this.typeParameterNodes = typeParameterNodes;
+    spreadNode = isVarArgs ? ArgumentSpreadNodeGen.create() : null;
 
     typeParamCount = typeParameterNodes.length;
     totalParamCount =
@@ -89,6 +95,10 @@ public final class FunctionNode extends RegularMemberNode {
 
   public int getParameterCount() {
     return paramCount;
+  }
+
+  public boolean isVarArgs() {
+    return spreadNode != null;
   }
 
   public int getTypeParameterCount() {
@@ -127,7 +137,9 @@ public final class FunctionNode extends RegularMemberNode {
   protected Object executeImpl(VirtualFrame frame) {
     var args = frame.getArguments();
     var totalArgCount = args.length;
-    if (totalArgCount != totalParamCount) {
+    if (spreadNode == null
+        ? totalArgCount != totalParamCount
+        : totalArgCount < totalParamCount - 1) {
       CompilerDirectives.transferToInterpreter();
       throw wrongArgumentCount(totalArgCount - typeParamCount - IMPLICIT_PARAM_COUNT);
     }
@@ -137,9 +149,29 @@ public final class FunctionNode extends RegularMemberNode {
       typeParameterNodes[i].executeAndSet(frame, typeArg);
     }
 
-    for (var i = 0; i < parameterTypeNodes.length; i++) {
-      var argument = args[IMPLICIT_PARAM_COUNT + typeParamCount + i];
-      parameterTypeNodes[i].executeAndSet(frame, argument);
+    var paramIdx = 0;
+    var regularParamMax =
+        spreadNode == null ? parameterTypeNodes.length : parameterTypeNodes.length - 1;
+    for (; paramIdx < regularParamMax; paramIdx++) {
+      var argument = args[IMPLICIT_PARAM_COUNT + typeParamCount + paramIdx];
+      if (argument instanceof ArgumentSpread spread) {
+        CompilerDirectives.transferToInterpreter();
+        throw spreadIntoRegularParameter(spread);
+      }
+      parameterTypeNodes[paramIdx].executeAndSet(frame, argument);
+    }
+    if (spreadNode != null) {
+      var builder = VmList.EMPTY.builder();
+      var argCount = args.length - IMPLICIT_PARAM_COUNT - typeParamCount;
+      for (var i = paramIdx; i < argCount; i++) {
+        var argument = args[IMPLICIT_PARAM_COUNT + typeParamCount + i];
+        if (argument instanceof ArgumentSpread spread) {
+          spreadNode.execute(frame, spread.value, spread.sourceSection, builder);
+        } else {
+          builder.add(argument);
+        }
+      }
+      parameterTypeNodes[paramIdx].executeAndSet(frame, builder.build());
     }
 
     var result = bodyNode.executeGeneric(frame);
@@ -215,11 +247,25 @@ public final class FunctionNode extends RegularMemberNode {
   }
 
   private VmException wrongArgumentCount(int argCount) {
-    assert argCount != paramCount;
+    if (spreadNode == null) {
+      assert argCount != paramCount;
+      return exceptionBuilder()
+          .evalError("wrongFunctionArgumentCount", paramCount, argCount)
+          .withSourceSection(member.getHeaderSection())
+          .build();
+    }
 
+    assert argCount < paramCount - 1;
     return exceptionBuilder()
-        .evalError("wrongFunctionArgumentCount", paramCount, argCount)
+        .evalError("varargsWrongFunctionArgumentCount", paramCount - 1, argCount)
         .withSourceSection(member.getHeaderSection())
+        .build();
+  }
+
+  private VmException spreadIntoRegularParameter(ArgumentSpread spread) {
+    return exceptionBuilder()
+        .evalError("spreadNotAllowedIntoRegularParameter")
+        .withSourceSection(spread.sourceSection)
         .build();
   }
 }
