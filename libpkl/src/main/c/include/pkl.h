@@ -21,6 +21,18 @@
 extern "C" {
 #endif
 
+#if defined(__has_extension)
+#  if __has_extension(nullability)
+#    define PKL_NULLABLE _Nullable
+#    define PKL_NONNULL _Nonnull
+#  endif
+#endif
+
+#ifndef PKL_NULLABLE
+#  define PKL_NULLABLE
+#  define PKL_NONNULL
+#endif
+
 #if defined(_WIN32)
 #define PKL_EXPORT __declspec(dllexport)
 #else
@@ -32,7 +44,7 @@ extern "C" {
 
 /** Error details that occurred during a method call */
 typedef struct {
-	char *message;
+	char *PKL_NULLABLE message;
 } pkl_error_t;
 
 /**
@@ -54,8 +66,8 @@ typedef struct __pkl_exec_t pkl_exec_t;
  * @param[in] message   The message itself
  * @param[in] userData  User-defined data passed in from pkl_init.
  */
-typedef void (*pkl_message_response_handler)(unsigned int length, char *message,
-		void *userData);
+typedef void (*pkl_message_response_handler)(unsigned int length,
+		char *PKL_NONNULL message, void *PKL_NULLABLE userData);
 
 /**
  * Initializes and allocates a Pkl executor, writing it to the slot pointed by `exec`.
@@ -71,8 +83,9 @@ typedef void (*pkl_message_response_handler)(unsigned int length, char *message,
  *
  * @return 0 on success, non-zero on failure.
  */
-PKL_EXPORT int pkl_init(pkl_message_response_handler handler, void *userData,
-		pkl_exec_t **exec, pkl_error_t *error);
+PKL_EXPORT int pkl_init(pkl_message_response_handler PKL_NONNULL handler,
+		void *PKL_NULLABLE userData, pkl_exec_t *PKL_NULLABLE*PKL_NONNULL exec,
+		pkl_error_t *PKL_NULLABLE error);
 
 /**
  * Send a message to Pkl, providing the length and a pointer to the first byte.
@@ -91,8 +104,9 @@ PKL_EXPORT int pkl_init(pkl_message_response_handler handler, void *userData,
  *
  * @return 0 on success, and non-zero otherwise.
  */
-PKL_EXPORT int pkl_send_message(const pkl_exec_t *pexec, unsigned int length,
-		char *message, pkl_error_t *error);
+PKL_EXPORT int pkl_send_message(const pkl_exec_t *PKL_NONNULL pexec,
+		unsigned int length, char *PKL_NONNULL message,
+		pkl_error_t *PKL_NULLABLE error);
 
 /**
  * Cleans up any resources that were created as part of the `pkl_init` process
@@ -104,14 +118,15 @@ PKL_EXPORT int pkl_send_message(const pkl_exec_t *pexec, unsigned int length,
  * @param[in] pexec     The Pkl executor instance.
  * @param[out] error    The pointer to write error details to. Can optionally be `NULL`.
  *
- * @return 0 on success, -1 if `pexec` is `NULL`, and an error code otherwise.
+ * @return 0 on success, and non-zero otherwise.
  */
-PKL_EXPORT int pkl_close(pkl_exec_t *pexec, pkl_error_t *error);
+PKL_EXPORT int pkl_close(pkl_exec_t *PKL_NONNULL pexec,
+		pkl_error_t *PKL_NULLABLE error);
 
 /**
  * Returns a null-terminated string indicating Pkl's version.
  */
-PKL_EXPORT const char* pkl_version();
+PKL_EXPORT const char* PKL_NONNULL pkl_version();
 
 #if defined(__cplusplus)
 }

@@ -20,6 +20,8 @@
 #include <string.h>
 #include "pkl.h"
 
+#pragma clang diagnostic ignored "-Wnonnull"
+
 // Callback for receiving messages
 void test_message_handler(unsigned int length, char *message, void *userData) {
 	printf("Received message of length %d\n", length);
