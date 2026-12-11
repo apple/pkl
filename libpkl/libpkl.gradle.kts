@@ -224,7 +224,7 @@ val buildStaticLibrary =
 
     outputFile =
       targetMachine.outputDir.map { dir ->
-        dir.file("lib/libpkl.${targetMachine.os.staticLibraryExtension}")
+        dir.file("lib/static/libpkl.${targetMachine.os.staticLibraryExtension}")
       }
   }
 
@@ -347,12 +347,11 @@ val processFiles =
 
     val tokens = buildMap {
       this["version"] = buildInfo.pklVersion
-      this["static_lib_filename"] = "libpkl.${buildInfo.os.staticLibraryExtension}"
       this["extra_static_libs"] =
         when {
-          buildInfo.os.isMacOS -> " -lz -framework Foundation -framework CoreServices"
-          buildInfo.os.isWindows -> ""
-          else -> " -lz"
+          buildInfo.os.isMacOS -> " -lpkl -lz -framework Foundation -framework CoreServices"
+          buildInfo.os.isWindows -> " -l:libpkl.lib"
+          else -> " -lpkl -lz"
         }
       this["extra_shared_libs"] =
         when {
@@ -422,7 +421,7 @@ val compileNativeTestStatic =
         "native-test/${buildInfo.targetMachine.targetName}/test_pkl_static"
       )
 
-    libraryFiles.from("${libDir.absolutePath}/libpkl.${buildInfo.os.staticLibraryExtension}")
+    libraryFiles.from("${libDir.absolutePath}/static/libpkl.${buildInfo.os.staticLibraryExtension}")
 
     if (!buildInfo.os.isWindows) {
       libraries.add("pthread")
