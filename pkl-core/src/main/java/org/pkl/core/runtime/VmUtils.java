@@ -468,11 +468,6 @@ public final class VmUtils {
       result = callNode.call(callTarget, receiver, owner, memberKey);
       receiver.setCachedValue(memberKey, result);
     } else {
-      // The caller opted out of type checking (e.g., `InferParentWithinPropertyNode` reads a
-      // property's default value from the prototype to amend it). Don't cache the result: it has
-      // not been type checked, and caching it would make later reads (`getCachedValue()`) return
-      // it unchecked.
-      // https://github.com/apple/pkl/issues/2013
       result = callNode.call(callTarget, receiver, owner, memberKey, VmUtils.SKIP_TYPECHECK_MARKER);
     }
     return result;
