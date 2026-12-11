@@ -105,7 +105,8 @@ The archive has the following structure:
     │   └── pkl.h
     ├── lib
     │   ├── libpkl.<shared library extension>
-    │   ├── libpkl.<static library extension>
+    │   ├── static
+    │   │   └── libpkl.<static library extension>
     │   └── pkgconfig
     │       ├── libpkl-static.pc
     │       └── libpkl.pc
