@@ -5,7 +5,6 @@ import java.lang.Override;
 import java.lang.String;
 import java.lang.StringBuilder;
 import java.util.Objects;
-import org.jspecify.annotations.NonNull;
 import org.pkl.config.java.mapper.Named;
 
 /**
@@ -17,13 +16,13 @@ public final class Mod {
    * module property comment.
    * *emphasized* `code`.
    */
-  public final @NonNull Person pigeon;
+  public final Person pigeon;
 
-  public Mod(@Named("pigeon") @NonNull Person pigeon) {
+  public Mod(@Named("pigeon") Person pigeon) {
     this.pigeon = pigeon;
   }
 
-  public Mod withPigeon(@NonNull Person pigeon) {
+  public Mod withPigeon(Person pigeon) {
     return new Mod(pigeon);
   }
 
@@ -71,13 +70,13 @@ public final class Mod {
      * class property comment.
      * *emphasized* `code`.
      */
-    public final @NonNull String name;
+    public final String name;
 
-    public Person(@Named("name") @NonNull String name) {
+    public Person(@Named("name") String name) {
       this.name = name;
     }
 
-    public Person withName(@NonNull String name) {
+    public Person withName(String name) {
       return new Person(name);
     }
 
