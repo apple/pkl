@@ -22,6 +22,7 @@ import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.nativeimage.c.function.CEntryPoint;
 import org.graalvm.nativeimage.c.type.CCharPointer;
 import org.graalvm.nativeimage.c.type.CCharPointerPointer;
+import org.graalvm.nativeimage.c.type.CConst;
 import org.graalvm.nativeimage.c.type.CTypeConversion;
 import org.graalvm.word.WordFactory;
 import org.jspecify.annotations.Nullable;
@@ -44,19 +45,25 @@ public class LibPklInternal {
   // keep in sync with values defined in pkl.h
   static final int PKL_ERR_PROTOCOL = 2;
 
+  private static CTypeConversion.@Nullable CCharPointerHolder errorMessageString;
+
   private LibPklInternal() {}
 
   @CEntryPoint(name = "pkl_internal_send_message")
   public static int pklInternalSendMessage(
-      IsolateThread thread, int length, CCharPointer ptr, CCharPointerPointer errorMessage) {
+      IsolateThread thread,
+      int length,
+      @CConst CCharPointer ptr,
+      CCharPointerPointer errorMessage) {
+    freeErrorMessage();
     try {
       transport.sendMessage(length, ptr);
       return 0;
     } catch (ProtocolException e) {
-      @SuppressWarnings("resource")
-      var cString =
-          CTypeConversion.toCString("Invalid encoding: %s".formatted(e.getMessage())).get();
-      errorMessage.write(cString);
+      var errorCString =
+          CTypeConversion.toCString("Invalid encoding: %s".formatted(e.getMessage()));
+      errorMessageString = errorCString;
+      errorMessage.write(errorCString.get());
       return PKL_ERR_PROTOCOL;
     }
   }
@@ -69,6 +76,7 @@ public class LibPklInternal {
 
   @CEntryPoint(name = "pkl_internal_server_stop")
   public static void pklInternalServerStop(IsolateThread thread) {
+    freeErrorMessage();
     assert server != null;
     server.close();
     // wakes up (and eventually stops) whatever thread is blocked in pkl_internal_poll_response
@@ -108,5 +116,13 @@ public class LibPklInternal {
 
   public static void handleSendMessageToNative(byte[] bytes) {
     responseQueue.add(bytes);
+  }
+
+  private static void freeErrorMessage() {
+    var currentString = errorMessageString;
+    if (currentString != null) {
+      currentString.close();
+      errorMessageString = null;
+    }
   }
 }

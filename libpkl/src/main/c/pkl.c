@@ -175,7 +175,7 @@ int pkl_init(pkl_message_response_handler handler, void *userData,
 }
 
 int pkl_send_message(const pkl_exec_t *pexec, const unsigned int length,
-		char *message, pkl_error_t *error) {
+		const char *message, pkl_error_t *error) {
 	if (pexec == NULL) {
 		if (error != NULL) {
 			error->message = "pexec is null";
@@ -247,6 +247,6 @@ int pkl_close(pkl_exec_t *pexec, pkl_error_t *error) {
 	return 0;
 }
 
-const char* pkl_version() {
+const char* pkl_version(void) {
 	return PKL_VERSION;
 }
