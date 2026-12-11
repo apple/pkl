@@ -23,7 +23,8 @@
 #pragma clang diagnostic ignored "-Wnonnull"
 
 // Callback for receiving messages
-void test_message_handler(unsigned int length, const char *message, void *userData) {
+void test_message_handler(unsigned int length, const char *message,
+		void *userData) {
 	printf("Received message of length %d\n", length);
 	// Store message in userData for verification
 	if (userData != NULL) {
