@@ -20,8 +20,11 @@
 #include <string.h>
 #include "pkl.h"
 
+#pragma clang diagnostic ignored "-Wnonnull"
+
 // Callback for receiving messages
-void test_message_handler(unsigned int length, char *message, void *userData) {
+void test_message_handler(unsigned int length, const char *message,
+		void *userData) {
 	printf("Received message of length %d\n", length);
 	// Store message in userData for verification
 	if (userData != NULL) {
@@ -33,14 +36,14 @@ void test_message_handler(unsigned int length, char *message, void *userData) {
 }
 
 // Test pkl_version
-void test_version() {
+void test_version(void) {
 	const char *version = pkl_version();
 	assert(version != NULL);
 	printf("✓ pkl_version: %s\n", version);
 }
 
 // Test pkl_init and pkl_close
-void test_init_close() {
+void test_init_close(void) {
 	pkl_error_t err = { 0 };
 	pkl_exec_t *exec = NULL;
 	int result = pkl_init(test_message_handler, NULL, &exec, &err);
@@ -53,7 +56,7 @@ void test_init_close() {
 }
 
 // Test error handling
-void test_null_send_message() {
+void test_null_send_message(void) {
 	pkl_error_t err = { 0 };
 	int result = pkl_send_message(NULL, 0, NULL, &err);
 	assert(result == -1);
@@ -64,7 +67,7 @@ void test_null_send_message() {
 }
 
 // A zero-length message decodes to nothing and must be reported as an error, not silently accepted.
-void test_empty_message() {
+void test_empty_message(void) {
 	pkl_error_t err = { 0 };
 	pkl_exec_t *exec = NULL;
 	assert(pkl_init(test_message_handler, NULL, &exec, &err) == 0);
@@ -77,7 +80,7 @@ void test_empty_message() {
 	printf("✓ Empty message rejected\n");
 }
 
-void test_garbage_send_message() {
+void test_garbage_send_message(void) {
 	pkl_error_t err = { 0 };
 	pkl_exec_t *exec = NULL;
 	assert(pkl_init(test_message_handler, NULL, &exec, &err) == 0);
@@ -91,7 +94,7 @@ void test_garbage_send_message() {
 	printf("✓ Garbage message becomes protocol exception\n");
 }
 
-int main() {
+int main(void) {
 	printf("Running libpkl C tests...\n\n");
 
 	test_version();
