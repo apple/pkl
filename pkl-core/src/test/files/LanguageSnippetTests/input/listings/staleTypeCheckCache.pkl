@@ -1,0 +1,19 @@
+import "pkl:test"
+
+// regression test for https://github.com/apple/pkl/issues/2013:
+// reading a Listing element through an amending object caches the element
+// value on the object that defines the element before the type cast runs;
+// a later read through the default then returns the failed value unchecked
+class B {
+  f: Listing<String(length <= 3)> = new {
+    "toolong"
+  }
+}
+
+res1 = test.catchOrNull(() -> new B { f = new {} }.f[0])
+
+res2 = test.catchOrNull(() -> new B {}.f[0])
+
+res3 = test.catchOrNull(() -> new B {}.f.toList())
+
+res4 = new B {}.f is Listing<String(length <= 3)>
