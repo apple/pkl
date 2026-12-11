@@ -15,8 +15,11 @@
  */
 package org.pkl.core.runtime;
 
+import com.oracle.truffle.api.source.SourceSection;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /** A per-context thread-local value that can be used to influence execution. */
 public class VmLocalContext {
@@ -38,6 +41,15 @@ public class VmLocalContext {
   private int activeTrackerDepth = 0;
 
   private boolean instrumentationEverUsed = false;
+
+  /**
+   * The source sections being re-evaluated so that a {@link VmValueTracker} can observe them, or
+   * {@code null} if not currently re-evaluating.
+   *
+   * <p>While set, reading a member from a node located within one of these sections must not be
+   * served from a value cache, so that the member's body executes again.
+   */
+  private @Nullable List<SourceSection> reevaluationSections = null;
 
   public VmLocalContext() {}
 
@@ -93,5 +105,35 @@ public class VmLocalContext {
 
   public boolean isInstrumentationEverUsed() {
     return instrumentationEverUsed;
+  }
+
+  /**
+   * Sets the sections that are re-evaluated for value tracking, and returns the previous value so
+   * that it can be restored.
+   */
+  public @Nullable List<SourceSection> setReevaluationSections(
+      @Nullable List<SourceSection> sections) {
+    var previous = reevaluationSections;
+    reevaluationSections = sections;
+    return previous;
+  }
+
+  /**
+   * Whether we are re-evaluating for value tracking, and {@code section} lies within a section that
+   * is being re-evaluated.
+   */
+  public boolean isReevaluating(SourceSection section) {
+    if (reevaluationSections == null || !section.isAvailable()) {
+      return false;
+    }
+    for (var candidate : reevaluationSections) {
+      if (candidate.isAvailable()
+          && candidate.getSource().equals(section.getSource())
+          && candidate.getCharIndex() <= section.getCharIndex()
+          && section.getCharEndIndex() <= candidate.getCharEndIndex()) {
+        return true;
+      }
+    }
+    return false;
   }
 }

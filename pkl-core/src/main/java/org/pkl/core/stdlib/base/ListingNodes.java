@@ -91,20 +91,26 @@ public final class ListingNodes {
     }
   }
 
-  public abstract static class isDistinct extends ExternalPropertyNode {
+  public abstract static class isDistinctFailure extends ExternalPropertyNode {
     @Specialization
-    protected boolean eval(
+    protected String eval(
         VirtualFrame frame,
         VmListing self,
         @Cached("create()") ReadCursorValueNode readCursorValueNode) {
       var seenValues = EconomicSets.create();
+      var seenValuesByIndex = EconomicMaps.create();
       for (var cursor = self.elements(CursorOption.ANY_ORDER); cursor.advance(); ) {
         var value = readCursorValueNode.execute(frame, cursor);
         if (!EconomicSets.add(seenValues, value)) {
-          return false;
+          return ErrorMessages.create(
+              "duplicateElementFailure",
+              seenValuesByIndex.get(value),
+              cursor.key(),
+              VmValueRenderer.singleLine(100).render(value));
         }
+        EconomicMaps.put(seenValuesByIndex, value, cursor.key());
       }
-      return true;
+      return "";
     }
   }
 

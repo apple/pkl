@@ -234,7 +234,7 @@ public final class GlobResolver {
       }
     }
     if (inGroup) {
-      throw new InvalidGlobPatternException("invalidGlobUnclosedSubpattern");
+      throw new InvalidGlobPatternException(ErrorMessages.create("invalidGlobUnclosedSubpattern"));
     }
     return sb.append("$").toString();
   }
