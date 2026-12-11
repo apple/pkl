@@ -117,7 +117,7 @@ abstract class CCompile : DefaultTask() {
     debugSymbols.convention(false)
     positionIndependentCode.convention(false)
     sharedLibrary.convention(false)
-    warningFlags.convention(listOf("all", "extra"))
+    warningFlags.convention(listOf("all", "extra", "pedantic", "error"))
     warningLevel.convention(3)
     featureFlags.convention(emptyList())
     machineFlags.convention(emptyList())

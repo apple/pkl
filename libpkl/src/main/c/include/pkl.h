@@ -33,6 +33,12 @@ extern "C" {
 #  define PKL_NONNULL
 #endif
 
+#if defined(__clang__)
+// suppress clang "error: type nullability specifier '_Nullable' is a Clang extension"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wnullability-extension"
+#endif
+
 #if defined(_WIN32)
 #define PKL_EXPORT __declspec(dllexport)
 #else
@@ -44,7 +50,13 @@ extern "C" {
 
 /** Error details that occurred during a method call */
 typedef struct {
-	char *PKL_NULLABLE message;
+	/**
+	 * The specific message related to this error.
+	 *
+	 * This pointer is invalidated upon the next call into `pkl_close` or `pkl_send_message`.
+	 * Its contents should be copied if it needs to stay alive longer.
+	 */
+	const char *PKL_NULLABLE message;
 } pkl_error_t;
 
 /**
@@ -67,7 +79,7 @@ typedef struct __pkl_exec_t pkl_exec_t;
  * @param[in] userData  User-defined data passed in from pkl_init.
  */
 typedef void (*pkl_message_response_handler)(unsigned int length,
-		char *PKL_NONNULL message, void *PKL_NULLABLE userData);
+		const char *PKL_NONNULL message, void *PKL_NULLABLE userData);
 
 /**
  * Initializes and allocates a Pkl executor, writing it to the slot pointed by `exec`.
@@ -105,7 +117,7 @@ PKL_EXPORT int pkl_init(pkl_message_response_handler PKL_NONNULL handler,
  * @return 0 on success, and non-zero otherwise.
  */
 PKL_EXPORT int pkl_send_message(const pkl_exec_t *PKL_NONNULL pexec,
-		unsigned int length, char *PKL_NONNULL message,
+		unsigned int length, const char *PKL_NONNULL message,
 		pkl_error_t *PKL_NULLABLE error);
 
 /**
@@ -126,7 +138,11 @@ PKL_EXPORT int pkl_close(pkl_exec_t *PKL_NONNULL pexec,
 /**
  * Returns a null-terminated string indicating Pkl's version.
  */
-PKL_EXPORT const char* PKL_NONNULL pkl_version();
+PKL_EXPORT const char* PKL_NONNULL pkl_version(void);
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 
 #if defined(__cplusplus)
 }
