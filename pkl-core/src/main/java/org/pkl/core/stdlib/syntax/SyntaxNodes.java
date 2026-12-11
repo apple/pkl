@@ -16,6 +16,7 @@
 package org.pkl.core.stdlib.syntax;
 
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
+import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.nodes.ExplodeLoop;
 import com.oracle.truffle.api.nodes.IndirectCallNode;
 import java.util.ArrayList;
@@ -29,13 +30,24 @@ import org.pkl.core.runtime.VmList;
 import org.pkl.core.runtime.VmNull;
 import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.runtime.VmUtils;
+import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.stdlib.VmObjectFactory;
+import org.pkl.parser.Lexer;
 import org.pkl.parser.syntax.generic.FullSpan;
 import org.pkl.parser.syntax.generic.Node;
 import org.pkl.parser.syntax.generic.NodeType;
 
+/** Backs the module-level members of {@code pkl.syntax}, and holds shared syntax helpers. */
 public final class SyntaxNodes {
   private SyntaxNodes() {}
+
+  public abstract static class quote extends ExternalMethod1Node {
+    @Specialization
+    @TruffleBoundary
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String name) {
+      return Lexer.maybeQuoteIdentifier(name);
+    }
+  }
 
   static final FullSpan ZERO_SPAN = new FullSpan(0, 0, 0, 0, 0, 0);
 
