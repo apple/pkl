@@ -16,6 +16,7 @@
 package org.pkl.core.project
 
 import java.net.URI
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.regex.Pattern
 import kotlin.io.path.createDirectories
@@ -158,6 +159,28 @@ class ProjectTest {
     assertThat(project.annotations).isEqualTo(expectedAnnotations)
     assertThat(project.tests)
       .isEqualTo(listOf(path.resolve("test1.pkl"), path.resolve("test2.pkl")))
+  }
+
+  @Test
+  fun `load from a URI containing non-ASCII characters`(@TempDir path: Path) {
+    val projectDir = path.resolve("项目 100%").createDirectories()
+    val projectPath = projectDir.resolve("PklProject")
+    projectPath.writeString(
+      """
+      amends "pkl:Project"
+
+      evaluatorSettings {
+        rootDir = "."
+      }
+      """
+        .trimIndent()
+    )
+
+    // Windows can leave non-ASCII characters unescaped in a URI returned by Path.toUri().
+    val projectUri = URI("file", "", projectPath.toUri().path, null)
+    val project = Project.load(ModuleSource.uri(projectUri))
+
+    assertThat(Files.isSameFile(project.resolvedEvaluatorSettings.rootDir(), projectDir)).isTrue()
   }
 
   @Test
