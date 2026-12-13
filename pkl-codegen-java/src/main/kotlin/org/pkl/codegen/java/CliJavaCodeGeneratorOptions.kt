@@ -57,15 +57,6 @@ data class CliJavaCodeGeneratorOptions(
   val paramsAnnotation: String? =
     if (generateSpringBootConfig) null else "org.pkl.config.java.mapper.Named",
 
-  /**
-   * Fully qualified name of the annotation type to use for annotating non-null types.
-   *
-   * The specified annotation type must have a [java.lang.annotation.Target] of
-   * [java.lang.annotation.ElementType.TYPE_USE] or the generated code may not compile. If set to
-   * `null`, [org.pkl.config.java.mapper.NonNull] will be used.
-   */
-  val nonNullAnnotation: String? = null,
-
   /** Whether to generate classes that implement [java.io.Serializable]. */
   val implementSerializable: Boolean = false,
 
@@ -86,6 +77,16 @@ data class CliJavaCodeGeneratorOptions(
    * modules.
    */
   val springBootConfigurationProperties: Map<String, String> = emptyMap(),
+
+  /**
+   * Whether to generate a `package-info.java` file that marks the package of each generated class
+   * with `@org.jspecify.annotations.NullMarked`.
+   *
+   * Types that are nullable in Pkl are annotated with `@org.jspecify.annotations.Nullable`,
+   * regardless of this setting. Only set this to `false` if the packages of the generated classes
+   * are marked as null-marked in some other way.
+   */
+  val generatePackageInfo: Boolean = true,
 ) {
 
   @Suppress("DeprecatedCallableAddReplaceWith")
@@ -100,9 +101,9 @@ data class CliJavaCodeGeneratorOptions(
       generateJavadoc,
       generateSpringBootConfig,
       paramsAnnotation,
-      nonNullAnnotation,
       implementSerializable,
       renames,
       springBootConfigurationProperties,
+      generatePackageInfo,
     )
 }

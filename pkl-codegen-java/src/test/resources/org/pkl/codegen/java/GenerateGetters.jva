@@ -5,7 +5,6 @@ import java.lang.Override;
 import java.lang.String;
 import java.lang.StringBuilder;
 import java.util.Objects;
-import org.jspecify.annotations.NonNull;
 import org.pkl.config.java.mapper.Named;
 import org.pkl.core.DataSize;
 import org.pkl.core.Duration;
@@ -26,17 +25,17 @@ public final class Mod {
   public static final class GenerateGetters {
     private final boolean urgent;
 
-    private final @NonNull String url;
+    private final String url;
 
-    private final @NonNull DataSize diskSize;
+    private final DataSize diskSize;
 
-    private final @NonNull Duration ETA;
+    private final Duration ETA;
 
-    private final @NonNull String _package;
+    private final String _package;
 
-    public GenerateGetters(@Named("urgent") boolean urgent, @Named("url") @NonNull String url,
-        @Named("diskSize") @NonNull DataSize diskSize, @Named("ETA") @NonNull Duration ETA,
-        @Named("package") @NonNull String _package) {
+    public GenerateGetters(@Named("urgent") boolean urgent, @Named("url") String url,
+        @Named("diskSize") DataSize diskSize, @Named("ETA") Duration ETA,
+        @Named("package") String _package) {
       this.urgent = urgent;
       this.url = url;
       this.diskSize = diskSize;
@@ -52,35 +51,35 @@ public final class Mod {
       return new GenerateGetters(urgent, url, diskSize, ETA, _package);
     }
 
-    public @NonNull String getUrl() {
+    public String getUrl() {
       return url;
     }
 
-    public GenerateGetters withUrl(@NonNull String url) {
+    public GenerateGetters withUrl(String url) {
       return new GenerateGetters(urgent, url, diskSize, ETA, _package);
     }
 
-    public @NonNull DataSize getDiskSize() {
+    public DataSize getDiskSize() {
       return diskSize;
     }
 
-    public GenerateGetters withDiskSize(@NonNull DataSize diskSize) {
+    public GenerateGetters withDiskSize(DataSize diskSize) {
       return new GenerateGetters(urgent, url, diskSize, ETA, _package);
     }
 
-    public @NonNull Duration getETA() {
+    public Duration getETA() {
       return ETA;
     }
 
-    public GenerateGetters withETA(@NonNull Duration ETA) {
+    public GenerateGetters withETA(Duration ETA) {
       return new GenerateGetters(urgent, url, diskSize, ETA, _package);
     }
 
-    public @NonNull String getPackage() {
+    public String getPackage() {
       return _package;
     }
 
-    public GenerateGetters withPackage(@NonNull String _package) {
+    public GenerateGetters withPackage(String _package) {
       return new GenerateGetters(urgent, url, diskSize, ETA, _package);
     }
 

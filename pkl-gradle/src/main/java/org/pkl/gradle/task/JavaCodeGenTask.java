@@ -36,8 +36,7 @@ public abstract class JavaCodeGenTask extends CodeGenTask {
   public abstract Property<String> getParamsAnnotation();
 
   @Input
-  @Optional
-  public abstract Property<String> getNonNullAnnotation();
+  public abstract Property<Boolean> getGeneratePackageInfo();
 
   @Override
   protected void doRunTask() {
@@ -54,10 +53,10 @@ public abstract class JavaCodeGenTask extends CodeGenTask {
                 getGenerateJavadoc().get(),
                 getGenerateSpringBootConfig().get(),
                 getParamsAnnotation().getOrNull(),
-                getNonNullAnnotation().getOrNull(),
                 getImplementSerializable().get(),
                 getRenames().get(),
-                getSpringBootConfigurationProperties().get()))
+                getSpringBootConfigurationProperties().get(),
+                getGeneratePackageInfo().get()))
         .run();
   }
 }

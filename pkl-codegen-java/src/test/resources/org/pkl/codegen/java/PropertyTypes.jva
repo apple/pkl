@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.pkl.config.java.mapper.Named;
 import org.pkl.core.DataSize;
 import org.pkl.core.DataSizeUnit;
@@ -39,77 +39,73 @@ public final class Mod {
 
     public final double _float;
 
-    public final @NonNull String string;
+    public final String string;
 
-    public final @NonNull Duration duration;
+    public final Duration duration;
 
-    public final @NonNull DurationUnit durationUnit;
+    public final DurationUnit durationUnit;
 
-    public final @NonNull DataSize dataSize;
+    public final DataSize dataSize;
 
-    public final @NonNull DataSizeUnit dataSizeUnit;
+    public final DataSizeUnit dataSizeUnit;
 
-    public final String nullable;
+    public final @Nullable String nullable;
 
-    public final String nullable2;
+    public final @Nullable String nullable2;
 
-    public final @NonNull Pair<Object, Object> pair;
+    public final Pair<@Nullable Object, @Nullable Object> pair;
 
-    public final @NonNull Pair<@NonNull String, @NonNull Other> pair2;
+    public final Pair<String, Other> pair2;
 
-    public final @NonNull Collection<Object> coll;
+    public final Collection<@Nullable Object> coll;
 
-    public final @NonNull Collection<@NonNull Other> coll2;
+    public final Collection<Other> coll2;
 
-    public final @NonNull List<Object> list;
+    public final List<@Nullable Object> list;
 
-    public final @NonNull List<@NonNull Other> list2;
+    public final List<Other> list2;
 
-    public final @NonNull Set<Object> set;
+    public final Set<@Nullable Object> set;
 
-    public final @NonNull Set<@NonNull Other> set2;
+    public final Set<Other> set2;
 
-    public final @NonNull Map<Object, Object> map;
+    public final Map<@Nullable Object, @Nullable Object> map;
 
-    public final @NonNull Map<@NonNull String, @NonNull Other> map2;
+    public final Map<String, Other> map2;
 
-    public final @NonNull Map<Object, Object> container;
+    public final Map<@Nullable Object, @Nullable Object> container;
 
-    public final @NonNull Map<@NonNull String, @NonNull Other> container2;
+    public final Map<String, Other> container2;
 
-    public final @NonNull Other other;
+    public final Other other;
 
-    public final @NonNull Pattern regex;
+    public final Pattern regex;
 
-    public final Object any;
+    public final @Nullable Object any;
 
-    public final @NonNull Object nonNull;
+    public final Object nonNull;
 
-    public final @NonNull Direction _enum;
+    public final Direction _enum;
 
     public final byte[] bytes;
 
     public PropertyTypes(@Named("boolean") boolean _boolean, @Named("int") long _int,
-        @Named("float") double _float, @Named("string") @NonNull String string,
-        @Named("duration") @NonNull Duration duration,
-        @Named("durationUnit") @NonNull DurationUnit durationUnit,
-        @Named("dataSize") @NonNull DataSize dataSize,
-        @Named("dataSizeUnit") @NonNull DataSizeUnit dataSizeUnit,
-        @Named("nullable") String nullable, @Named("nullable2") String nullable2,
-        @Named("pair") @NonNull Pair<Object, Object> pair,
-        @Named("pair2") @NonNull Pair<@NonNull String, @NonNull Other> pair2,
-        @Named("coll") @NonNull Collection<Object> coll,
-        @Named("coll2") @NonNull Collection<@NonNull Other> coll2,
-        @Named("list") @NonNull List<Object> list,
-        @Named("list2") @NonNull List<@NonNull Other> list2, @Named("set") @NonNull Set<Object> set,
-        @Named("set2") @NonNull Set<@NonNull Other> set2,
-        @Named("map") @NonNull Map<Object, Object> map,
-        @Named("map2") @NonNull Map<@NonNull String, @NonNull Other> map2,
-        @Named("container") @NonNull Map<Object, Object> container,
-        @Named("container2") @NonNull Map<@NonNull String, @NonNull Other> container2,
-        @Named("other") @NonNull Other other, @Named("regex") @NonNull Pattern regex,
-        @Named("any") Object any, @Named("nonNull") @NonNull Object nonNull,
-        @Named("enum") @NonNull Direction _enum, @Named("bytes") byte[] bytes) {
+        @Named("float") double _float, @Named("string") String string,
+        @Named("duration") Duration duration, @Named("durationUnit") DurationUnit durationUnit,
+        @Named("dataSize") DataSize dataSize, @Named("dataSizeUnit") DataSizeUnit dataSizeUnit,
+        @Named("nullable") @Nullable String nullable,
+        @Named("nullable2") @Nullable String nullable2,
+        @Named("pair") Pair<@Nullable Object, @Nullable Object> pair,
+        @Named("pair2") Pair<String, Other> pair2, @Named("coll") Collection<@Nullable Object> coll,
+        @Named("coll2") Collection<Other> coll2, @Named("list") List<@Nullable Object> list,
+        @Named("list2") List<Other> list2, @Named("set") Set<@Nullable Object> set,
+        @Named("set2") Set<Other> set2, @Named("map") Map<@Nullable Object, @Nullable Object> map,
+        @Named("map2") Map<String, Other> map2,
+        @Named("container") Map<@Nullable Object, @Nullable Object> container,
+        @Named("container2") Map<String, Other> container2, @Named("other") Other other,
+        @Named("regex") Pattern regex, @Named("any") @Nullable Object any,
+        @Named("nonNull") Object nonNull, @Named("enum") Direction _enum,
+        @Named("bytes") byte[] bytes) {
       this._boolean = _boolean;
       this._int = _int;
       this._float = _float;
@@ -152,99 +148,99 @@ public final class Mod {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withString(@NonNull String string) {
+    public PropertyTypes withString(String string) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withDuration(@NonNull Duration duration) {
+    public PropertyTypes withDuration(Duration duration) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withDurationUnit(@NonNull DurationUnit durationUnit) {
+    public PropertyTypes withDurationUnit(DurationUnit durationUnit) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withDataSize(@NonNull DataSize dataSize) {
+    public PropertyTypes withDataSize(DataSize dataSize) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withDataSizeUnit(@NonNull DataSizeUnit dataSizeUnit) {
+    public PropertyTypes withDataSizeUnit(DataSizeUnit dataSizeUnit) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withNullable(String nullable) {
+    public PropertyTypes withNullable(@Nullable String nullable) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withNullable2(String nullable2) {
+    public PropertyTypes withNullable2(@Nullable String nullable2) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withPair(@NonNull Pair<Object, Object> pair) {
+    public PropertyTypes withPair(Pair<@Nullable Object, @Nullable Object> pair) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withPair2(@NonNull Pair<@NonNull String, @NonNull Other> pair2) {
+    public PropertyTypes withPair2(Pair<String, Other> pair2) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withColl(@NonNull Collection<Object> coll) {
+    public PropertyTypes withColl(Collection<@Nullable Object> coll) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withColl2(@NonNull Collection<@NonNull Other> coll2) {
+    public PropertyTypes withColl2(Collection<Other> coll2) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withList(@NonNull List<Object> list) {
+    public PropertyTypes withList(List<@Nullable Object> list) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withList2(@NonNull List<@NonNull Other> list2) {
+    public PropertyTypes withList2(List<Other> list2) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withSet(@NonNull Set<Object> set) {
+    public PropertyTypes withSet(Set<@Nullable Object> set) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withSet2(@NonNull Set<@NonNull Other> set2) {
+    public PropertyTypes withSet2(Set<Other> set2) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withMap(@NonNull Map<Object, Object> map) {
+    public PropertyTypes withMap(Map<@Nullable Object, @Nullable Object> map) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withMap2(@NonNull Map<@NonNull String, @NonNull Other> map2) {
+    public PropertyTypes withMap2(Map<String, Other> map2) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withContainer(@NonNull Map<Object, Object> container) {
+    public PropertyTypes withContainer(Map<@Nullable Object, @Nullable Object> container) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withContainer2(@NonNull Map<@NonNull String, @NonNull Other> container2) {
+    public PropertyTypes withContainer2(Map<String, Other> container2) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withOther(@NonNull Other other) {
+    public PropertyTypes withOther(Other other) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withRegex(@NonNull Pattern regex) {
+    public PropertyTypes withRegex(Pattern regex) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withAny(Object any) {
+    public PropertyTypes withAny(@Nullable Object any) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withNonNull(@NonNull Object nonNull) {
+    public PropertyTypes withNonNull(Object nonNull) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
-    public PropertyTypes withEnum(@NonNull Direction _enum) {
+    public PropertyTypes withEnum(Direction _enum) {
       return new PropertyTypes(_boolean, _int, _float, string, duration, durationUnit, dataSize, dataSizeUnit, nullable, nullable2, pair, pair2, coll, coll2, list, list2, set, set2, map, map2, container, container2, other, regex, any, nonNull, _enum, bytes);
     }
 
@@ -361,13 +357,13 @@ public final class Mod {
   }
 
   public static final class Other {
-    public final @NonNull String name;
+    public final String name;
 
-    public Other(@Named("name") @NonNull String name) {
+    public Other(@Named("name") String name) {
       this.name = name;
     }
 
-    public Other withName(@NonNull String name) {
+    public Other withName(String name) {
       return new Other(name);
     }
 

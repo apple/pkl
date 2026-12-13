@@ -386,6 +386,9 @@ To compile generated classes together with test code rather than main code, use 
 
 To generate getter methods instead of public final fields, use `generateGetters = true`.
 
+Generated classes use https://jspecify.dev[JSpecify] annotations (`@NullMarked` and `@Nullable`), so the `org.jspecify:jspecify` library must be on the compile classpath of the source set that compiles them.
+To not generate `package-info.java` files, use `generatePackageInfo = false`.
+
 For each declared Java code generator, the Pkl plugin creates an equally named task.
 Hence, the above generator can be run with:
 
@@ -419,14 +422,14 @@ Whether and how constructor parameters should be annotated depends on the librar
 For Spring Boot applications, and for users of `pkl-config-java` compiling the generated classes with `-parameters`, no annotation is required.
 
 ====
-.nonNullAnnotation: Property<String>
+.generatePackageInfo: Property<Boolean>
 [%collapsible]
 ====
-Default: `"org.jspecify.annotations.NonNull"` +
-Example: `nonNullAnnotation = "org.project.MyAnnotation"` +
-Fully qualified name of the annotation type to use for annotating non-null types. +
-The specified annotation type must be annotated with `@java.lang.annotation.Target(ElementType.TYPE_USE)`
-or the generated code may not compile.
+Default: `true` +
+Example: `generatePackageInfo = false` +
+Whether to generate a `package-info.java` file that annotates the package of each generated class with `@org.jspecify.annotations.NullMarked`. +
+Types that are nullable in Pkl are always annotated with `@org.jspecify.annotations.Nullable`.
+Set this to `false` if the packages of the generated classes are already marked as null-marked in some other way, or if you do not need this.
 ====
 
 Common code generation properties:

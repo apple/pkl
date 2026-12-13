@@ -98,17 +98,18 @@ class PklJavaCodegenCommand : ModulesCommand(name = "pkl-codegen-java", helpLink
         if (generateSpringBoot) "none" else "org.pkl.config.java.mapper.Named"
       }
 
-  private val nonNullAnnotation: String? by
+  private val noPackageInfo: Boolean by
     option(
-      names = arrayOf("--non-null-annotation"),
-      help =
-        """
-        Fully qualified name of the annotation type to use for annotating non-null types.
-        The specified annotation type must be annotated with `@java.lang.annotation.Target(ElementType.TYPE_USE)`
-        or the generated code may not compile.
-        """
-          .trimIndent(),
-    )
+        names = arrayOf("--no-package-info"),
+        help =
+          """
+          Do not generate package-info.java files.
+          By default, a package-info.java file that annotates the package with
+          `@org.jspecify.annotations.NullMarked` is generated for each package.
+          """
+            .trimIndent(),
+      )
+      .flag()
 
   private val implementSerializable: Boolean by
     option(
@@ -168,10 +169,10 @@ class PklJavaCodegenCommand : ModulesCommand(name = "pkl-codegen-java", helpLink
         generateJavadoc = generateJavadoc,
         generateSpringBootConfig = generateSpringBoot,
         paramsAnnotation = if (paramsAnnotation == "none") null else paramsAnnotation,
-        nonNullAnnotation = nonNullAnnotation,
         implementSerializable = implementSerializable,
         renames = renames,
         springBootConfigurationProperties = springBootConfigurationProperties,
+        generatePackageInfo = !noPackageInfo,
       )
     CliJavaCodeGenerator(options).run()
   }
