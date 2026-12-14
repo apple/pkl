@@ -24,9 +24,13 @@ import com.oracle.truffle.api.dsl.NodeChild;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.frame.MaterializedFrame;
 import com.oracle.truffle.api.frame.VirtualFrame;
+import com.oracle.truffle.api.instrumentation.InstrumentableNode.WrapperNode;
+import com.oracle.truffle.api.nodes.Node;
 import com.oracle.truffle.api.source.SourceSection;
+import java.util.List;
 import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.ast.PklNode;
+import org.pkl.core.ast.expression.member.ReadPropertyNode;
 import org.pkl.core.ast.lambda.ApplyVmFunction1Node;
 import org.pkl.core.runtime.BaseModule;
 import org.pkl.core.runtime.VmContext;
@@ -71,12 +75,39 @@ public abstract class TypeConstraintNode extends PklNode {
         vmContext.getPowerAssertionsEnabled()
             && (!localContext.isInTypeTest() || localContext.hasActiveTracker());
     if (usePowerAssertions) {
+      // If a constraint body is just a plain property read, diagram that resolved property body
+      // instead. Handles cases like `String(isRegex)`.
+      Node underlyingNode = getBodyNode();
+      if (underlyingNode instanceof WrapperNode wrapperNode) {
+        underlyingNode = wrapperNode.getDelegateNode();
+      }
+      var sectionToDiagram = sourceSection;
+      if (underlyingNode instanceof ReadPropertyNode readPropertyNode) {
+        var member = readPropertyNode.getObjectMember(frame);
+        if (member != null) {
+          var memberSection = member.getBodySection();
+          if (memberSection.isAvailable()) {
+            sectionToDiagram = memberSection;
+          }
+        }
+      }
+      // Mark the tracked body as re-evaluating so that the truffle node is executed again
+      // rather than reading from cached values.
+      var previousSections =
+          localContext.setReevaluationSections(List.of(sourceSection, sectionToDiagram));
       try (var valueTracker = vmContext.getValueTrackerFactory().create()) {
-        getBodyNode().executeGeneric(frame);
+        try {
+          // Fetch the body node again: attaching the tracker's instrumentation replaces it with
+          // a wrapper node, and executing the stale reference would bypass the wrapper (and miss
+          // the body's own value).
+          getBodyNode().executeGeneric(frame);
+        } finally {
+          localContext.setReevaluationSections(previousSections);
+        }
         return new VmTypeMismatchException.Constraint(
             sourceSection,
             frame.getAuxiliarySlot(customThisSlot),
-            sourceSection,
+            sectionToDiagram,
             valueTracker.values());
       }
     } else {

@@ -1,0 +1,6 @@
+foo: Listing(isDistinct) = new {
+  1
+  2
+  3
+  1
+}

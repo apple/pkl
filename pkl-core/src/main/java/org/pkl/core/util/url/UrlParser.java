@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.IntPredicate;
 import org.jspecify.annotations.Nullable;
+import org.pkl.core.util.ErrorMessages;
 
 /**
  * A parser for <a href="https://www.rfc-editor.org/rfc/rfc3986">RFC 3986</a> URI references.
@@ -485,17 +486,51 @@ public final class UrlParser {
    *       http://example.com/some%20path} is
    * </ul>
    */
-  public static boolean isValidUrl(String input) {
-    if (!(parseAsWritten(input, false) instanceof Result.Success success)) {
-      return false;
+  public static @Nullable String urlParsingFailure(String input) {
+    var result = parseAsWritten(input, false);
+    if (result instanceof Result.Failure parseFailure) {
+      return parseFailure.hint();
     }
-    var parsed = success.url();
-    return parsed.scheme() != null
-        && (parsed.userInfo() == null || isValidUserInfo(parsed.userInfo()))
-        && (parsed.host() == null || isValidHost(parsed.host()))
-        && isValidPath(parsed.path(), true, parsed.host() != null)
-        && (parsed.query() == null || isValidQueryOrFragment(parsed.query()))
-        && (parsed.fragment() == null || isValidQueryOrFragment(parsed.fragment()));
+    var parsed = ((Result.Success) result).url();
+    if (parsed.scheme() == null) {
+      return ErrorMessages.create("urlIsRelativeReference", input);
+    }
+    if (parsed.userInfo() != null) {
+      var failure = encodingFailure("user info", parsed.userInfo(), PercentEncoder.USERINFO);
+      if (failure != null) return failure;
+    }
+    if (parsed.host() != null) {
+      var hostFailure = hostFailure(parsed.host());
+      if (hostFailure != null) return hostFailure.hint();
+      if (!isIpLiteral(parsed.host())) {
+        var failure = encodingFailure("host", parsed.host(), PercentEncoder.REG_NAME);
+        if (failure != null) return failure;
+      }
+    }
+    var pathFailure = pathFailure(parsed.path(), true, parsed.host() != null);
+    if (pathFailure != null) return pathFailure.hint();
+    var failure = encodingFailure("path", parsed.path(), PercentEncoder.PATH);
+    if (failure != null) return failure;
+    if (parsed.query() != null) {
+      failure = encodingFailure("query", parsed.query(), PercentEncoder.QUERY_OR_FRAGMENT);
+      if (failure != null) return failure;
+    }
+    if (parsed.fragment() != null) {
+      failure = encodingFailure("fragment", parsed.fragment(), PercentEncoder.QUERY_OR_FRAGMENT);
+      return failure;
+    }
+    return null;
+  }
+
+  private static @Nullable String encodingFailure(
+      String componentName, String component, IntPredicate allowed) {
+    var offending = component.codePoints().filter(c -> c != '%' && !allowed.test(c)).findFirst();
+    if (offending.isEmpty()) return null;
+    return ErrorMessages.create(
+        "urlComponentNotPercentEncoded",
+        componentName,
+        component,
+        Character.toString(offending.getAsInt()));
   }
 
   /** Whether {@code input} is a scheme. Unlike parsing, the trailing {@code :} is not accepted. */

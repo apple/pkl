@@ -53,6 +53,9 @@ public abstract class ReadSuperPropertyNode extends ExpressionNode {
       @Cached("getPropertyAndOwner(initialOwner)")
           @Nullable Pair<VmObjectLike, ObjectMember> ownerAndProperty,
       @Cached("doEval(receiver, ownerAndProperty)") Object result) {
+    if (VmUtils.isReevaluating(this)) {
+      return doEval(receiver, ownerAndProperty);
+    }
     return result;
   }
 

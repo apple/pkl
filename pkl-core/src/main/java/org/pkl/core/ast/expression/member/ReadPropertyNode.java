@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.ast.MemberLookupMode;
 import org.pkl.core.ast.member.ClassProperty;
+import org.pkl.core.ast.member.ObjectMember;
 import org.pkl.core.runtime.*;
 import org.pkl.core.runtime.VmReference.VmReferenceAccessError;
 import org.pkl.core.util.ErrorMessages;
@@ -62,6 +63,19 @@ public abstract class ReadPropertyNode extends ExpressionNode {
 
   protected ReadPropertyNode(SourceSection sourceSection, Identifier propertyName) {
     this(sourceSection, propertyName, MemberLookupMode.EXPLICIT_RECEIVER, false);
+  }
+
+  /**
+   * Returns the object member of the property being read, or {@code null} if the receiver is not an
+   * object and its class has no such property, or if the receiver object has no such member.
+   */
+  public @Nullable ObjectMember getObjectMember(VirtualFrame frame) {
+    var receiver = getReceiverNode().executeGeneric(frame);
+    if (receiver instanceof VmObjectLike objectLike) {
+      return VmUtils.findMember(objectLike, propertyName);
+    }
+    var property = VmUtils.getClass(receiver).getProperty(propertyName);
+    return property == null ? null : property.getInitializer();
   }
 
   protected abstract ExpressionNode getReceiverNode();
@@ -112,7 +126,7 @@ public abstract class ReadPropertyNode extends ExpressionNode {
 
     var object = cachedClass.cast(receiver);
     checkConst(object);
-    var result = VmUtils.readMemberOrNull(object, propertyName, true, callNode);
+    var result = VmUtils.readMemberOrNull(this, object, propertyName, true, callNode);
     if (result != null) return result;
 
     CompilerDirectives.transferToInterpreter();

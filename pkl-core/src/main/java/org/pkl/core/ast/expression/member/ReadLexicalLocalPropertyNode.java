@@ -44,12 +44,11 @@ public final class ReadLexicalLocalPropertyNode extends AbstractReadLocalPropert
       return constantValue;
     }
 
-    var receiver = (VmObjectLike) VmUtils.getReceiver(frame, levelsUp);
-    var result = receiver.getCachedValue(property);
-    if (result == null) {
-      result = getCallNode(property).call(receiver, owner, property.getName());
-      receiver.setCachedValue(property, result);
+    var receiver = VmUtils.getReceiver(frame, levelsUp);
+    if (receiver instanceof VmObjectLike objectLike) {
+      return VmUtils.readLocalMember(this, objectLike, owner, property, getCallNode(property));
     }
-    return result;
+    return getCallNode(property)
+        .call(receiver, VmUtils.getClass(receiver).getPrototype(), property.getName());
   }
 }

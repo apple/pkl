@@ -2125,6 +2125,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     var modifiers = fullModifiers & ~VmModifier.ABSTRACT;
 
     var isLocal = VmModifier.isLocal(modifiers);
+    var isExternal = VmModifier.isExternal(modifiers);
     var propertyName = org.pkl.core.runtime.Identifier.property(name.getValue(), isLocal);
     var annotationNodes = doVisitAnnotations(annotations, propertyName);
 
@@ -2135,7 +2136,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
           ExpressionNode bodyNode;
 
           if (expr != null) { // prop = expr
-            if (VmModifier.isExternal(modifiers)) {
+            if (isExternal) {
               throw exceptionBuilder()
                   .evalError("externalMemberCannotHaveBody")
                   .withSourceSection(headerSection)
@@ -2157,11 +2158,11 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
                         scope.getName(),
                         scope.getConstLevel() == ConstLevel.ALL));
           } else { // no value given
-            if (isLocal) {
+            if (isLocal && !isExternal) {
               assert typeAnnotation != null;
               throw missingLocalPropertyValue(typeAnnotation);
             }
-            if (VmModifier.isExternal(modifiers)) {
+            if (isExternal) {
               bodyNode =
                   externalMemberRegistry.getPropertyBody(scope.getQualifiedName(), headerSection);
               if (bodyNode instanceof LanguageAwareNode languageAwareNode) {
