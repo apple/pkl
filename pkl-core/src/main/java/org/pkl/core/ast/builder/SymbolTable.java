@@ -931,6 +931,9 @@ public final class SymbolTable {
     }
 
     private static int[] getForGeneratorSlots(Scope parent) {
+      if (parent instanceof ForGeneratorScope) {
+        return parent.forGeneratorSlots;
+      }
       var grandParent = parent.parent;
       assert grandParent != null;
       return grandParent.forGeneratorSlots;
