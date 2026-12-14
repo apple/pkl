@@ -1,0 +1,8 @@
+nestedEntryKeys {
+  ["ax"] = "a"
+  ["bx"] = "b"
+}
+nestedWhenGenerator {
+  "a"
+  "bc"
+}
