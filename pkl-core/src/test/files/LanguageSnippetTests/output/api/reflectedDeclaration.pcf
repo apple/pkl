@@ -2226,7 +2226,18 @@ alias {
             column = 3
             displayUri = "https://github.com/apple/pkl/blob/$commitId/stdlib/base.pkl#LXXXX"
           }
-          docComment = "Splits this string around matches of [pattern]."
+          docComment = """
+            Splits this string around matches of [pattern] and discards trailing empty strings.
+            
+            To keep trailing empty strings, use [splitLimit] with a limit greater than the
+            number of substrings.
+            
+            Facts:
+            ```
+            "a.b.".split(".") == List("a", "b")
+            "a.b.".splitLimit(".", 10) == List("a", "b", "")
+            ```
+            """
           annotations = List()
           modifiers = Set()
           name = "split"
@@ -2241,7 +2252,7 @@ alias {
             displayUri = "https://github.com/apple/pkl/blob/$commitId/stdlib/base.pkl#LXXXX"
           }
           docComment = """
-            Splits this string matches of [pattern], up to [limit] substrings.
+            Splits this string around matches of [pattern], up to [limit] substrings.
             
             Returns a [List] with at most [limit] elements.
             If the limit has been reached, the last entry will contain the un-split remainder of this
@@ -3175,7 +3186,18 @@ alias {
             column = 3
             displayUri = "https://github.com/apple/pkl/blob/$commitId/stdlib/base.pkl#LXXXX"
           }
-          docComment = "Splits this string around matches of [pattern]."
+          docComment = """
+            Splits this string around matches of [pattern] and discards trailing empty strings.
+            
+            To keep trailing empty strings, use [splitLimit] with a limit greater than the
+            number of substrings.
+            
+            Facts:
+            ```
+            "a.b.".split(".") == List("a", "b")
+            "a.b.".splitLimit(".", 10) == List("a", "b", "")
+            ```
+            """
           annotations = List()
           modifiers = Set()
           name = "split"
@@ -3190,7 +3212,7 @@ alias {
             displayUri = "https://github.com/apple/pkl/blob/$commitId/stdlib/base.pkl#LXXXX"
           }
           docComment = """
-            Splits this string matches of [pattern], up to [limit] substrings.
+            Splits this string around matches of [pattern], up to [limit] substrings.
             
             Returns a [List] with at most [limit] elements.
             If the limit has been reached, the last entry will contain the un-split remainder of this
