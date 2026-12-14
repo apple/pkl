@@ -34,6 +34,10 @@ class GenericSexpRenderer(code: String) {
       renderUnionType(node)
       return
     }
+    if (node.type == NodeType.WHEN_GENERATOR) {
+      renderWhenGenerator(node)
+      return
+    }
     doRender(name(node), collectChildren(node))
   }
 
@@ -63,6 +67,25 @@ class GenericSexpRenderer(code: String) {
       if (isDefault) {
         isDefault = false
         renderDefaultUnionType(child)
+      } else {
+        innerRender(child)
+      }
+    }
+    tab = oldTab
+    buf.append(')')
+  }
+
+  // the core parser wraps an `else when` in an object body
+  private fun renderWhenGenerator(node: Node) {
+    val children = collectChildren(node)
+    buf.append(tab)
+    buf.append("(")
+    buf.append(name(node))
+    val oldTab = increaseTab()
+    for ((i, child) in children.withIndex()) {
+      buf.append('\n')
+      if (i == 2 && child.type == NodeType.WHEN_GENERATOR) {
+        doRender("objectBody", listOf(child))
       } else {
         innerRender(child)
       }

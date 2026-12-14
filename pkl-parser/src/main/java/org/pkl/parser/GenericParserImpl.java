@@ -634,7 +634,7 @@ class GenericParserImpl {
       ff(children);
       children.add(makeTerminal(next()));
       ff(children);
-      children.add(parseObjectBody());
+      children.add(lookahead() == Token.WHEN ? parseWhenGenerator() : parseObjectBody());
     }
     return new Node(NodeType.WHEN_GENERATOR, children);
   }

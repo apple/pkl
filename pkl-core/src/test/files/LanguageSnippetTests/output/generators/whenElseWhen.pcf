@@ -1,0 +1,23 @@
+negative {
+  sign = "negative"
+}
+zero {
+  sign = "zero"
+}
+small {
+  sign = "small"
+}
+large {
+  sign = "large"
+}
+noFinalElse {
+  "c"
+}
+elements {
+  "neg"
+  "zero"
+  "pos"
+}
+entries {
+  ["b"] = 2
+}

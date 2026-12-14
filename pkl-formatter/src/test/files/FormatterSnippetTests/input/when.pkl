@@ -16,3 +16,15 @@ bar {
     "1"
   }
 }
+
+baz {
+  when (true) {
+    bar = 1
+  }  else   when (false)
+  {
+    bar = 2
+  }
+  else when (false) { bar = 3 } else {
+    bar = 4
+  }
+}

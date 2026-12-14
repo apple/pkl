@@ -790,7 +790,12 @@ final class ParserImpl {
     ObjectBody elseBody = null;
     if (lookahead == Token.ELSE) {
       next();
-      elseBody = parseObjectBody();
+      if (lookahead == Token.WHEN) {
+        var elseWhen = parseWhenGenerator();
+        elseBody = new ObjectBody(List.of(elseWhen), 0, elseWhen.span());
+      } else {
+        elseBody = parseObjectBody();
+      }
       end = elseBody.span();
     }
     return new ObjectMember.WhenGenerator(pred, body, elseBody, start.endWith(end));

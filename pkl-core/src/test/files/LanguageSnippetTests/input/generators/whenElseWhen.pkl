@@ -1,0 +1,47 @@
+local function classify(n: Int) = new Dynamic {
+  when (n < 0) {
+    sign = "negative"
+  } else when (n == 0) {
+    sign = "zero"
+  } else when (n < 10) {
+    sign = "small"
+  } else {
+    sign = "large"
+  }
+}
+
+negative = classify(-1)
+zero = classify(0)
+small = classify(5)
+large = classify(42)
+
+noFinalElse = new Listing {
+  when (false) {
+    "a"
+  } else when (false) {
+    "b"
+  }
+  "c"
+}
+
+elements = new Listing {
+  for (n in List(-1, 0, 1)) {
+    when (n < 0) {
+      "neg"
+    } else when (n == 0) {
+      "zero"
+    } else {
+      "pos"
+    }
+  }
+}
+
+entries = new Mapping {
+  when (false) {
+    ["a"] = 1
+  } else when (true) {
+    ["b"] = 2
+  } else {
+    ["c"] = 3
+  }
+}

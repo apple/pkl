@@ -4696,10 +4696,11 @@ The general rule is: A property with nullable type `X?` defaults to `Null(x)` if
 === When Generators
 
 `when` generators conditionally generate object members.
-They come in two variants:
+They come in three variants:
 
 . `when (<condition>) { <members> }`
 . `when (<condition>) { <members> } else { <members> }`
+. `when (<condition>) { <members> } else when (<condition>) { <members> } ...`
 
 The following code conditionally generates properties `hobby` and `idol`:
 
@@ -4730,6 +4731,24 @@ parrot {
   } else {
     hobby = "whistling"
     idol = "Wolfgang Amadeus Mozart"
+  }
+}
+----
+
+Multiple conditions can be chained with `else when`:
+
+[source%tested,{pkl}]
+----
+talent = "dancing"
+
+parrot {
+  lifespan = 20
+  when (talent == "singing") {
+    hobby = "singing"
+  } else when (talent == "dancing") {
+    hobby = "dancing"
+  } else {
+    hobby = "whistling"
   }
 }
 ----
