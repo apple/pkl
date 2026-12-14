@@ -36,11 +36,30 @@ import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.stdlib.ExternalMethod2Node;
+import org.pkl.core.stdlib.ExternalPropertyNode;
+import org.pkl.core.stdlib.PklName;
 import org.pkl.core.stdlib.syntax.SyntaxNodes.Rebuild;
 
 /** Backs the methods of {@code pkl.syntax#Node}. */
 public final class NodeNodes {
   private NodeNodes() {}
+
+  @PklName("toSyntaxNode")
+  public abstract static class toSyntaxNode extends ExternalPropertyNode {
+    @Child private IndirectCallNode callNode = IndirectCallNode.create();
+
+    @Specialization
+    @TruffleBoundary
+    protected VmTyped eval(VmTyped self) {
+      var syntaxNode = ParserNodes.toSyntaxNodeOrNull(self, callNode);
+      if (syntaxNode == null) {
+        throw exceptionBuilder()
+            .evalError("cannotConvertToSyntaxNode", VmUtils.readMember(self, Identifier.TYPE))
+            .build();
+      }
+      return syntaxNode;
+    }
+  }
 
   public abstract static class fold extends ExternalMethod2Node {
     @Child private ApplyVmFunction2Node applyAccumulate = ApplyVmFunction2NodeGen.create();

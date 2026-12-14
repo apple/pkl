@@ -1,0 +1,43 @@
+facts {
+  ["replace a leaf via a typed node"] {
+    true
+  }
+  ["rebuilds ancestors of a changed node"] {
+    true
+  }
+  ["replacement is a typed parenthesized expression"] {
+    true
+  }
+  ["build super access from scratch"] {
+    true
+    true
+  }
+  ["build super subscript from scratch"] {
+    true
+  }
+  ["build calls with type arguments from scratch"] {
+    true
+    true
+    true
+  }
+  ["parsed type arguments are kept when a call is modified"] {
+    true
+  }
+  ["build a multi-line string with a continuation from scratch"] {
+    true
+  }
+  ["an identifier name is quoted as needed"] {
+    true
+    true
+    true
+    true
+    true
+  }
+  ["an identifier's text and name are derived from each other"] {
+    true
+    true
+    true
+    true
+    true
+  }
+}
