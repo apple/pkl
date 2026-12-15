@@ -17,7 +17,7 @@ package org.pkl.config.java.mapper;
 
 import org.jspecify.annotations.Nullable;
 
-/** Thrown when a {@link ValueMapper} conversion fails. */
+/// Thrown when a [ValueMapper] conversion fails.
 public class ConversionException extends RuntimeException {
   public ConversionException(String message) {
     super(message);

@@ -22,7 +22,7 @@ import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.ast.MemberNode;
 import org.pkl.core.runtime.VmLanguage;
 
-/** A {@code MemberNode} that belongs to a single {@link Member}. */
+/// A `MemberNode` that belongs to a single [Member].
 public abstract class RegularMemberNode extends MemberNode {
   protected final Member member;
 

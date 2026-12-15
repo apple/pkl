@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,16 +19,14 @@ import com.oracle.truffle.api.Truffle;
 import com.oracle.truffle.api.TruffleOptions;
 import org.graalvm.home.Version;
 
-/**
- * Information about the Pkl release that the current program runs on. This class is the Java
- * equivalent of standard library module {@code pkl.platform}.
- *
- * @param language the language implementation of this platform
- * @param runtime the language runtime of this platform
- * @param virtualMachine the virtual machine of this platform
- * @param operatingSystem the operating system of this platform
- * @param processor the processor of this platform
- */
+/// Information about the Pkl release that the current program runs on. This class is the Java
+/// equivalent of standard library module `pkl.platform`.
+///
+/// @param language the language implementation of this platform
+/// @param runtime the language runtime of this platform
+/// @param virtualMachine the virtual machine of this platform
+/// @param operatingSystem the operating system of this platform
+/// @param processor the processor of this platform
 public record Platform(
     Language language,
     Runtime runtime,
@@ -59,46 +57,36 @@ public record Platform(
             new Processor(architecture));
   }
 
-  /** The Pkl release that the current program runs on. */
+  /// The Pkl release that the current program runs on.
   public static Platform current() {
     return CURRENT;
   }
 
-  /**
-   * The language implementation of a platform.
-   *
-   * @param version the version of this language implementation
-   */
+  /// The language implementation of a platform.
+  ///
+  /// @param version the version of this language implementation
   public record Language(String version) {}
 
-  /**
-   * The language runtime of a platform.
-   *
-   * @param name the name of this language runtime
-   * @param version the version of this language runtime
-   */
+  /// The language runtime of a platform.
+  ///
+  /// @param name the name of this language runtime
+  /// @param version the version of this language runtime
   public record Runtime(String name, String version) {}
 
-  /**
-   * The virtual machine of a platform.
-   *
-   * @param name the name of this virtual machine
-   * @param version the version of this virtual machine
-   */
+  /// The virtual machine of a platform.
+  ///
+  /// @param name the name of this virtual machine
+  /// @param version the version of this virtual machine
   public record VirtualMachine(String name, String version) {}
 
-  /**
-   * The operating system of a platform.
-   *
-   * @param name the name of this operating system
-   * @param version the version of this operating system
-   */
+  /// The operating system of a platform.
+  ///
+  /// @param name the name of this operating system
+  /// @param version the version of this operating system
   public record OperatingSystem(String name, String version) {}
 
-  /**
-   * The processor of a platform.
-   *
-   * @param architecture the instruction set architecture of this processor
-   */
+  /// The processor of a platform.
+  ///
+  /// @param architecture the instruction set architecture of this processor
   public record Processor(String architecture) {}
 }

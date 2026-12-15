@@ -20,60 +20,50 @@ import java.net.URI;
 import java.nio.file.Path;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Enforces a security model during {@link Evaluator evaluation}.
- *
- * <p>Use {@link SecurityManagers} to obtain or construct an instance of this type.
- */
+/// Enforces a security model during [`evaluation`][Evaluator].
+///
+/// Use [SecurityManagers] to obtain or construct an instance of this type.
 public interface SecurityManager {
-  /**
-   * Checks if the given module may be resolved. This check is required before any attempt is made
-   * to access the given URI.
-   */
+  /// Checks if the given module may be resolved. This check is required before any attempt is made
+  /// to access the given URI.
   void checkResolveModule(URI uri) throws SecurityManagerException;
 
-  /** Checks if the given importing module may import the given imported module. */
+  /// Checks if the given importing module may import the given imported module.
   void checkImportModule(URI importingModule, URI importedModule) throws SecurityManagerException;
 
-  /** Checks if the given resource may be read. */
+  /// Checks if the given resource may be read.
   void checkReadResource(URI resource) throws SecurityManagerException;
 
-  /**
-   * Checks if the given resource may be resolved. This check is required before any attempt is made
-   * to access the given URI.
-   */
+  /// Checks if the given resource may be resolved. This check is required before any attempt is
+  /// made to access the given URI.
   void checkResolveResource(URI resource) throws SecurityManagerException;
 
-  /**
-   * Resolves the given {@code file:} URI to a secure, symlink-free path that has been verified to
-   * be within the root directory (if one is configured). The returned path can be opened with
-   * {@link java.nio.file.LinkOption#NOFOLLOW_LINKS}.
-   *
-   * <p>Returns {@code null} for non-{@code file:} URIs or if no root directory is configured.
-   *
-   * @param uri the URI to resolve
-   * @param isResource denotes if uri belongs to a resource (otherwise, a module)
-   * @return the resolved, symlink-free path under root directory, or {@code null}
-   * @throws SecurityManagerException if the resolved path is not within the root directory
-   * @throws IOException if the path cannot be resolved
-   */
+  /// Resolves the given `file:` URI to a secure, symlink-free path that has been verified to be
+  /// within the root directory (if one is configured). The returned path can be opened with
+  /// [java.nio.file.LinkOption#NOFOLLOW_LINKS].
+  ///
+  /// Returns `null` for non-`file:` URIs or if no root directory is configured.
+  ///
+  /// @param uri the URI to resolve
+  /// @param isResource denotes if uri belongs to a resource (otherwise, a module)
+  /// @return the resolved, symlink-free path under root directory, or `null`
+  /// @throws SecurityManagerException if the resolved path is not within the root directory
+  /// @throws IOException if the path cannot be resolved
   default @Nullable Path resolveSecurePath(URI uri, boolean isResource)
       throws SecurityManagerException, IOException {
     return null;
   }
 
-  /**
-   * Resolves the given {@code file:} URI to a secure, symlink-free path that has been verified to
-   * be within the root directory (if one is configured). The returned path can be opened with
-   * {@link java.nio.file.LinkOption#NOFOLLOW_LINKS}.
-   *
-   * <p>Returns {@code null} for non-{@code file:} URIs or if no root directory is configured.
-   *
-   * @param uri the URI to resolve
-   * @return the resolved, symlink-free path under root directory, or {@code null}
-   * @throws SecurityManagerException if the resolved path is not within the root directory
-   * @throws IOException if the path cannot be resolved
-   */
+  /// Resolves the given `file:` URI to a secure, symlink-free path that has been verified to be
+  /// within the root directory (if one is configured). The returned path can be opened with
+  /// [java.nio.file.LinkOption#NOFOLLOW_LINKS].
+  ///
+  /// Returns `null` for non-`file:` URIs or if no root directory is configured.
+  ///
+  /// @param uri the URI to resolve
+  /// @return the resolved, symlink-free path under root directory, or `null`
+  /// @throws SecurityManagerException if the resolved path is not within the root directory
+  /// @throws IOException if the path cannot be resolved
   default @Nullable Path resolveSecurePath(URI uri) throws SecurityManagerException, IOException {
     return resolveSecurePath(uri, false);
   }

@@ -107,7 +107,7 @@ public final class ResourceManager {
     }
     return resources.computeIfAbsent(
         normalizedUri,
-        (uri) -> {
+        uri -> {
           // hack: we don't want to call `checkReadResource` here for these resources because those
           // readers defer to HttpClient to do the actual checks.
           if (!(reader instanceof ResourceReaders.HttpResource)
@@ -141,10 +141,8 @@ public final class ResourceManager {
         });
   }
 
-  /**
-   * Returns a {@link ResourceReader} registered to read the resource at {@code baseUri}, or {@code
-   * null} if there is none.
-   */
+  /// Returns a [ResourceReader] registered to read the resource at `baseUri`, or `null` if there is
+  /// none.
   public @Nullable ResourceReader getResourceReader(URI baseUri) {
     return resourceReaders.get(baseUri.getScheme());
   }

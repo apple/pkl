@@ -22,144 +22,141 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.pkl.core.util.DurationUtils;
 
-/** Java representation of a {@code pkl.base#Duration} value. */
+/// Java representation of a `pkl.base#Duration` value.
 public final class Duration implements Value {
   @Serial private static final long serialVersionUID = 0L;
 
   private final double value;
   private final DurationUnit unit;
 
-  /** Constructs a new duration with the given value and unit. */
+  /// Constructs a new duration with the given value and unit.
   public Duration(double value, DurationUnit unit) {
     this.value = value;
     this.unit = Objects.requireNonNull(unit, "unit");
   }
 
-  /** Constructs a new duration with the given value and unit {@link DurationUnit#NANOS}. */
+  /// Constructs a new duration with the given value and unit [DurationUnit#NANOS].
   public static Duration ofNanos(double value) {
     return new Duration(value, NANOS);
   }
 
-  /** Constructs a new duration with the given value and unit {@link DurationUnit#MICROS}. */
+  /// Constructs a new duration with the given value and unit [DurationUnit#MICROS].
   public static Duration ofMicros(double value) {
     return new Duration(value, MICROS);
   }
 
-  /** Constructs a new duration with the given value and unit {@link DurationUnit#MILLIS}. */
+  /// Constructs a new duration with the given value and unit [DurationUnit#MILLIS].
   public static Duration ofMillis(double value) {
     return new Duration(value, MILLIS);
   }
 
-  /** Constructs a new duration with the given value and unit {@link DurationUnit#SECONDS}. */
+  /// Constructs a new duration with the given value and unit [DurationUnit#SECONDS].
   public static Duration ofSeconds(double value) {
     return new Duration(value, SECONDS);
   }
 
-  /** Constructs a new duration with the given value and unit {@link DurationUnit#MINUTES}. */
+  /// Constructs a new duration with the given value and unit [DurationUnit#MINUTES].
   public static Duration ofMinutes(double value) {
     return new Duration(value, MINUTES);
   }
 
-  /** Constructs a new duration with the given value and unit {@link DurationUnit#HOURS}. */
+  /// Constructs a new duration with the given value and unit [DurationUnit#HOURS].
   public static Duration ofHours(double value) {
     return new Duration(value, HOURS);
   }
 
-  /** Constructs a new duration with the given value and unit {@link DurationUnit#DAYS}. */
+  /// Constructs a new duration with the given value and unit [DurationUnit#DAYS].
   public static Duration ofDays(double value) {
     return new Duration(value, DAYS);
   }
 
-  /** Returns the value of this duration. The value is relative to the unit and may be negative. */
+  /// Returns the value of this duration. The value is relative to the unit and may be negative.
   public double getValue() {
     return value;
   }
 
-  /** Returns an ISO 8601 representation of this duration. */
+  /// Returns an ISO 8601 representation of this duration.
   public String toIsoString() {
     return DurationUtils.toIsoString(value, unit);
   }
 
-  /** Returns the unit of this duration. */
+  /// Returns the unit of this duration.
   public DurationUnit getUnit() {
     return unit;
   }
 
-  /** Returns the value of this duration measured in {@link DurationUnit#NANOS}. */
+  /// Returns the value of this duration measured in [DurationUnit#NANOS].
   public double inNanos() {
     return convertValueTo(NANOS);
   }
 
-  /** Returns the value of this duration measured in {@link DurationUnit#MICROS}. */
+  /// Returns the value of this duration measured in [DurationUnit#MICROS].
   public double inMicros() {
     return convertValueTo(MICROS);
   }
 
-  /** Returns the value of this duration measured in {@link DurationUnit#MILLIS}. */
+  /// Returns the value of this duration measured in [DurationUnit#MILLIS].
   public double inMillis() {
     return convertValueTo(MILLIS);
   }
 
-  /** Returns the value of this duration measured in {@link DurationUnit#SECONDS}. */
+  /// Returns the value of this duration measured in [DurationUnit#SECONDS].
   public double inSeconds() {
     return convertValueTo(SECONDS);
   }
 
-  /** Returns the value of this duration measured in {@link DurationUnit#MINUTES}. */
+  /// Returns the value of this duration measured in [DurationUnit#MINUTES].
   public double inMinutes() {
     return convertValueTo(MINUTES);
   }
 
-  /** Returns the value of this duration measured in {@link DurationUnit#HOURS}. */
+  /// Returns the value of this duration measured in [DurationUnit#HOURS].
   public double inHours() {
     return convertValueTo(HOURS);
   }
 
-  /** Returns the value of this duration measured in {@link DurationUnit#DAYS}. */
+  /// Returns the value of this duration measured in [DurationUnit#DAYS].
   public double inDays() {
     return convertValueTo(DAYS);
   }
 
-  /** Returns the value of this duration measured in whole {@link DurationUnit#NANOS}. */
+  /// Returns the value of this duration measured in whole [DurationUnit#NANOS].
   public long inWholeNanos() {
     return Math.round(inNanos());
   }
 
-  /** Returns the value of this duration measured in whole {@link DurationUnit#MICROS}. */
+  /// Returns the value of this duration measured in whole [DurationUnit#MICROS].
   public long inWholeMicros() {
     return Math.round(inMicros());
   }
 
-  /** Returns the value of this duration measured in whole {@link DurationUnit#MILLIS}. */
+  /// Returns the value of this duration measured in whole [DurationUnit#MILLIS].
   public long inWholeMillis() {
     return Math.round(inMillis());
   }
 
-  /** Returns the value of this duration measured in whole {@link DurationUnit#SECONDS}. */
+  /// Returns the value of this duration measured in whole [DurationUnit#SECONDS].
   public long inWholeSeconds() {
     return Math.round(inSeconds());
   }
 
-  /** Returns the value of this duration measured in whole {@link DurationUnit#MINUTES}. */
+  /// Returns the value of this duration measured in whole [DurationUnit#MINUTES].
   public long inWholeMinutes() {
     return Math.round(inMinutes());
   }
 
-  /** Returns the value of this duration measured in whole {@link DurationUnit#HOURS}. */
+  /// Returns the value of this duration measured in whole [DurationUnit#HOURS].
   public long inWholeHours() {
     return Math.round(inHours());
   }
 
-  /** Returns the value of this duration measured in whole {@link DurationUnit#DAYS}. */
+  /// Returns the value of this duration measured in whole [DurationUnit#DAYS].
   public long inWholeDays() {
     return Math.round(inDays());
   }
 
-  /**
-   * Converts this duration to a {@link java.time.Duration}. If {@link #getValue()} is NaN,
-   * +/-Infinity or too large to fit into {@link java.time.Duration}, {@link ArithmeticException} is
-   * thrown.
-   */
+  /// Converts this duration to a [java.time.Duration]. If [#getValue()] is NaN, +/-Infinity or too
+  /// large to fit into [java.time.Duration], [ArithmeticException] is thrown.
   public java.time.Duration toJavaDuration() {
     if (!Double.isFinite(value)) {
       throw new ArithmeticException(
@@ -185,29 +182,29 @@ public final class Duration implements Value {
     return java.time.Duration.ofSeconds(secondsPart, nanosPart);
   }
 
-  /** Returns a new duration with the given unit and this value converted to the given unit. */
+  /// Returns a new duration with the given unit and this value converted to the given unit.
   public Duration convertTo(DurationUnit other) {
     return new Duration(convertValueTo(other), other);
   }
 
-  /** Returns the value of this duration converted to the given unit. */
+  /// Returns the value of this duration converted to the given unit.
   public double convertValueTo(DurationUnit other) {
     return value * unit.getNanos() / other.getNanos();
   }
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public void accept(ValueVisitor visitor) {
     visitor.visitDuration(this);
   }
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public <T> T accept(ValueConverter<T> converter) {
     return converter.convertDuration(this);
   }
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public PClassInfo<?> getClassInfo() {
     return PClassInfo.Duration;

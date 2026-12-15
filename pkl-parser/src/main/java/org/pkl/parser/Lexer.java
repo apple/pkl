@@ -85,7 +85,7 @@ public final class Lexer {
     return new String(source, offset, size);
   }
 
-  /** Captures the lexer's current state so that it can later be rewound via {@link #restore}. */
+  /// Captures the lexer's current state so that it can later be rewound via [#restore].
   public Snapshot snapshot() {
     var scopes = new ArrayDeque<InterpolationScope>();
     // `ArrayDeque.push` adds to the front, so iterate in reverse to preserve order.

@@ -35,7 +35,7 @@ public abstract class EqualNode extends ExpressionNode {
     super(sourceSection);
   }
 
-  /** When using this method, pass {@code null} in for {@code leftNode} and {@code rightNode}. */
+  /// When using this method, pass `null` in for `leftNode` and `rightNode`.
   public abstract boolean executeWith(VirtualFrame frame, Object left, Object right);
 
   @Specialization
@@ -68,11 +68,9 @@ public abstract class EqualNode extends ExpressionNode {
     return left == right;
   }
 
-  /**
-   * This method effectively covers `VmValue left, VmValue right` but is implemented in a <a
-   * href="https://www.graalvm.org/22.0/graalvm-as-a-platform/language-implementation-framework/TruffleLibraries/#strategy-2-java-interfaces">more
-   * efficient way</a>.
-   */
+  /// This method effectively covers `VmValue left, VmValue right` but is implemented in a [more
+  /// efficient
+  /// way](https://www.graalvm.org/22.0/graalvm-as-a-platform/language-implementation-framework/TruffleLibraries/#strategy-2-java-interfaces).
   @Specialization(
       guards = {"left.getClass() == leftJavaClass", "right.getClass() == leftJavaClass"},
       limit = "99")

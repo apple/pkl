@@ -63,7 +63,7 @@ import org.pkl.core.util.MutableBoolean;
 public abstract class TypeNode extends PklNode {
   @CompilationFinal private @Nullable VmType type;
 
-  /** Type node that corresponds to a user-defined class (or module class). */
+  /// Type node that corresponds to a user-defined class (or module class).
   public interface UserClassTypeNode {
     VmType getType();
   }
@@ -106,24 +106,19 @@ public abstract class TypeNode extends PklNode {
 
   public abstract FrameSlotKind getFrameSlotKind();
 
-  /**
-   * Initializes this node's frame slot. Called if this node is a function/method parameter type.
-   * Kept separate from constructor so that {@link TypeAliasTypeNode} can initialize frame slot of
-   * its cloned child node.
-   */
+  /// Initializes this node's frame slot. Called if this node is a function/method parameter type.
+  /// Kept separate from constructor so that [TypeAliasTypeNode] can initialize frame slot of its
+  /// cloned child node.
   public abstract TypeNode initWriteSlotNode(int slot);
 
-  /**
-   * Checks if {@code value} conforms to this type.
-   *
-   * <p>Possibly returns a new object with type-casted members, in the case of {@link
-   * MappingTypeNode} or {@link ListingTypeNode}.
-   *
-   * <p>If {@link VmLocalContext#shouldEagerTypecheck()} is true, this method will always do an
-   * eager check.
-   *
-   * <p>If not, throws a {@link VmTypeMismatchException}.
-   */
+  /// Checks if `value` conforms to this type.
+  ///
+  /// Possibly returns a new object with type-casted members, in the case of [MappingTypeNode] or
+  /// [ListingTypeNode].
+  ///
+  /// If [VmLocalContext#shouldEagerTypecheck()] is true, this method will always do an eager check.
+  ///
+  /// If not, throws a [VmTypeMismatchException].
   public final Object execute(VirtualFrame frame, Object value) {
     var localContext = VmLanguage.get(this).localContext.get();
     if (localContext.shouldEagerTypecheck()) {
@@ -132,26 +127,20 @@ public abstract class TypeNode extends PklNode {
     return executeLazily(frame, value);
   }
 
-  /**
-   * Checks if {@code value} conforms to this type, and possibly casts it in the case of {@link
-   * MappingTypeNode} or {@link ListingTypeNode}.
-   */
+  /// Checks if `value` conforms to this type, and possibly casts it in the case of
+  /// [MappingTypeNode] or [ListingTypeNode].
   protected abstract Object executeLazily(VirtualFrame frame, Object value);
 
-  /**
-   * Checks if {@code value} conforms to this type, and possibly casts its value.
-   *
-   * <p>If {@code value} is conforming, sets {@code slot} to {@code value}. Otherwise, throws a
-   * {@link VmTypeMismatchException}.
-   */
+  /// Checks if `value` conforms to this type, and possibly casts its value.
+  ///
+  /// If `value` is conforming, sets `slot` to `value`. Otherwise, throws a
+  /// [VmTypeMismatchException].
   public abstract Object executeAndSet(VirtualFrame frame, Object value);
 
-  /**
-   * Checks if {@code value} conforms to this type.
-   *
-   * <p>In the case of a parameterized {@link VmObject} (e.g. {@link VmListing}), shallow-force and
-   * check its members.
-   */
+  /// Checks if `value` conforms to this type.
+  ///
+  /// In the case of a parameterized [VmObject] (e.g. [VmListing]), shallow-force and check its
+  /// members.
   public Object executeEagerly(VirtualFrame frame, Object value) {
     return executeLazily(frame, value);
   }
@@ -230,7 +219,7 @@ public abstract class TypeNode extends PklNode {
     return ret.get();
   }
 
-  /** Visit child type nodes of this type. */
+  /// Visit child type nodes of this type.
   protected abstract boolean acceptTypeNode(boolean visitTypeArguments, TypeNodeConsumer consumer);
 
   @TruffleBoundary
@@ -276,10 +265,8 @@ public abstract class TypeNode extends PklNode {
     return new VmTypeMismatchException.Simple(sourceSection, actualValue, expectedType);
   }
 
-  /**
-   * Base class for types whose `executeAndSet` method assigns values to slots with
-   * `frame.setXYZ(slot, value)`.
-   */
+  /// Base class for types whose `executeAndSet` method assigns values to slots with
+  /// `frame.setXYZ(slot, value)`.
   public abstract static class FrameSlotTypeNode extends TypeNode {
     @CompilationFinal protected int slot = -1;
 
@@ -329,10 +316,8 @@ public abstract class TypeNode extends PklNode {
     }
   }
 
-  /**
-   * Base class for types whose `executeAndSet` method assigns values to slots with a
-   * `WriteFrameSlotNode`.
-   */
+  /// Base class for types whose `executeAndSet` method assigns values to slots with a
+  /// `WriteFrameSlotNode`.
   public abstract static class WriteFrameSlotTypeNode extends TypeNode {
     @Child @LateInit private WriteFrameSlotNode writeSlotNode;
 
@@ -359,7 +344,7 @@ public abstract class TypeNode extends PklNode {
     }
   }
 
-  /** The `unknown` type. */
+  /// The `unknown` type.
   public static final class UnknownTypeNode extends WriteFrameSlotTypeNode {
     public UnknownTypeNode(SourceSection sourceSection) {
       super(sourceSection);
@@ -391,7 +376,7 @@ public abstract class TypeNode extends PklNode {
     }
   }
 
-  /** The `nothing` type. */
+  /// The `nothing` type.
   public static final class NothingTypeNode extends TypeNode {
     public NothingTypeNode(SourceSection sourceSection) {
       super(sourceSection);
@@ -437,7 +422,7 @@ public abstract class TypeNode extends PklNode {
     }
   }
 
-  /** The `module` or `this` type for a final module or class. */
+  /// The `module` or `this` type for a final module or class.
   public static final class FinalSelfTypeNode extends ObjectSlotTypeNode {
     private final VmClass clazz;
     private final Function<VmClass, VmType> typeConstructor;
@@ -497,7 +482,7 @@ public abstract class TypeNode extends PklNode {
     }
   }
 
-  /** The `module` or `this` type for an open module or class. */
+  /// The `module` or `this` type for an open module or class.
   public static final class NonFinalSelfTypeNode extends ObjectSlotTypeNode {
     private final VmClass clazz; // only used by getVmClass()
     @Child private ExpressionNode getTargetNode;
@@ -673,11 +658,9 @@ public abstract class TypeNode extends PklNode {
     }
   }
 
-  /**
-   * A non-open and non-abstract class type. Since this node is not used for
-   * String/Boolean/Int/Float and their supertypes, only `VmValue`s can possibly pass its type
-   * check.
-   */
+  /// A non-open and non-abstract class type. Since this node is not used for
+  /// String/Boolean/Int/Float and their supertypes, only `VmValue`s can possibly pass its type
+  /// check.
   public static final class FinalClassTypeNode extends ObjectSlotTypeNode
       implements UserClassTypeNode {
     private final VmClass clazz;
@@ -723,11 +706,8 @@ public abstract class TypeNode extends PklNode {
     }
   }
 
-  /**
-   * An {@code open} or {@code abstract} class type. Since this node is not used for
-   * String/Boolean/Int/Float and their supertypes, only {@link VmValue}s can possibly pass its type
-   * check.
-   */
+  /// An `open` or `abstract` class type. Since this node is not used for String/Boolean/Int/Float
+  /// and their supertypes, only [VmValue]s can possibly pass its type check.
   public abstract static class NonFinalClassTypeNode extends ObjectSlotTypeNode
       implements UserClassTypeNode {
     protected final VmClass clazz;
@@ -904,20 +884,18 @@ public abstract class TypeNode extends PklNode {
               frame, language, headerSection, qualifiedName, isPreCall, typeArgumentOverrides);
     }
 
-    /**
-     * Tells if the union type should be eagerly checked or not (shallow-force members of
-     * Listing/Mapping).
-     *
-     * <p>Union types should be eagerly checked if two of the alternatives are the same generic
-     * type; e.g. {@code Listing<Person>|Listing<Animal>}
-     */
+    /// Tells if the union type should be eagerly checked or not (shallow-force members of
+    /// Listing/Mapping).
+    ///
+    /// Union types should be eagerly checked if two of the alternatives are the same generic type;
+    /// e.g. `Listing<Person>|Listing<Animal>`
     @TruffleBoundary
     protected final boolean shouldEagerCheck() {
       var seenParameterizedClasses = EconomicSets.<VmClass>create();
       var ret = new MutableBoolean(false);
       this.acceptTypeNode(
           false,
-          (typeNode) -> {
+          typeNode -> {
             if (!typeNode.getType().isParametric()) {
               return true;
             }
@@ -2571,7 +2549,7 @@ public abstract class TypeNode extends PklNode {
       }
     }
 
-    /** See docstring on {@link TypeAliasTypeNode#executeLazily}. */
+    /// See docstring on [TypeAliasTypeNode#executeLazily].
     @Override
     public Object executeEagerly(VirtualFrame frame, Object value) {
       try {
@@ -3068,7 +3046,7 @@ public abstract class TypeNode extends PklNode {
 
   @FunctionalInterface
   protected interface TypeNodeConsumer {
-    /** Returns true if the visitor should continue visiting type nodes. */
+    /// Returns true if the visitor should continue visiting type nodes.
     boolean accept(TypeNode typeNode);
   }
 }

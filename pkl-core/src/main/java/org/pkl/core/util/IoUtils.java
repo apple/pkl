@@ -105,7 +105,7 @@ public final class IoUtils {
     }
   }
 
-  /** Checks whether the given string is "URI-like", i.e. matches a pattern like {@code foo:bar}. */
+  /// Checks whether the given string is "URI-like", i.e. matches a pattern like `foo:bar`.
   public static boolean isUriLike(String str) {
     return uriLike.matcher(str).matches();
   }
@@ -114,10 +114,8 @@ public final class IoUtils {
     return windowsDriveLetterLike.matcher(str).matches();
   }
 
-  /**
-   * Converts the given string to a {@link URI}. This method MUST be used for constructing module
-   * and resource URIs. Unlike {@code new URI(str)}, it correctly escapes paths of relative URIs.
-   */
+  /// Converts the given string to a [URI]. This method MUST be used for constructing module and
+  /// resource URIs. Unlike `new URI(str)`, it correctly escapes paths of relative URIs.
   public static URI toUri(String str) throws URISyntaxException {
     if (isUriLike(str)) {
       return new URI(str);
@@ -125,7 +123,7 @@ public final class IoUtils {
     return new URI(null, null, str, null);
   }
 
-  /** Converts a URI to a Path, normalizing any non-ASCII characters. */
+  /// Converts a URI to a Path, normalizing any non-ASCII characters.
   public static Path pathOf(URI uri) {
     // Path.of(URI) throws on non-ASCII characters so the module URI here must be normalized to
     // ASCII
@@ -139,7 +137,7 @@ public final class IoUtils {
     }
   }
 
-  /** Like {@link #toUri(String)}, except without checked exceptions. */
+  /// Like [#toUri(String)], except without checked exceptions.
   public static URI createUri(String str) {
     try {
       return toUri(str);
@@ -442,24 +440,21 @@ public final class IoUtils {
     throw new PackageLoadError("cannotFindDependencyInProject", name);
   }
 
-  /**
-   * Normalizes {@code uri} for the purpose of security checks.
-   *
-   * <p>In hierarchical URIs of any scheme, removes {@code .} and {@code ..} path segments, and
-   * treats {@code %2E} as equivalent to {@code .}. {@code .} is an unreserved character, so a
-   * percent-encoded {@code .} is equivalent to a literal one (RFC 3986, section 6.2.2.2). All other
-   * parts of the URI are left as is. In particular, {@code %2F} is not treated as a path separator,
-   * because it might be distinct from {@code /} (for example, in HTTP).
-   *
-   * <p>For {@code file:} URIs, also treats {@code %2F} as equivalent to {@code /}, because file
-   * systems do.
-   *
-   * <p>For {@code package:} and {@code projectpackage:} URIs, also normalizes the path of the asset
-   * in the fragment, treating {@code %2E} and {@code %2F} the same way as for {@code file:} URIs.
-   *
-   * <p>For {@code jar:} URIs, only the URI of the archive is normalized. The path within the
-   * archive is left as is, because zip file systems treat {@code ..} as a verbatim name.
-   */
+  /// Normalizes `uri` for the purpose of security checks.
+  ///
+  /// In hierarchical URIs of any scheme, removes `.` and `..` path segments, and treats `%2E` as
+  /// equivalent to `.`. `.` is an unreserved character, so a percent-encoded `.` is equivalent to a
+  /// literal one (RFC 3986, section 6.2.2.2). All other parts of the URI are left as is. In
+  /// particular, `%2F` is not treated as a path separator, because it might be distinct from `/`
+  /// (for example, in HTTP).
+  ///
+  /// For `file:` URIs, also treats `%2F` as equivalent to `/`, because file systems do.
+  ///
+  /// For `package:` and `projectpackage:` URIs, also normalizes the path of the asset in the
+  /// fragment, treating `%2E` and `%2F` the same way as for `file:` URIs.
+  ///
+  /// For `jar:` URIs, only the URI of the archive is normalized. The path within the archive is
+  /// left as is, because zip file systems treat `..` as a verbatim name.
   public static URI normalizeUri(URI uri, boolean hasHierarchicalUris) {
     var scheme = uri.getScheme();
     if ("jar".equalsIgnoreCase(scheme)) {
@@ -491,11 +486,9 @@ public final class IoUtils {
     return URI.create(uriString.substring(0, hashIndex) + "#" + normalizedPath);
   }
 
-  /**
-   * Normalizes the path of {@code uri}.
-   *
-   * @param decodeSlash whether to treat {@code %2F} as a path separator
-   */
+  /// Normalizes the path of `uri`.
+  ///
+  /// @param decodeSlash whether to treat `%2F` as a path separator
   private static URI normalizeUriPath(URI uri, boolean decodeSlash) {
     if (uri.isOpaque() || uri.getScheme() == null) {
       return uri;
@@ -526,7 +519,7 @@ public final class IoUtils {
     return URI.create(sb.toString());
   }
 
-  /** Normalizes the URI of the archive of {@code jar:<archive-uri>!/<path-in-archive>}. */
+  /// Normalizes the URI of the archive of `jar:<archive-uri>!/<path-in-archive>`.
   private static URI normalizeJarUri(URI uri) {
     var uriString = uri.toString();
     var index = uriString.indexOf('!');
@@ -541,19 +534,17 @@ public final class IoUtils {
     return URI.create(uri.getScheme() + ":" + normalizedArchiveUri + uriString.substring(index));
   }
 
-  /**
-   * Removes {@code .} and {@code ..} segments from a raw (percent-encoded) path.
-   *
-   * <p>Segments written as {@code %2e} are treated as dots, because readers decode the path before
-   * using it. All other segments are kept verbatim. A {@code ..} that cannot be resolved is kept,
-   * so the result does not match patterns it shouldn't.
-   *
-   * <p>If {@code decodeSlash} is true, treats either {@code /} or {@code %2F} as the path
-   * separator, and replaces {@code %2F} with {@code /}. Otherwise, {@code %2F} is kept as is.
-   *
-   * <p>Don't need to treat {@code %5F} ({@code \}) as a slash on Windows; we reject any {@code \}
-   * as a path separator (see {@code org.pkl.core.module.ModuleKeys.File#resolve}).
-   */
+  /// Removes `.` and `..` segments from a raw (percent-encoded) path.
+  ///
+  /// Segments written as `%2e` are treated as dots, because readers decode the path before using
+  /// it. All other segments are kept verbatim. A `..` that cannot be resolved is kept, so the
+  /// result does not match patterns it shouldn't.
+  ///
+  /// If `decodeSlash` is true, treats either `/` or `%2F` as the path separator, and replaces `%2F`
+  /// with `/`. Otherwise, `%2F` is kept as is.
+  ///
+  /// Don't need to treat `%5F` (`\`) as a slash on Windows; we reject any `\` as a path separator
+  /// (see `org.pkl.core.module.ModuleKeys.File#resolve`).
   static String normalizeRawPath(String rawPath, boolean decodeSlash) {
     var isAbsolute = rawPath.startsWith("/");
     var rawSegments = (isAbsolute ? rawPath.substring(1) : rawPath);
@@ -579,16 +570,13 @@ public final class IoUtils {
     return (isAbsolute ? "/" : "") + String.join("/", result);
   }
 
-  /**
-   * Resolves {@code importUri} against the module key.
-   *
-   * <p>When {@code importUri} contains a triple-dot, it is resolved if the module key returns true
-   * for both {@link ModuleKey#isLocal()} and {@link ModuleKey#hasHierarchicalUris()}. Otherwise, an
-   * error is thrown.
-   *
-   * <p>When {@code importUri} starts with a {@code @}, it is resolved if the module key supports
-   * dependency notation ()
-   */
+  /// Resolves `importUri` against the module key.
+  ///
+  /// When `importUri` contains a triple-dot, it is resolved if the module key returns true for both
+  /// [ModuleKey#isLocal()] and [ModuleKey#hasHierarchicalUris()]. Otherwise, an error is thrown.
+  ///
+  /// When `importUri` starts with a `@`, it is resolved if the module key supports dependency
+  /// notation ()
   public static URI resolve(SecurityManager securityManager, ModuleKey moduleKey, URI importUri)
       throws URISyntaxException,
           IOException,
@@ -710,10 +698,8 @@ public final class IoUtils {
     return str.codePoints().allMatch(Character::isWhitespace);
   }
 
-  /**
-   * Capitalizes the first Unicode character of the given string (rather than the first character of
-   * each word).
-   */
+  /// Capitalizes the first Unicode character of the given string (rather than the first character
+  /// of each word).
   public static String capitalize(String str) {
     if (str.isEmpty()) return str;
 
@@ -904,10 +890,8 @@ public final class IoUtils {
     };
   }
 
-  /**
-   * Fix an issue where triple-slash URI's turn into single-slash URI's when using {@link
-   * URI#resolve(URI)}
-   */
+  /// Fix an issue where triple-slash URI's turn into single-slash URI's when using
+  /// [URI#resolve(URI)]
   public static URI fixTripleSlashUri(URI baseUri, URI newUri) {
     // `getHost()` is erroneously `null` when parsing triple-slash URIs.
     // Ensure that they are preserved during resolution.
@@ -940,7 +924,7 @@ public final class IoUtils {
     return character == 0 || character == '/';
   }
 
-  /** Tells if this character cannot be used for filenames on Windows. */
+  /// Tells if this character cannot be used for filenames on Windows.
   public static boolean isReservedWindowsFilenameChar(char character) {
     return switch (character) {
       case 0,
@@ -989,12 +973,10 @@ public final class IoUtils {
     };
   }
 
-  /**
-   * Windows reserves characters {@code <>:"\|?*} in filenames.
-   *
-   * <p>For any such characters, enclose their decimal character code with parentheses. Verbatim
-   * {@code (} is encoded as {@code ((}.
-   */
+  /// Windows reserves characters `<>:"\|?*` in filenames.
+  ///
+  /// For any such characters, enclose their decimal character code with parentheses. Verbatim `(`
+  /// is encoded as `((`.
   public static String encodePath(String path) {
     if (path.isEmpty()) return path;
     var sb = new StringBuilder();
@@ -1013,7 +995,7 @@ public final class IoUtils {
     return sb.toString();
   }
 
-  /** Returns a path string that uses unix-like path separators. */
+  /// Returns a path string that uses unix-like path separators.
   public static String toNormalizedPathString(Path path) {
     if (isWindows()) {
       return path.toString().replace("\\", "/");

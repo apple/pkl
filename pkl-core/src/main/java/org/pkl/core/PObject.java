@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-/** Java representation of a Pkl object. */
+/// Java representation of a Pkl object.
 public class PObject implements Composite {
   @Serial private static final long serialVersionUID = 0L;
 

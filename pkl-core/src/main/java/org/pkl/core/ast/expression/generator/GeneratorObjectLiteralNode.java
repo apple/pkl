@@ -35,7 +35,7 @@ import org.pkl.core.ast.expression.literal.ObjectLiteralNode;
 import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.*;
 
-/** An object literal node that contains at least one for- or when-expression. */
+/// An object literal node that contains at least one for- or when-expression.
 @ImportStatic({BaseModule.class, VmUtils.class})
 public abstract class GeneratorObjectLiteralNode extends ObjectLiteralNode {
   @Children private final GeneratorMemberNode[] memberNodes;

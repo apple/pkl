@@ -17,10 +17,8 @@ package org.pkl.core;
 
 import org.jspecify.annotations.Nullable;
 
-/**
- * The unit of a {@link DataSize}. In Pkl, data size units are represented as String {@link
- * #getSymbol() symbols}.
- */
+/// The unit of a [DataSize]. In Pkl, data size units are represented as String
+/// [`symbols`][#getSymbol()].
 public enum DataSizeUnit {
   BYTES(1, "b"),
   KILOBYTES(1000, "kb"),
@@ -43,10 +41,7 @@ public enum DataSizeUnit {
     this.symbol = symbol;
   }
 
-  /**
-   * Returns the unit with the given symbol, or {@code null} if no unit with the given symbol
-   * exists.
-   */
+  /// Returns the unit with the given symbol, or `null` if no unit with the given symbol exists.
   public static @Nullable DataSizeUnit parse(String symbol) {
     return switch (symbol) {
       case "b" -> BYTES;
@@ -64,12 +59,12 @@ public enum DataSizeUnit {
     };
   }
 
-  /** Returns the String symbol of this unit. */
+  /// Returns the String symbol of this unit.
   public String getSymbol() {
     return symbol;
   }
 
-  /** Returns the conversion factor from this unit to bytes. */
+  /// Returns the conversion factor from this unit to bytes.
   public long getBytes() {
     return bytes;
   }

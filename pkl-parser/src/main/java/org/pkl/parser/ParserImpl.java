@@ -1947,11 +1947,9 @@ final class ParserImpl {
     return new FullToken(tk, lexer.span(), lexer.getNewLinesBetween());
   }
 
-  /**
-   * Backtrack to the previous token.
-   *
-   * <p>Can only backtrack one token.
-   */
+  /// Backtrack to the previous token.
+  ///
+  /// Can only backtrack one token.
   private void backtrack() {
     assert !backtracking;
     lookahead = prev.token;

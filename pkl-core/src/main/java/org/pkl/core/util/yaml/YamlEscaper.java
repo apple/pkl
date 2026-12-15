@@ -19,16 +19,14 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.util.AbstractCharEscaper;
 import org.pkl.core.util.IoUtils;
 
-/**
- * Emits escape sequences for YAML. This is only used when emitting double-quoted strings.
- *
- * <p>Note: we don't need to escape space ({@code 0x20}) because we don't generate quoted multiline
- * strings. We also don't need to escape forward slash ({@code 0x2f}) because a normal forward slash
- * is also valid YAML.
- *
- * @see <a
- *     href="https://yaml.org/spec/1.2.2/#57-escaped-characters">https://yaml.org/spec/1.2.2/#57-escaped-characters</a>
- */
+/// Emits escape sequences for YAML. This is only used when emitting double-quoted strings.
+///
+/// Note: we don't need to escape space (`0x20`) because we don't generate quoted multiline strings.
+/// We also don't need to escape forward slash (`0x2f`) because a normal forward slash is also valid
+/// YAML.
+///
+/// @see
+///   [https://yaml.org/spec/1.2.2/#57-escaped-characters](https://yaml.org/spec/1.2.2/#57-escaped-characters)
 public final class YamlEscaper extends AbstractCharEscaper {
   private static final String[] REPLACEMENTS;
 

@@ -27,7 +27,7 @@ import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.ast.expression.primary.GetOwnerNode;
 import org.pkl.core.runtime.*;
 
-/** A property definition that does not have a type annotation but should be type-checked. */
+/// A property definition that does not have a type annotation but should be type-checked.
 public abstract class TypeCheckedPropertyNode extends RegularMemberNode {
   @Child @Executed protected ExpressionNode ownerNode = new GetOwnerNode();
 

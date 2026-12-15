@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,10 +23,8 @@ import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.VmException;
 import org.pkl.core.runtime.VmUtils;
 
-/**
- * A binary expression whose right operand may be short-circuited. Does not inherit from
- * BinaryExpressionNode for technical reasons.
- */
+/// A binary expression whose right operand may be short-circuited. Does not inherit from
+/// BinaryExpressionNode for technical reasons.
 @NodeChild(value = "leftNode", type = ExpressionNode.class)
 public abstract class ShortCircuitingExpressionNode extends ExpressionNode {
   @Child protected ExpressionNode rightNode;

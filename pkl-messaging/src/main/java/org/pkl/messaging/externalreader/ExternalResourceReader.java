@@ -17,7 +17,7 @@ package org.pkl.messaging.externalreader;
 
 import java.net.URI;
 
-/** An external resource reader, to be used with {@link ExternalReaderClient}. */
+/// An external resource reader, to be used with [ExternalReaderClient].
 public interface ExternalResourceReader extends ExternalReaderBase {
   byte[] read(URI uri) throws Exception;
 

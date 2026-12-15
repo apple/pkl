@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.Version;
 import org.pkl.core.packages.PackageUri;
 
-/** Java representation of class {@code pkl.Project#Package} */
+/// Java representation of class `pkl.Project#Package`
 @SuppressWarnings("unused")
 public record Package(
     String name,
@@ -40,121 +40,91 @@ public record Package(
     @Nullable URI issueTracker,
     List<Path> apiTests,
     List<String> exclude) {
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #name()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#name()].
   @Deprecated(forRemoval = true)
   public String getName() {
     return name;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #uri()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#uri()].
   @Deprecated(forRemoval = true)
   public PackageUri getUri() {
     return uri;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #version()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#version()].
   @Deprecated(forRemoval = true)
   public Version getVersion() {
     return version;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #packageZipUrl()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#packageZipUrl()].
   @Deprecated(forRemoval = true)
   public URI getPackageZipUrl() {
     return packageZipUrl;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #description()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#description()].
   @Deprecated(forRemoval = true)
   public @Nullable String getDescription() {
     return description;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #authors()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#authors()].
   @Deprecated(forRemoval = true)
   public List<String> getAuthors() {
     return authors;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #website()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#website()].
   @Deprecated(forRemoval = true)
   public @Nullable URI getWebsite() {
     return website;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #documentation()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#documentation()].
   @Deprecated(forRemoval = true)
   public @Nullable URI getDocumentation() {
     return documentation;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #sourceCode()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#sourceCode()].
   @Deprecated(forRemoval = true)
   public @Nullable URI getSourceCode() {
     return sourceCode;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #sourceCodeUrlScheme()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#sourceCodeUrlScheme()].
   @Deprecated(forRemoval = true)
   public @Nullable String getSourceCodeUrlScheme() {
     return sourceCodeUrlScheme;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #licenseText()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#licenseText()].
   @Deprecated(forRemoval = true)
   public @Nullable String getLicenseText() {
     return licenseText;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #license()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#license()].
   @Deprecated(forRemoval = true)
   public @Nullable String getLicense() {
     return license;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #issueTracker()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#issueTracker()].
   @Deprecated(forRemoval = true)
   public @Nullable URI getIssueTracker() {
     return issueTracker;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #apiTests()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#apiTests()].
   @Deprecated(forRemoval = true)
   public List<Path> getApiTests() {
     return apiTests;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #exclude()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#exclude()].
   @Deprecated(forRemoval = true)
   public List<String> getExclude() {
     return exclude;

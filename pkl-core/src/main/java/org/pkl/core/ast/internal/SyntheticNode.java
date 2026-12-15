@@ -18,10 +18,8 @@ package org.pkl.core.ast.internal;
 import com.oracle.truffle.api.source.SourceSection;
 import org.pkl.core.ast.PklNode;
 
-/**
- * A node that stands in for source sections that are intrinsified (e.g. `isBetween` in `typealias
- * Int8 = Int(isBetween(..))`.
- */
+/// A node that stands in for source sections that are intrinsified (e.g. `isBetween` in `typealias
+/// Int8 = Int(isBetween(..))`.
 public class SyntheticNode extends PklNode {
   public SyntheticNode(SourceSection sourceSection) {
     super(sourceSection);

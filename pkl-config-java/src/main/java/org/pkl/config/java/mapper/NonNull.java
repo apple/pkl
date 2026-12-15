@@ -21,14 +21,12 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Indicates that a type does not accept {@code null} as a value.
- *
- * <p>This annotation is deprecated, and any usage should be replaced with {@link
- * org.jspecify.annotations.NonNull}.
- *
- * @deprecated since 0.32.0
- */
+/// Indicates that a type does not accept `null` as a value.
+///
+/// This annotation is deprecated, and any usage should be replaced with
+/// [org.jspecify.annotations.NonNull].
+///
+/// @deprecated since 0.32.0
 @Target({ElementType.TYPE_PARAMETER, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.CLASS)
 @Documented

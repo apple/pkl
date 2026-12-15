@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,11 +20,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Names a constructor parameter for Pkl-to-Java object mapping. Alternatively, the {@code
- * javax.inject.Named} annotation can be used, or parameter names can be retained by setting the
- * Java 8+ compiler option {@code -parameters}.
- */
+/// Names a constructor parameter for Pkl-to-Java object mapping. Alternatively, the
+/// `javax.inject.Named` annotation can be used, or parameter names can be retained by setting the
+/// Java 8+ compiler option `-parameters`.
 @Target({ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Named {

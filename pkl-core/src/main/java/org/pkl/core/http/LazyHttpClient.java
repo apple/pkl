@@ -26,10 +26,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.pkl.core.SecurityManagerException;
 
-/**
- * An {@code HttpClient} decorator that defers creating the underlying HTTP client until the first
- * send.
- */
+/// An `HttpClient` decorator that defers creating the underlying HTTP client until the first send.
 @ThreadSafe
 final class LazyHttpClient implements HttpClient {
   private final Supplier<HttpClient> supplier;

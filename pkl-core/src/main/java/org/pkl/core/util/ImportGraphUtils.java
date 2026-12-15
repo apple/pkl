@@ -25,11 +25,11 @@ public class ImportGraphUtils {
 
   private ImportGraphUtils() {}
 
-  /** Find import cycles inside the graph. */
+  /// Find import cycles inside the graph.
   public static List<List<URI>> findImportCycles(ImportGraph importGraph) {
     var res = new ArrayList<List<URI>>();
     for (var uri : importGraph.imports().keySet()) {
-      if (res.stream().anyMatch((it) -> it.contains(uri))) {
+      if (res.stream().anyMatch(it -> it.contains(uri))) {
         continue;
       }
       var cycle = doFindCycle(uri, importGraph, new ArrayList<>(List.of(uri)));

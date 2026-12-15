@@ -33,11 +33,9 @@ import org.pkl.core.runtime.*;
 import org.pkl.core.runtime.VmException.ProgramValue;
 import org.pkl.core.util.EconomicMaps;
 
-/**
- * Object literal that contains entries (and possibly properties) but not elements. Additionally, at
- * least one entry key is not a constant. (If all keys are constants, ConstantEntriesLiteralNode is
- * used.) Example: `foo { ["on" + "e"] = 1 }`
- */
+/// Object literal that contains entries (and possibly properties) but not elements. Additionally,
+/// at least one entry key is not a constant. (If all keys are constants, ConstantEntriesLiteralNode
+/// is used.) Example: `foo { ["on" + "e"] = 1 }`
 // IDEA: don't materialize frames if all members have constant values
 @ImportStatic({BaseModule.class, VmUtils.class})
 public abstract class EntriesLiteralNode extends SpecializedObjectLiteralNode {

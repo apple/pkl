@@ -31,11 +31,9 @@ import org.pkl.core.ast.member.ObjectMember;
 import org.pkl.core.runtime.*;
 import org.pkl.core.util.Pair;
 
-/**
- * An expression of the form {@code super[key]}.
- *
- * <p>Note: Reading an entry ({@code object[key]}) is the subscript operator (SubscriptNode).
- */
+/// An expression of the form `super[key]`.
+///
+/// Note: Reading an entry (`object[key]`) is the subscript operator (SubscriptNode).
 @ImportStatic(VmUtils.class)
 public abstract class ReadSuperEntryNode extends ExpressionNode {
   @Child @Executed protected ExpressionNode keyNode;

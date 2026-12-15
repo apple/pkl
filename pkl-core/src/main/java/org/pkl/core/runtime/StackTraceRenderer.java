@@ -161,10 +161,8 @@ public final class StackTraceRenderer {
                     .append('\n'));
   }
 
-  /**
-   * `StackFrame` and `StackFrameLoop` don't currently have a common base interface because the
-   * former is public API and the latter isn't.
-   */
+  /// `StackFrame` and `StackFrameLoop` don't currently have a common base interface because the
+  /// former is public API and the latter isn't.
   // non-private for testing
   record StackFrameLoop(List<Object /*StackFrame|StackFrameLoop*/> frames, int count) {}
 

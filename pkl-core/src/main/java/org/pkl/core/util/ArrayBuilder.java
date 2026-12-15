@@ -17,10 +17,8 @@ package org.pkl.core.util;
 
 import org.jspecify.annotations.Nullable;
 
-/**
- * A builder for typed arrays that is convenient, efficient, and safe for Truffle partial
- * evaluation.
- */
+/// A builder for typed arrays that is convenient, efficient, and safe for Truffle partial
+/// evaluation.
 public final class ArrayBuilder<T> {
   static final int INITIAL_LENGTH = 8;
 
@@ -28,11 +26,9 @@ public final class ArrayBuilder<T> {
   private T @Nullable [] array;
   private int nextIndex;
 
-  /**
-   * Returns a new builder that creates arrays with the specified factory. The first time an element
-   * is added, an array of length 8 is created. Whenever the array becomes too small, it is grown to
-   * twice its previous length.
-   */
+  /// Returns a new builder that creates arrays with the specified factory. The first time an
+  /// element is added, an array of length 8 is created. Whenever the array becomes too small, it is
+  /// grown to twice its previous length.
   public static <T extends @Nullable Object> ArrayBuilder<T> of(ArrayFactory<T> factory) {
     return new ArrayBuilder<>(factory);
   }
@@ -41,7 +37,7 @@ public final class ArrayBuilder<T> {
     this.factory = factory;
   }
 
-  /** Adds {@code value} to the array. */
+  /// Adds `value` to the array.
   public void add(T value) {
     if (array == null) {
       array = factory.apply(INITIAL_LENGTH);
@@ -54,15 +50,13 @@ public final class ArrayBuilder<T> {
     nextIndex += 1;
   }
 
-  /** Returns the current array, which may be larger than the number of elements added. */
+  /// Returns the current array, which may be larger than the number of elements added.
   @SuppressWarnings("unchecked")
   public <R extends T> R[] toOversizedArray() {
     return array == null ? (R[]) factory.apply(0) : (R[]) array;
   }
 
-  /**
-   * Returns an array that exactly fits the number of elements added, potentially requiring a copy.
-   */
+  /// Returns an array that exactly fits the number of elements added, potentially requiring a copy.
   @SuppressWarnings("unchecked")
   public <R extends T> R[] toArray() {
     if (array == null) {
@@ -76,26 +70,24 @@ public final class ArrayBuilder<T> {
     return (R[]) newArray;
   }
 
-  /** Tells whether no elements have been added to the array. */
+  /// Tells whether no elements have been added to the array.
   public boolean isEmpty() {
     return nextIndex == 0;
   }
 
-  /** The number of elements added to the array. */
+  /// The number of elements added to the array.
   public int length() {
     return nextIndex;
   }
 
-  /** The index of the last element added to the array. */
+  /// The index of the last element added to the array.
   public int lastIndex() {
     return nextIndex - 1;
   }
 
-  /**
-   * Use own type instead of {@link java.util.function.IntFunction} because SnakeYAML uses it too.
-   * Otherwise, native-iamge's analyzer will think that SnakeYAML's code is also reachable for
-   * partial evaluation.
-   */
+  /// Use own type instead of [java.util.function.IntFunction] because SnakeYAML uses it too.
+  /// Otherwise, native-iamge's analyzer will think that SnakeYAML's code is also reachable for
+  /// partial evaluation.
   @FunctionalInterface
   public interface ArrayFactory<T> {
     T[] apply(int value);

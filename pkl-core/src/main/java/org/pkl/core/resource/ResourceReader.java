@@ -23,48 +23,37 @@ import org.pkl.core.SecurityManagerException;
 import org.pkl.core.runtime.ReaderBase;
 import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 
-/**
- * SPI for reading external resources from Pkl. Once a resource reader has been registered, Pkl code
- * can read its resources with {@code read("<URI>")}, provided that resource URIs match an entry in
- * the resource allowlist ({@code --allowed-resources}).
- *
- * <p>See {@link ResourceReaders} for predefined resource readers.
- */
+/// SPI for reading external resources from Pkl. Once a resource reader has been registered, Pkl
+/// code can read its resources with `read("<URI>")`, provided that resource URIs match an entry in
+/// the resource allowlist (`--allowed-resources`).
+///
+/// See [ResourceReaders] for predefined resource readers.
 public interface ResourceReader extends ReaderBase, AutoCloseable {
-  /** The URI scheme associated with resources read by this resource reader. */
+  /// The URI scheme associated with resources read by this resource reader.
   String getUriScheme();
 
-  /**
-   * Reads the resource with the given URI. Returns {@code Optional.empty()} if a resource with the
-   * given URI cannot be found.
-   *
-   * <p>Supported resource types are:
-   *
-   * <ul>
-   *   <li>{@link String}
-   *   <li>{@link Resource}
-   * </ul>
-   *
-   * Throws:
-   *
-   * <ul>
-   *   <li>{@link IOException} — if an error occurred while reading the resource, outside of the
-   *       resource not being found.
-   *   <li>{@link URISyntaxException} — if the URI format is invalid for the resource.
-   *   <li>{@link SecurityManagerException} — If the resource read is invalid per the security
-   *       manager.
-   * </ul>
-   */
+  /// Reads the resource with the given URI. Returns `Optional.empty()` if a resource with the given
+  /// URI cannot be found.
+  ///
+  /// Supported resource types are:
+  ///
+  /// - [String]
+  /// - [Resource]
+  ///
+  /// Throws:
+  ///
+  /// - [IOException] — if an error occurred while reading the resource, outside of the resource not
+  ///   being found.
+  /// - [URISyntaxException] — if the URI format is invalid for the resource.
+  /// - [SecurityManagerException] — If the resource read is invalid per the security manager.
   Optional<Object> read(URI uri)
       throws IOException,
           URISyntaxException,
           SecurityManagerException,
           ExternalReaderProcessException;
 
-  /**
-   * Closes this reader, releasing any resources held. See the documentation of factory methods in
-   * {@link ResourceReaders} for which factories need to be closed.
-   */
+  /// Closes this reader, releasing any resources held. See the documentation of factory methods in
+  /// [ResourceReaders] for which factories need to be closed.
   @Override
   default void close() {}
 }

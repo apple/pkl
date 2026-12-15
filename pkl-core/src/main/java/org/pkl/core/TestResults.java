@@ -19,24 +19,23 @@ import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The results of testing a Pkl test module.
- *
- * <p>A test module is a module that amends {@code pkl:test}, and is evaluated with {@link
- * Evaluator#evaluateTest(ModuleSource, boolean)}.
- *
- * <p>Test results have two sections; facts, and examples. Each section has multiple individual
- * results, which themselves contain individual assertions.
- *
- * @since 0.27.0
- * @param moduleName The name of the module that was tested.
- * @param displayUri A location URI formatted to be displayed.
- * @param facts The result of testing facts.
- * @param examples The result of testing examples.
- * @param logs The log output resulting from running the test.
- * @param error An error that arose from evaluating the test module itself.
- *     <p>If non-null, {@code facts} and {@code examples} are guaranteed to have 0 results.
- */
+/// The results of testing a Pkl test module.
+///
+/// A test module is a module that amends `pkl:test`, and is evaluated with
+/// [Evaluator#evaluateTest(ModuleSource, boolean)].
+///
+/// Test results have two sections; facts, and examples. Each section has multiple individual
+/// results, which themselves contain individual assertions.
+///
+/// @since 0.27.0
+/// @param moduleName The name of the module that was tested.
+/// @param displayUri A location URI formatted to be displayed.
+/// @param facts The result of testing facts.
+/// @param examples The result of testing examples.
+/// @param logs The log output resulting from running the test.
+/// @param error An error that arose from evaluating the test module itself.
+///
+///   If non-null, `facts` and `examples` are guaranteed to have 0 results.
 @SuppressWarnings("UnusedReturnValue")
 public record TestResults(
     String moduleName,
@@ -46,51 +45,41 @@ public record TestResults(
     String logs,
     @Nullable Error error) {
 
-  /** The total number of tests between facts and examples. */
+  /// The total number of tests between facts and examples.
   public int totalTests() {
     return facts.totalTests() + examples.totalTests();
   }
 
-  /**
-   * The total number of failed {@linkplain TestResult test results}.
-   *
-   * <p>A {@link TestResult} has failed if any of its assertions have a {@link Failure} or an {@link
-   * Error}.
-   */
+  /// The total number of failed [test results][TestResult].
+  ///
+  /// A [TestResult] has failed if any of its assertions have a [Failure] or an [Error].
   public int totalFailures() {
     return facts.totalFailures() + examples.totalFailures();
   }
 
-  /** The total number of assertions between facts and examples. */
+  /// The total number of assertions between facts and examples.
   public int totalAsserts() {
     return facts.totalAsserts() + examples.totalAsserts();
   }
 
-  /**
-   * The total number of individual assertions that have failed.
-   *
-   * <p>A single test can have multiple failed assertions.
-   */
+  /// The total number of individual assertions that have failed.
+  ///
+  /// A single test can have multiple failed assertions.
   public int totalAssertsFailed() {
     return facts.totalAssertsFailedOrErrored() + examples.totalAssertsFailedOrErrored();
   }
 
-  /**
-   * Whether the test in aggregate has failed or not.
-   *
-   * <p>An individual {@link TestResult} has failed if any of its assertions have a {@link Failure}
-   * or an {@link Error}.
-   */
+  /// Whether the test in aggregate has failed or not.
+  ///
+  /// An individual [TestResult] has failed if any of its assertions have a [Failure] or an [Error].
   public boolean failed() {
     return error != null || facts.failed() || examples.failed();
   }
 
-  /**
-   * Whether the test result has failed due to examples being written.
-   *
-   * <p>Returns {@code true} if and only if there are failures, and all failures are due to examples
-   * being written.
-   */
+  /// Whether the test result has failed due to examples being written.
+  ///
+  /// Returns `true` if and only if there are failures, and all failures are due to examples being
+  /// written.
   public boolean isExampleWrittenFailure() {
     if (!failed() || facts.failed() || !examples.failed()) return false;
     for (var testResult : examples.results) {
@@ -160,12 +149,10 @@ public record TestResults(
     }
   }
 
-  /**
-   * The results of either facts or examples.
-   *
-   * @param name The name of this section
-   * @param results The results of the individual tests in this section.
-   */
+  /// The results of either facts or examples.
+  ///
+  /// @param name The name of this section
+  /// @param results The results of the individual tests in this section.
   public record TestSectionResults(TestSectionName name, List<TestResult> results) {
     public int totalTests() {
       return results.size();
@@ -216,18 +203,16 @@ public record TestResults(
     }
   }
 
-  /**
-   * The result of a single test.
-   *
-   * <p>A test can have multiple assertions, where the assertion itself can have failed, or have
-   * thrown an exception.
-   *
-   * @param name The name of the test.
-   * @param totalAsserts The total number of assertions in the test.
-   * @param failures The number of assertion failures in the test.
-   * @param errors The number of errors that were thrown when the test was run.
-   * @param isExampleWritten Whether the test is considered as having its example written or not.
-   */
+  /// The result of a single test.
+  ///
+  /// A test can have multiple assertions, where the assertion itself can have failed, or have
+  /// thrown an exception.
+  ///
+  /// @param name The name of the test.
+  /// @param totalAsserts The total number of assertions in the test.
+  /// @param failures The number of assertion failures in the test.
+  /// @param errors The number of errors that were thrown when the test was run.
+  /// @param isExampleWritten Whether the test is considered as having its example written or not.
   public record TestResult(
       String name,
       int totalAsserts,
@@ -295,19 +280,15 @@ public record TestResults(
     }
   }
 
-  /**
-   * Indicates that an exception was thrown when evaluating the assertion.
-   *
-   * @param message The message of the underlying exception.
-   * @param exception The exception thrown by Pkl
-   */
+  /// Indicates that an exception was thrown when evaluating the assertion.
+  ///
+  /// @param message The message of the underlying exception.
+  /// @param exception The exception thrown by Pkl
   public record Error(@Nullable String message, PklException exception) {}
 
-  /**
-   * Indicates that an assertion failed.
-   *
-   * @param kind The type of assertion failure.
-   * @param message The detailed message for the failure.
-   */
+  /// Indicates that an assertion failed.
+  ///
+  /// @param kind The type of assertion failure.
+  /// @param message The detailed message for the failure.
   public record Failure(String kind, String message) {}
 }

@@ -17,7 +17,7 @@ package org.pkl.messaging;
 
 import java.io.IOException;
 
-/** Encodes a stream of messages. */
+/// Encodes a stream of messages.
 public interface MessageEncoder {
   void encode(Message msg) throws IOException, ProtocolException;
 }

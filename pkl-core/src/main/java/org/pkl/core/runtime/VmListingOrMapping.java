@@ -128,11 +128,9 @@ public abstract class VmListingOrMapping extends VmObject {
     return result;
   }
 
-  /**
-   * Tells whether the value type of this listing/mapping is known to be a subtype of {@code
-   * typeNode}. If {@code true}, type checks of individual values can be elided because
-   * listings/mappings are covariant in their value type.
-   */
+  /// Tells whether the value type of this listing/mapping is known to be a subtype of `typeNode`.
+  /// If `true`, type checks of individual values can be elided because listings/mappings are
+  /// covariant in their value type.
   public final boolean isValueTypeKnownSubtypeOf(TypeNode typeNode) {
     if (typeNode.isNoopTypeCheck()) {
       return true;

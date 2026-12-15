@@ -42,7 +42,7 @@ import org.pkl.core.util.AnsiStringBuilder;
 import org.pkl.core.util.AnsiTheme;
 import org.pkl.core.util.EconomicMaps;
 
-/** Runs test results examples and facts. */
+/// Runs test results examples and facts.
 public final class TestRunner {
   private static final PklConverter converter = PklConverter.NOOP;
   private final BufferedLogger logger;
@@ -395,7 +395,7 @@ public final class TestRunner {
           "",
           sourceSection,
           trackedValues,
-          (it) -> {
+          it -> {
             it.append(" ");
             appendLocation(it, location);
           });

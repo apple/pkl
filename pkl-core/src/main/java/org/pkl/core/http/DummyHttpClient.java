@@ -20,7 +20,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandler;
 
-/** An {@code HttpClient} implementation that throws {@code AssertionError} on every send. */
+/// An `HttpClient` implementation that throws `AssertionError` on every send.
 @ThreadSafe
 final class DummyHttpClient implements HttpClient {
   @Override

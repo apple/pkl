@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,10 +20,8 @@ import java.nio.file.Path;
 public interface ExecutorSpi {
   String getPklVersion();
 
-  /**
-   * Evaluation the Pkl module with the given path, returning the module's output.
-   *
-   * <p>If evaluation fails, throws {@link ExecutorSpiException} with a descriptive message.
-   */
+  /// Evaluation the Pkl module with the given path, returning the module's output.
+  ///
+  /// If evaluation fails, throws [ExecutorSpiException] with a descriptive message.
   String evaluatePath(Path modulePath, ExecutorSpiOptions options);
 }

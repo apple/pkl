@@ -23,7 +23,7 @@ import org.pkl.messaging.MessageTransport;
 import org.pkl.messaging.Messages.*;
 import org.pkl.messaging.ProtocolException;
 
-/** An implementation of the client side of the external reader flow. */
+/// An implementation of the client side of the external reader flow.
 public final class ExternalReaderClient {
   private final List<ExternalModuleReader> externalModuleReaders;
   private final List<ExternalResourceReader> externalResourceReaders;
@@ -38,7 +38,7 @@ public final class ExternalReaderClient {
     this.transport = transport;
   }
 
-  /** Close the runtime and its transport. */
+  /// Close the runtime and its transport.
   public void close() {
     transport.close();
   }
@@ -61,11 +61,9 @@ public final class ExternalReaderClient {
     return null;
   }
 
-  /**
-   * Start the runtime so it can respond to incoming messages on its transport.
-   *
-   * <p>Blocks until the underlying transport is closed.
-   */
+  /// Start the runtime so it can respond to incoming messages on its transport.
+  ///
+  /// Blocks until the underlying transport is closed.
   public void run() throws ProtocolException, IOException {
     transport.start(
         msg -> {

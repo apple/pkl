@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.expression.member.AbstractInferParentNode;
 import org.pkl.core.runtime.*;
 
-/** Resolves `<type>` to the type's default value in `new <type> { ... }`. */
+/// Resolves `<type>` to the type's default value in `new <type> { ... }`.
 public abstract class GetParentForTypeNode extends AbstractInferParentNode {
   @Child private @Nullable UnresolvedTypeNode unresolvedTypeNode;
   @Child private @Nullable TypeNode typeNode;

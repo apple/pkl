@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,16 +19,16 @@ import org.pkl.core.runtime.VmClass;
 import org.pkl.core.runtime.VmFunction;
 import org.pkl.core.runtime.VmTypeAlias;
 
-/** Base class for renderers that are part of the standard library. */
+/// Base class for renderers that are part of the standard library.
 public abstract class AbstractStringRenderer extends AbstractRenderer {
   protected static final char LINE_BREAK = '\n';
 
   protected final StringBuilder builder;
 
-  /** The indent to be used. */
+  /// The indent to be used.
   protected final String indent;
 
-  /** The current indent. Modified by {@link #increaseIndent()} and {@link #decreaseIndent()}. */
+  /// The current indent. Modified by [#increaseIndent()] and [#decreaseIndent()].
   protected final StringBuilder currIndent = new StringBuilder();
 
   public AbstractStringRenderer(

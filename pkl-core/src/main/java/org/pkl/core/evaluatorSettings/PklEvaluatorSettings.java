@@ -38,7 +38,7 @@ import org.pkl.core.Value;
 import org.pkl.core.util.ErrorMessages;
 import org.pkl.messaging.externalreader.ExternalReader;
 
-/** Java version of {@code pkl.EvaluatorSettings}. */
+/// Java version of `pkl.EvaluatorSettings`.
 public record PklEvaluatorSettings(
     @Nullable Map<String, String> externalProperties,
     @Nullable Map<String, String> env,
@@ -55,7 +55,7 @@ public record PklEvaluatorSettings(
     @Nullable Map<String, ExternalReader> externalResourceReaders,
     @Nullable TraceMode traceMode) {
 
-  /** Initializes a {@link PklEvaluatorSettings} from a raw object representation. */
+  /// Initializes a [PklEvaluatorSettings] from a raw object representation.
   @SuppressWarnings("unchecked")
   public static PklEvaluatorSettings parse(Value input) {
     if (!(input instanceof PObject pSettings)) {

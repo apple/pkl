@@ -66,10 +66,8 @@ import org.pkl.parser.syntax.StringPart.StringInterpolation;
 public class PowerAssertions {
   private PowerAssertions() {}
 
-  /**
-   * Power assertions can be enabled/disabled via CLI flags (--power-assertions /
-   * --no-power-assertions) or via EvaluatorBuilder.setPowerAssertions().
-   */
+  /// Power assertions can be enabled/disabled via CLI flags (--power-assertions /
+  /// --no-power-assertions) or via EvaluatorBuilder.setPowerAssertions().
   public static boolean isEnabled() {
     return VmContext.get(null).getPowerAssertionsEnabled();
   }
@@ -84,31 +82,26 @@ public class PowerAssertions {
       Map<Node, List<Object>> trackedValues,
       @Nullable Consumer<AnsiStringBuilder> firstFrameSuffix) {
     assert sourceSection.isAvailable() : "Power assertions require an available source section";
-    out.appendSandboxed(
-        () -> {
-          var lines = lines(sourceSection);
-          var layerEntries = getLayerEntries(trackedValues, sourceSection);
-          var indentation =
-              lines.size() == 1
-                  ? 0
-                  : Collections.min(
-                      lines.stream()
-                          .skip(1)
-                          .map((it) -> leadingWhitespace(it.getCharacters()))
-                          .toList());
-          var sourceLines = lines(sourceSection);
-          var renderedMarkers = false;
-          for (var i = 0; i < sourceLines.size(); i++) {
-            if (renderedMarkers) {
-              out.append("\n\n");
-            }
-            var line = sourceLines.get(i);
-            var offset = i == 0 ? line.getStartColumn() - 1 : indentation;
-            renderedMarkers =
-                renderLine(
-                    out, indent, line, layerEntries, offset, i == 0 ? firstFrameSuffix : null);
-          }
-        });
+    out.appendSandboxed(() -> {
+      var lines = lines(sourceSection);
+      var layerEntries = getLayerEntries(trackedValues, sourceSection);
+      var indentation =
+          lines.size() == 1
+              ? 0
+              : Collections.min(
+                  lines.stream().skip(1).map(it -> leadingWhitespace(it.getCharacters())).toList());
+      var sourceLines = lines(sourceSection);
+      var renderedMarkers = false;
+      for (var i = 0; i < sourceLines.size(); i++) {
+        if (renderedMarkers) {
+          out.append("\n\n");
+        }
+        var line = sourceLines.get(i);
+        var offset = i == 0 ? line.getStartColumn() - 1 : indentation;
+        renderedMarkers =
+            renderLine(out, indent, line, layerEntries, offset, i == 0 ? firstFrameSuffix : null);
+      }
+    });
   }
 
   private static boolean isInForGeneratorOrLambdaOrPredicate(
@@ -276,8 +269,8 @@ public class PowerAssertions {
       Collection<LayerEntry> layerEntries, SourceSection line) {
     var sortedSections =
         layerEntries.stream()
-            .filter((it) -> it.startLine() == line.getStartLine())
-            .sorted(Comparator.comparingInt((it) -> -it.startColumn()))
+            .filter(it -> it.startLine() == line.getStartLine())
+            .sorted(Comparator.comparingInt(it -> -it.startColumn()))
             .collect(Collectors.toCollection(LinkedList::new));
     if (sortedSections.isEmpty()) {
       return Collections.emptyList();
@@ -404,10 +397,10 @@ public class PowerAssertions {
 
   private sealed interface LayerEntry permits SourceEntry, MarkerEntry {
 
-    /** 1-based (because {@link SourceSection}'s is too). */
+    /// 1-based (because [SourceSection]'s is too).
     int startLine();
 
-    /** 1-based (because {@link SourceSection}'s is too). */
+    /// 1-based (because [SourceSection]'s is too).
     int startColumn();
 
     int length();

@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,11 +49,8 @@ public abstract class IsInstanceOfNode extends PklNode {
     return right == BaseModule.getBooleanClass() || right == BaseModule.getAnyClass();
   }
 
-  /**
-   * This method effectively covers `VmValue value` but is implemented in a <a
-   * href="https://www.graalvm.org/22.0/graalvm-as-a-platform/language-implementation-framework/TruffleLibraries/#strategy-2-java-interfaces">more
-   * efficient way</a>.
-   */
+  /// This method effectively covers `VmValue value` but is implemented in a [more efficient
+  /// way](https://www.graalvm.org/22.0/graalvm-as-a-platform/language-implementation-framework/TruffleLibraries/#strategy-2-java-interfaces).
   @Specialization(guards = "value.getClass() == valueJavaClass", limit = "99")
   protected boolean evalVmValue(
       Object value,

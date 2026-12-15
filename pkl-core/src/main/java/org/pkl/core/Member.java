@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
-/** Common base class for TypeAlias, PClass, PClass.Property, and PClass.Method. */
+/// Common base class for TypeAlias, PClass, PClass.Property, and PClass.Method.
 public abstract class Member implements Serializable {
   @Serial private static final long serialVersionUID = 0L;
 
@@ -45,79 +45,73 @@ public abstract class Member implements Serializable {
     this.simpleName = Objects.requireNonNull(simpleName, "simpleName");
   }
 
-  /** Returns the name of the module that this member is declared in. */
+  /// Returns the name of the module that this member is declared in.
   public abstract String getModuleName();
 
-  /** Returns the documentation comment of this member. */
+  /// Returns the documentation comment of this member.
   public @Nullable String getDocComment() {
     return docComment;
   }
 
-  /** Returns the source location, such as start and end line, of this member. */
+  /// Returns the source location, such as start and end line, of this member.
   public SourceLocation getSourceLocation() {
     return sourceLocation;
   }
 
-  /** Returns the modifiers of this member. */
+  /// Returns the modifiers of this member.
   public Set<Modifier> getModifiers() {
     return modifiers;
   }
 
-  /** Returns the annotations of this member. */
+  /// Returns the annotations of this member.
   public List<PObject> getAnnotations() {
     return annotations;
   }
 
-  /** Tells if this member has an {@code external} modifier. */
+  /// Tells if this member has an `external` modifier.
   public boolean isExternal() {
     return modifiers.contains(Modifier.EXTERNAL);
   }
 
-  /** Tells if this member has an {@code abstract} modifier. */
+  /// Tells if this member has an `abstract` modifier.
   public boolean isAbstract() {
     return modifiers.contains(Modifier.ABSTRACT);
   }
 
-  /** Tells if this member has a {@code hidden} modifier. */
+  /// Tells if this member has a `hidden` modifier.
   public boolean isHidden() {
     return modifiers.contains(Modifier.HIDDEN);
   }
 
-  /** Tells if this member has an {@code open} modifier. */
+  /// Tells if this member has an `open` modifier.
   public boolean isOpen() {
     return modifiers.contains(Modifier.OPEN);
   }
 
-  /** Tells if this member is defined in Pkl's standard library. */
+  /// Tells if this member is defined in Pkl's standard library.
   public final boolean isStandardLibraryMember() {
     return getModuleName().startsWith("pkl.");
   }
 
-  /** Returns the unqualified name of this member. */
+  /// Returns the unqualified name of this member.
   public String getSimpleName() {
     return simpleName;
   }
 
-  /**
-   * The source location of a {@link Member}.
-   *
-   * @param startLine the first line of the member
-   * @param endLine the last line of the member
-   */
+  /// The source location of a [Member].
+  ///
+  /// @param startLine the first line of the member
+  /// @param endLine the last line of the member
   public record SourceLocation(int startLine, int endLine) implements Serializable {
     @Serial private static final long serialVersionUID = 0L;
 
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #startLine()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#startLine()].
     @Deprecated(forRemoval = true)
     public int getStartLine() {
       return startLine;
     }
 
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #endLine()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#endLine()].
     @Deprecated(forRemoval = true)
     public int getEndLine() {
       return endLine;

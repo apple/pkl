@@ -18,18 +18,16 @@ package org.pkl.parser;
 import org.pkl.parser.util.IntArray;
 import org.pkl.parser.util.SortedIntArray;
 
-/**
- * Finds all {@code <} tokens might be the start of a method call's type argument list, e.g. the
- * {@code <Int>} in {@code foo<Int>(5)}.
- *
- * <p>A candidate must have balanced {@code <} and {@code >} pairs and followed by {@code (}.
- *
- * <p>Candidates are not <i>necessarily</i> starts of type argument lists. For example, {@code
- * foo<5>()} is not one because {@code 5} is not a type.
- *
- * <p>However, this class doesn't know what a type is; this is meant to be a quick scan of the whole
- * file to help minimize speculative parsing in the underlying parser.
- */
+/// Finds all `<` tokens might be the start of a method call's type argument list, e.g. the `<Int>`
+/// in `foo<Int>(5)`.
+///
+/// A candidate must have balanced `<` and `>` pairs and followed by `(`.
+///
+/// Candidates are not _necessarily_ starts of type argument lists. For example, `foo<5>()` is not
+/// one because `5` is not a type.
+///
+/// However, this class doesn't know what a type is; this is meant to be a quick scan of the whole
+/// file to help minimize speculative parsing in the underlying parser.
 final class TypeArgumentCandidatesScanner {
   // marks a `(`, `[`, `{` or string interpolation on the stack; `<` is stored as its char index
   private static final int BRACKET = -100;
@@ -72,16 +70,14 @@ final class TypeArgumentCandidatesScanner {
     return scanner.candidates();
   }
 
-  /**
-   * The indices of the {@code <} tokens that might be type arg calls.
-   *
-   * <p>Must only call this after feeding all tokens.
-   */
+  /// The indices of the `<` tokens that might be type arg calls.
+  ///
+  /// Must only call this after feeding all tokens.
   SortedIntArray candidates() {
     return new SortedIntArray(found);
   }
 
-  /** Feeds the next token. Call in source order, for every token including affixes. */
+  /// Feeds the next token. Call in source order, for every token including affixes.
   void accept(Token token, int charIndex) {
     if (token.isAffix()) return;
     if (currentPending >= 0) {

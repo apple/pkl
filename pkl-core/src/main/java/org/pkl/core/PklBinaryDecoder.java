@@ -30,11 +30,9 @@ import org.pkl.core.runtime.BaseModule;
 import org.pkl.core.util.CollectionUtils;
 import org.pkl.core.util.pklbinary.AbstractPklBinaryDecoder;
 
-/**
- * A decoder/parser for <code>pkl-binary</code>.
- *
- * <p>For how pkl-binary turns Java, see {@link Value}.
- */
+/// A decoder/parser for `pkl-binary`.
+///
+/// For how pkl-binary turns Java, see [Value].
 public class PklBinaryDecoder extends AbstractPklBinaryDecoder {
 
   private PklBinaryDecoder(MessageUnpacker unpacker) {
@@ -45,23 +43,23 @@ public class PklBinaryDecoder extends AbstractPklBinaryDecoder {
     super(unpacker, collectionSizeLimit);
   }
 
-  /** Decode a value from the supplied byte array. */
+  /// Decode a value from the supplied byte array.
   public static Object decode(byte[] bytes) {
     return new PklBinaryDecoder(MessagePack.newDefaultUnpacker(bytes)).decode();
   }
 
-  /** Decode a value from the supplied byte array. */
+  /// Decode a value from the supplied byte array.
   public static Object decode(byte[] bytes, int collectionSizeLimit) {
     return new PklBinaryDecoder(MessagePack.newDefaultUnpacker(bytes), collectionSizeLimit)
         .decode();
   }
 
-  /** Decode a value from the supplied {@link InputStream}. */
+  /// Decode a value from the supplied [InputStream].
   public static Object decode(InputStream inputStream) {
     return new PklBinaryDecoder(MessagePack.newDefaultUnpacker(inputStream)).decode();
   }
 
-  /** Decode a value from the supplied {@link InputStream}. */
+  /// Decode a value from the supplied [InputStream].
   public static Object decode(InputStream inputStream, int collectionSizeLimit) {
     return new PklBinaryDecoder(MessagePack.newDefaultUnpacker(inputStream), collectionSizeLimit)
         .decode();

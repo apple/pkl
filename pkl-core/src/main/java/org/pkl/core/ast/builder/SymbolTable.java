@@ -304,20 +304,16 @@ public final class SymbolTable {
       return qualifiedName;
     }
 
-    /**
-     * Returns the frame slots inhabited by for-generator variables in this scope.
-     *
-     * <p>Includes outer for-generator variables.
-     */
+    /// Returns the frame slots inhabited by for-generator variables in this scope.
+    ///
+    /// Includes outer for-generator variables.
     public int[] getForGeneratorSlots() {
       return forGeneratorSlots;
     }
 
-    /**
-     * Returns the parameter slots in this scope.
-     *
-     * <p>Includes let bindings, object body params, method params, lambda params
-     */
+    /// Returns the parameter slots in this scope.
+    ///
+    /// Includes let bindings, object body params, method params, lambda params
     public int[] getParameterSlots() {
       return parameterSlots;
     }
@@ -339,20 +335,18 @@ public final class SymbolTable {
       return scope;
     }
 
-    /**
-     * Returns the lexical depth from the current scope to the top-most scope that is const. Depth
-     * is 0-indexed, and -1 means that the scope is not a const scope.
-     *
-     * <p>A const scope is a lexical scope on the right-hand side of a const property.
-     *
-     * <pre>{@code
-     * const foo = new {
-     *   bar {
-     *     baz // <-- depth == 1
-     *   }
-     * }
-     * }</pre>
-     */
+    /// Returns the lexical depth from the current scope to the top-most scope that is const. Depth
+    /// is 0-indexed, and -1 means that the scope is not a const scope.
+    ///
+    /// A const scope is a lexical scope on the right-hand side of a const property.
+    ///
+    /// ```
+    /// const foo = new {
+    ///   bar {
+    ///     baz // <-- depth == 1
+    ///   }
+    /// }
+    /// ```
     public int getConstDepth() {
       var depth = -1;
       var skipObjectBody = false;
@@ -635,28 +629,26 @@ public final class SymbolTable {
   public static class ObjectScope extends Scope implements LexicalScope {
     private final FrameSlotVariable[] bindings;
 
-    /**
-     * NOTE: object body params desugar to wrapping this object with a lambda call.
-     *
-     * <p>So, the object itself does not contribute to parameter slots in the object's frame
-     * descriptor.
-     *
-     * <p>This code:
-     *
-     * <pre>{@code
-     * foo { param ->
-     *   res = param
-     * }
-     * }</pre>
-     *
-     * Is sugar for:
-     *
-     * <pre>{@code
-     * foo = (param) -> (super.foo.apply(param)) {
-     *   res = param
-     * }
-     * }</pre>
-     */
+    /// NOTE: object body params desugar to wrapping this object with a lambda call.
+    ///
+    /// So, the object itself does not contribute to parameter slots in the object's frame
+    /// descriptor.
+    ///
+    /// This code:
+    ///
+    /// ```
+    /// foo { param ->
+    ///   res = param
+    /// }
+    /// ```
+    ///
+    /// Is sugar for:
+    ///
+    /// ```
+    /// foo = (param) -> (super.foo.apply(param)) {
+    ///   res = param
+    /// }
+    /// ```
     private ObjectScope(
         Scope parent, FrameSlotVariable[] bindings, FrameDescriptorBuilder frameDescriptorBuilder) {
       super(
@@ -1146,12 +1138,10 @@ public final class SymbolTable {
     }
   }
 
-  /**
-   * A scope where {@code this} has a special meaning (type constraint, object member predicate).
-   *
-   * <p>Technically, a scope where {@code this} isn't {@code frame.getArguments()[0]}, but the value
-   * at an auxiliary slot identified by {@link VmUtils#CUSTOM_THIS_FRAME_SLOT_ID}.
-   */
+  /// A scope where `this` has a special meaning (type constraint, object member predicate).
+  ///
+  /// Technically, a scope where `this` isn't `frame.getArguments()[0]`, but the value at an
+  /// auxiliary slot identified by [VmUtils#CUSTOM_THIS_FRAME_SLOT_ID].
   public static final class CustomThisScope extends Scope {
 
     public CustomThisScope(Scope parent, FrameDescriptorBuilder frameDescriptorBuilder) {

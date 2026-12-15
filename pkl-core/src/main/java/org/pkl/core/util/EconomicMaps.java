@@ -24,10 +24,7 @@ import org.graalvm.collections.UnmodifiableEconomicMap;
 import org.graalvm.collections.UnmodifiableMapCursor;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Puts {@link TruffleBoundary}s on {@link EconomicMap} methods and provides some added
- * functionality.
- */
+/// Puts [TruffleBoundary]s on [EconomicMap] methods and provides some added functionality.
 public final class EconomicMaps {
   private EconomicMaps() {}
 

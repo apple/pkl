@@ -39,35 +39,30 @@ import org.pkl.core.util.IoUtils;
 public final class PluginUtils {
   private PluginUtils() {}
 
-  /**
-   * Parses the specified source module notation into a "parsed" notation which is then used for
-   * input path tracking and as an argument for the CLI API.
-   *
-   * <p>This method accepts the following input types:
-   *
-   * <ul>
-   *   <li>{@link URI} - used as is.
-   *   <li>{@link File} - used as is.
-   *   <li>{@link Path} - converted to a {@link File}. This conversion may fail because not all
-   *       {@link Path}s point to the local file system.
-   *   <li>{@link URL} - converted to a {@link URI}. This conversion may fail because {@link URL}
-   *       allows for URLs which are not compliant URIs.
-   *   <li>{@link CharSequence} - first, converted to a string. If this string is "URI-like" (see
-   *       {@link IoUtils#isUriLike(String)}), then we attempt to parse it as a {@link URI}, which
-   *       may fail. Otherwise, we attempt to parse it as a {@link Path}, which is then converted to
-   *       a {@link File} (both of these operations may fail).
-   *   <li>{@link FileSystemLocation} - converted to a {@link File} via the {@link
-   *       FileSystemLocation#getAsFile()} method.
-   * </ul>
-   *
-   * In case the returned value is determined to be a {@link URI}, then this URI is first checked
-   * for whether its scheme is {@code file}, like {@code file:///example/path}. In such case, this
-   * method returns a {@link File} corresponding to the file path in the URI. Otherwise, a {@link
-   * URI} instance is returned.
-   *
-   * @throws InvalidUserDataException In case the input is none of the types described above, or
-   *     when the underlying value cannot be parsed correctly.
-   */
+  /// Parses the specified source module notation into a "parsed" notation which is then used for
+  /// input path tracking and as an argument for the CLI API.
+  ///
+  /// This method accepts the following input types:
+  ///
+  /// - [URI] - used as is.
+  /// - [File] - used as is.
+  /// - [Path] - converted to a [File]. This conversion may fail because not all [Path]s point to
+  ///   the local file system.
+  /// - [URL] - converted to a [URI]. This conversion may fail because [URL] allows for URLs which
+  ///   are not compliant URIs.
+  /// - [CharSequence] - first, converted to a string. If this string is "URI-like" (see
+  ///   [IoUtils#isUriLike(String)]), then we attempt to parse it as a [URI], which may fail.
+  ///   Otherwise, we attempt to parse it as a [Path], which is then converted to a [File] (both of
+  ///   these operations may fail).
+  /// - [FileSystemLocation] - converted to a [File] via the [FileSystemLocation#getAsFile()]
+  ///   method.
+  ///
+  /// In case the returned value is determined to be a [URI], then this URI is first checked for
+  /// whether its scheme is `file`, like `file:///example/path`. In such case, this method returns a
+  /// [File] corresponding to the file path in the URI. Otherwise, a [URI] instance is returned.
+  ///
+  /// @throws InvalidUserDataException In case the input is none of the types described above, or
+  ///   when the underlying value cannot be parsed correctly.
   public static Object parseModuleNotation(Object notation) {
     if (notation instanceof URI uri) {
       if ("file".equals(uri.getScheme())) {
@@ -114,11 +109,9 @@ public final class PluginUtils {
     }
   }
 
-  /**
-   * Converts either a file or a URI to a URI. We convert a relative file to a URI via the {@link
-   * IoUtils#createUri(String)} because other ways of conversion can make relative paths into
-   * absolute URIs, which may break module loading.
-   */
+  /// Converts either a file or a URI to a URI. We convert a relative file to a URI via the
+  /// [IoUtils#createUri(String)] because other ways of conversion can make relative paths into
+  /// absolute URIs, which may break module loading.
   public static URI parsedModuleNotationToUri(Object notation) {
     if (notation instanceof File file) {
       if (file.isAbsolute()) {
@@ -136,18 +129,16 @@ public final class PluginUtils {
     return parsedModuleNotationToUri(parsed1);
   }
 
-  /**
-   * Parses the list of file-scheme transitive imports from the JSON output file produced by an
-   * analyze imports task. Returns an empty list if the file does not exist. Throws a {@link
-   * RuntimeException} if the file exists but cannot be read or parsed, so that upstream errors are
-   * not silently lost.
-   *
-   * <p>The automatically-created {@code GatherImports} tasks always write JSON, so this method
-   * assumes JSON format and should only be called for those tasks.
-   *
-   * @param outputFile the output file produced by the analyze imports task
-   * @return the list of file-based transitive import paths
-   */
+  /// Parses the list of file-scheme transitive imports from the JSON output file produced by an
+  /// analyze imports task. Returns an empty list if the file does not exist. Throws a
+  /// [RuntimeException] if the file exists but cannot be read or parsed, so that upstream errors
+  /// are not silently lost.
+  ///
+  /// The automatically-created `GatherImports` tasks always write JSON, so this method assumes JSON
+  /// format and should only be called for those tasks.
+  ///
+  /// @param outputFile the output file produced by the analyze imports task
+  /// @return the list of file-based transitive import paths
   public static List<File> parseTransitiveFiles(RegularFile outputFile) {
     if (!outputFile.getAsFile().exists()) {
       return Collections.emptyList();
@@ -166,13 +157,10 @@ public final class PluginUtils {
     }
   }
 
-  /**
-   * Equivalent to {@code provider.map(it -> f.apply(it)).getOrNull()}.
-   *
-   * <p>This function is necessary because in some cases doing {@code
-   * someProvider.map(...).getOrNull()} may trigger validation errors inside Gradle, when {@code
-   * someProvider} is derived from a property.
-   */
+  /// Equivalent to `provider.map(it -> f.apply(it)).getOrNull()`.
+  ///
+  /// This function is necessary because in some cases doing `someProvider.map(...).getOrNull()` may
+  /// trigger validation errors inside Gradle, when `someProvider` is derived from a property.
   public static <T, U> @Nullable U mapAndGetOrNull(Provider<T> provider, Function<T, U> f) {
     @Nullable T value = provider.getOrNull();
     return value == null ? null : f.apply(value);

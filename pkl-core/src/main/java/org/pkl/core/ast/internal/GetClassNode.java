@@ -37,10 +37,7 @@ public abstract class GetClassNode extends ExpressionNode {
     super();
   }
 
-  /**
-   * When only using this execute method, pass `null` for `valueNode` to {@link
-   * GetClassNodeGen#create}.
-   */
+  /// When only using this execute method, pass `null` for `valueNode` to [GetClassNodeGen#create].
   public abstract VmClass executeWith(VirtualFrame frame, Object value);
 
   @Specialization

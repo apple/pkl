@@ -19,10 +19,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.concurrent.TimeUnit;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The unit of a {@link Duration}. In Pkl, duration units are represented as String {@link
- * #getSymbol() symbols}.
- */
+/// The unit of a [Duration]. In Pkl, duration units are represented as String
+/// [`symbols`][#getSymbol()].
 public enum DurationUnit {
   NANOS(1, "ns"),
   MICROS(1000, "us"),
@@ -41,10 +39,7 @@ public enum DurationUnit {
     this.symbol = symbol;
   }
 
-  /**
-   * Returns the unit with the given symbol, or {@code null} if no unit with the given symbol
-   * exists.
-   */
+  /// Returns the unit with the given symbol, or `null` if no unit with the given symbol exists.
   public static @Nullable DurationUnit parse(String symbol) {
     return switch (symbol) {
       case "ns" -> NANOS;
@@ -58,17 +53,17 @@ public enum DurationUnit {
     };
   }
 
-  /** Returns the string symbol of this unit. */
+  /// Returns the string symbol of this unit.
   public String getSymbol() {
     return symbol;
   }
 
-  /** Returns the conversion factor from this unit to nanoseconds. */
+  /// Returns the conversion factor from this unit to nanoseconds.
   public long getNanos() {
     return nanos;
   }
 
-  /** Converts this unit to a {@link java.time.temporal.ChronoUnit}. */
+  /// Converts this unit to a [java.time.temporal.ChronoUnit].
   public ChronoUnit toChronoUnit() {
     return switch (this) {
       case NANOS -> ChronoUnit.NANOS;
@@ -81,7 +76,7 @@ public enum DurationUnit {
     };
   }
 
-  /** Converts this unit to a {@link java.util.concurrent.TimeUnit}. */
+  /// Converts this unit to a [java.util.concurrent.TimeUnit].
   public TimeUnit toTimeUnit() {
     return switch (this) {
       case NANOS -> TimeUnit.NANOSECONDS;

@@ -57,7 +57,7 @@ public abstract class Member {
     return modifiers;
   }
 
-  /** Null for members that don't have a name, such as listing/mapping members and lambdas. */
+  /// Null for members that don't have a name, such as listing/mapping members and lambdas.
   public @Nullable Identifier getNameOrNull() {
     return name;
   }
@@ -67,12 +67,12 @@ public abstract class Member {
     return name;
   }
 
-  /** For use in user-facing messages. May contain placeholders for computed name parts. */
+  /// For use in user-facing messages. May contain placeholders for computed name parts.
   public final String getQualifiedName() {
     return qualifiedName;
   }
 
-  /** For use in user-facing messages. Non-null iff getName() is non-null. */
+  /// For use in user-facing messages. Non-null iff getName() is non-null.
   public abstract @Nullable String getCallSignature();
 
   public final boolean isLocal() {

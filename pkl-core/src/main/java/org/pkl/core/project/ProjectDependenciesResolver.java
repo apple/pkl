@@ -36,14 +36,12 @@ import org.pkl.core.util.EconomicSets;
 import org.pkl.core.util.ErrorMessages;
 import org.pkl.core.util.IoUtils;
 
-/**
- * Given a project's dependencies, build the dependency list.
- *
- * <p>Resolves all dependencies using the <a
- * href="https://research.swtch.com/vgo-mvs#algorithm_1">Construct Build List</a> algorithm.
- *
- * <p>Resolved dependencies have URI `projectpackage` to indicate that they should be project-local.
- */
+/// Given a project's dependencies, build the dependency list.
+///
+/// Resolves all dependencies using the [Construct Build
+/// List](https://research.swtch.com/vgo-mvs#algorithm_1) algorithm.
+///
+/// Resolved dependencies have URI `projectpackage` to indicate that they should be project-local.
 public final class ProjectDependenciesResolver {
   private final Project project;
   private final PackageResolver packageResolver;

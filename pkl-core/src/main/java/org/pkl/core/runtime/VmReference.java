@@ -324,9 +324,7 @@ public final class VmReference extends VmValue {
     throw new VmReferenceAccessError(type, VmReferenceAccessErrorType.CANNOT_FIND_MEMBER);
   }
 
-  /**
-   * Tells if this reference's referent type is a subtype of {@code type}. Does not check domain.
-   */
+  /// Tells if this reference's referent type is a subtype of `type`. Does not check domain.
   public boolean referentTypeIsSubtypeOf(VmType type, VmClass thisClass, VmClass moduleClass) {
     // fast path: if referent is unknown it can match any type check
     if (referentType == UnknownType.INSTANCE) {

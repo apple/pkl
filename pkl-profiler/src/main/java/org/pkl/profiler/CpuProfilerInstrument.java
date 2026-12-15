@@ -18,23 +18,19 @@ package org.pkl.profiler;
 import com.oracle.truffle.api.instrumentation.TruffleInstrument;
 import com.oracle.truffle.api.instrumentation.TruffleInstrument.Registration;
 import com.oracle.truffle.tools.profiler.CPUSampler;
-import com.oracle.truffle.tools.profiler.impl.CPUSamplerInstrument;
 import com.oracle.truffle.tools.profiler.impl.ProfilerToolFactory;
 import org.jspecify.annotations.Nullable;
 import org.pkl.profiler.impl.CpuProfilerImpl;
 
-/**
- * A profiler for Pkl that samples the CPU and generates pprof output.
- *
- * <p>This instrument doesn't take any engine options. Pkl's polyglot engine is a singleton (stdlib
- * modules are singletons, so using different engines results in errors like "Invalid sharing of AST
- * Nodes"), and Truffle instruments are associated with engine instances, so there's no way to
- * configure the profiler per run via engine options.
- *
- * <p>Instead, the instrument exposes a {@link CpuProfiler} service. Look it up from the engine's
- * instrument and call {@link CpuProfiler#start} and {@link CpuProfiler#stop} to profile a section
- * of code.
- */
+/// A profiler for Pkl that samples the CPU and generates pprof output.
+///
+/// This instrument doesn't take any engine options. Pkl's polyglot engine is a singleton (stdlib
+/// modules are singletons, so using different engines results in errors like "Invalid sharing of
+/// AST Nodes"), and Truffle instruments are associated with engine instances, so there's no way to
+/// configure the profiler per run via engine options.
+///
+/// Instead, the instrument exposes a [CpuProfiler] service. Look it up from the engine's instrument
+/// and call [CpuProfiler#start] and [CpuProfiler#stop] to profile a section of code.
 @Registration(
     id = CpuProfilerInstrument.ID,
     name = "Pkl CPU Profiler",
@@ -47,12 +43,10 @@ public final class CpuProfilerInstrument extends TruffleInstrument {
 
   private @Nullable CpuProfilerImpl profiler;
 
-  /**
-   * Returns the factory for {@link CPUSampler}.
-   *
-   * <p>For some reason, their {@code createFactory} is a private method, so reflection is needed.
-   * GraalVM's {@link CPUSamplerInstrument} does the same thing.
-   */
+  /// Returns the factory for [CPUSampler].
+  ///
+  /// For some reason, their `createFactory` is a private method, so reflection is needed. GraalVM's
+  /// [CPUSamplerInstrument] does the same thing.
   @SuppressWarnings("unchecked")
   private static ProfilerToolFactory<CPUSampler> getCpuSamplerFactory() {
     try {

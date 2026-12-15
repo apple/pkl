@@ -15,7 +15,7 @@
  */
 package org.pkl.formatter;
 
-/** Grammar compatibility version. */
+/// Grammar compatibility version.
 public enum GrammarVersion {
   V1(1, "0.25 - 0.29"),
   V2(2, "0.30+");

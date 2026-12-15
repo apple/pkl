@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,32 +17,28 @@ package org.pkl.core;
 
 import java.io.Serializable;
 
-/**
- * Java representation of a Pkl value.
- *
- * <p>The following Pkl values aren't represented as {@code Value} but as instances of Java standard
- * library classes:
- *
- * <ul>
- *   <li>{@code pkl.base#String}: {@link java.lang.String}
- *   <li>{@code pkl.base#Boolean}: {@link java.lang.Boolean}
- *   <li>{@code pkl.base#Int}: {@link java.lang.Long}
- *   <li>{@code pkl.base#Float}: {@link java.lang.Double}
- *   <li>{@code pkl.base#List}: {@link java.util.List}
- *   <li>{@code pkl.base#Set}: {@link java.util.Set}
- *   <li>{@code pkl.base#Map}: {@link java.util.Map}
- *   <li>{@code pkl.base#Listing}: {@link java.util.List}
- *   <li>{@code pkl.base#Mapping}: {@link java.util.Map}
- *   <li>{@code pkl.base#Regex}: {@link java.util.regex.Pattern}
- * </ul>
- */
+/// Java representation of a Pkl value.
+///
+/// The following Pkl values aren't represented as `Value` but as instances of Java standard library
+/// classes:
+///
+/// - `pkl.base#String`: [java.lang.String]
+/// - `pkl.base#Boolean`: [java.lang.Boolean]
+/// - `pkl.base#Int`: [java.lang.Long]
+/// - `pkl.base#Float`: [java.lang.Double]
+/// - `pkl.base#List`: [java.util.List]
+/// - `pkl.base#Set`: [java.util.Set]
+/// - `pkl.base#Map`: [java.util.Map]
+/// - `pkl.base#Listing`: [java.util.List]
+/// - `pkl.base#Mapping`: [java.util.Map]
+/// - `pkl.base#Regex`: [java.util.regex.Pattern]
 public interface Value extends Serializable {
-  /** Invokes the given visitor's visit method for this {@code Value}. */
+  /// Invokes the given visitor's visit method for this `Value`.
   void accept(ValueVisitor visitor);
 
-  /** Invokes the given converters's convert method for this {@code Value}. */
+  /// Invokes the given converters's convert method for this `Value`.
   <T> T accept(ValueConverter<T> converter);
 
-  /** Returns information about the Pkl class associated with this {@code Value}. */
+  /// Returns information about the Pkl class associated with this `Value`.
   PClassInfo<?> getClassInfo();
 }

@@ -45,58 +45,49 @@ import org.pkl.messaging.externalreader.ExternalModuleResolver;
 import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 import org.pkl.messaging.externalreader.ModuleReaderSpec;
 
-/** Utilities for creating and using {@link ModuleKey}s. */
+/// Utilities for creating and using [ModuleKey]s.
 public final class ModuleKeys {
   private ModuleKeys() {}
 
-  /**
-   * Tells if the given module is a standard library module. Standard library modules ship with the
-   * language and have a URI of the form {@code pkl:<simple module name>}.
-   */
+  /// Tells if the given module is a standard library module. Standard library modules ship with the
+  /// language and have a URI of the form `pkl:<simple module name>`.
   public static boolean isStdLibModule(ModuleKey module) {
     return module instanceof StandardLibrary;
   }
 
-  /** Tells if the given module is the standard library module with URI {@code pkl:base}. */
+  /// Tells if the given module is the standard library module with URI `pkl:base`.
   @TruffleBoundary
   public static boolean isBaseModule(ModuleKey module) {
     return isStdLibModule(module) && module.getUri().getSchemeSpecificPart().equals("base");
   }
 
-  /**
-   * Creates a module key identified by the given URI and backed by the given source code. Shorthand
-   * for {@code synthetic(uri, uri, uri, sourceText, false}.
-   */
+  /// Creates a module key identified by the given URI and backed by the given source code.
+  /// Shorthand for `synthetic(uri, uri, uri, sourceText, false`.
   public static ModuleKey synthetic(URI uri, String sourceText) {
     return new Synthetic(uri, uri, uri, sourceText, false);
   }
 
-  /**
-   * Creates a module key identified by the given URI and backed by the given source code. Module
-   * imports will be resolved against the given {@code importBaseUri}. If {@code isCached} is {@code
-   * true}, the resulting module will be cached with {@code uri} and {@code resolvedUri} used as
-   * cache keys.
-   */
+  /// Creates a module key identified by the given URI and backed by the given source code. Module
+  /// imports will be resolved against the given `importBaseUri`. If `isCached` is `true`, the
+  /// resulting module will be cached with `uri` and `resolvedUri` used as cache keys.
   public static ModuleKey synthetic(
       URI uri, URI importBaseUri, URI resolvedUri, String sourceText, boolean isCached) {
     return new Synthetic(uri, importBaseUri, resolvedUri, sourceText, isCached);
   }
 
-  /**
-   * Creates a module key for the standard library module with the given URI. The URI for a standard
-   * library module is {@code pkl:<simple module name>}. For example, the URI for the base library
-   * module is {@code pkl:base}.
-   */
+  /// Creates a module key for the standard library module with the given URI. The URI for a
+  /// standard library module is `pkl:<simple module name>`. For example, the URI for the base
+  /// library module is `pkl:base`.
   public static ModuleKey standardLibrary(URI uri) {
     return new StandardLibrary(uri);
   }
 
-  /** Creates a module key for a {@code file:} module. */
+  /// Creates a module key for a `file:` module.
   public static ModuleKey file(URI uri) throws URISyntaxException {
     return new File(uri);
   }
 
-  /** Creates a module key for a {@code file:} module. */
+  /// Creates a module key for a `file:` module.
   public static ModuleKey file(Path path) {
     try {
       return new File(path.toAbsolutePath().toUri());
@@ -106,32 +97,27 @@ public final class ModuleKeys {
     }
   }
 
-  /**
-   * Creates a module key for a {@code modulepath:} module to be resolved with the given resolver.
-   */
+  /// Creates a module key for a `modulepath:` module to be resolved with the given resolver.
   public static ModuleKey modulePath(URI uri, ModulePathResolver resolver) {
     return new ModulePath(uri, resolver);
   }
 
-  /**
-   * Creates a module key for a {@code modulepath:} module to be resolved with the given class
-   * loader.
-   */
+  /// Creates a module key for a `modulepath:` module to be resolved with the given class loader.
   public static ModuleKey classPath(URI uri, ClassLoader classLoader) {
     return new ClassPath(uri, classLoader);
   }
 
-  /** Creates a module key for the module with the given URL. */
+  /// Creates a module key for the module with the given URL.
   public static ModuleKey genericUrl(URI url) {
     return new GenericUrl(url);
   }
 
-  /** Creates a module key for {@code http:} and {@code https:} uris. */
+  /// Creates a module key for `http:` and `https:` uris.
   public static ModuleKey http(URI url) {
     return new Http(url);
   }
 
-  /** Creates a module key for the given package. */
+  /// Creates a module key for the given package.
   public static ModuleKey pkg(URI uri) throws URISyntaxException {
     var assetUri = new PackageAssetUri(uri);
     return new Package(assetUri);
@@ -142,16 +128,14 @@ public final class ModuleKeys {
     return new ProjectPackage(assetUri);
   }
 
-  /** Creates a module key for an externally read module. */
+  /// Creates a module key for an externally read module.
   public static ModuleKey externalResolver(
       URI uri, ModuleReaderSpec spec, ExternalModuleResolver resolver) {
     return new ExternalResolver(uri, spec, resolver);
   }
 
-  /**
-   * Creates a module key that behaves like {@code delegate}, except that it returns {@code text} as
-   * its loaded source.
-   */
+  /// Creates a module key that behaves like `delegate`, except that it returns `text` as its loaded
+  /// source.
   public static ModuleKey cached(ModuleKey delegate, String text) {
     return new CachedModuleKey(delegate, text);
   }
@@ -639,7 +623,7 @@ public final class ModuleKeys {
     }
   }
 
-  /** Represents a module imported via the {@code package} scheme. */
+  /// Represents a module imported via the `package` scheme.
   private static class Package extends AbstractPackage {
 
     Package(PackageAssetUri packageAssetUri) {
@@ -689,13 +673,11 @@ public final class ModuleKeys {
     }
   }
 
-  /**
-   * Represents a module imported via the {@code projectpackage} scheme.
-   *
-   * <p>The {@code projectpackage} scheme is what project-local dependencies resolve to when
-   * imported using dependency notation (for example, {@code import "@foo/bar.pkl"}). This scheme is
-   * an internal implementation detail, and we do not expect a module to declare this.
-   */
+  /// Represents a module imported via the `projectpackage` scheme.
+  ///
+  /// The `projectpackage` scheme is what project-local dependencies resolve to when imported using
+  /// dependency notation (for example, `import "@foo/bar.pkl"`). This scheme is an internal
+  /// implementation detail, and we do not expect a module to declare this.
   public static class ProjectPackage extends AbstractPackage {
 
     ProjectPackage(PackageAssetUri packageAssetUri) {
@@ -842,7 +824,7 @@ public final class ModuleKeys {
         throws IOException, SecurityManagerException {
       securityManager.checkResolveModule(baseUri);
       return resolver.listElements(baseUri).stream()
-          .map((it) -> new PathElement(it.getName(), it.isDirectory()))
+          .map(it -> new PathElement(it.getName(), it.isDirectory()))
           .toList();
     }
 

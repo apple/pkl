@@ -19,12 +19,10 @@ import java.util.*;
 import java.util.regex.*;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A <a href="https://semver.org/spec/v2.0.0.html">semantic version</a>.
- *
- * <p>This class guarantees that valid semantic version numbers are handled correctly, but does
- * <em>not</em> guarantee that invalid semantic version numbers are rejected.
- */
+/// A [semantic version](https://semver.org/spec/v2.0.0.html).
+///
+/// This class guarantees that valid semantic version numbers are handled correctly, but does _not_
+/// guarantee that invalid semantic version numbers are rejected.
 // copied by `org.pkl.executor.Version` to avoid dependency on pkl-core
 @SuppressWarnings("Duplicates")
 public final class Version implements Comparable<Version> {
@@ -38,19 +36,18 @@ public final class Version implements Comparable<Version> {
       Comparator.comparingInt(Version::getMajor)
           .thenComparingInt(Version::getMinor)
           .thenComparingInt(Version::getPatch)
-          .thenComparing(
-              (v1, v2) -> {
-                if (v1.preRelease == null) return v2.preRelease == null ? 0 : 1;
-                if (v2.preRelease == null) return -1;
-                var ids1 = v1.getPreReleaseIdentifiers();
-                var ids2 = v2.getPreReleaseIdentifiers();
-                var minSize = Math.min(ids1.length, ids2.length);
-                for (var i = 0; i < minSize; i++) {
-                  var result = ids1[i].compareTo(ids2[i]);
-                  if (result != 0) return result;
-                }
-                return Integer.compare(ids1.length, ids2.length);
-              });
+          .thenComparing((v1, v2) -> {
+            if (v1.preRelease == null) return v2.preRelease == null ? 0 : 1;
+            if (v2.preRelease == null) return -1;
+            var ids1 = v1.getPreReleaseIdentifiers();
+            var ids2 = v2.getPreReleaseIdentifiers();
+            var minSize = Math.min(ids1.length, ids2.length);
+            for (var i = 0; i < minSize; i++) {
+              var result = ids1[i].compareTo(ids2[i]);
+              if (result != 0) return result;
+            }
+            return Integer.compare(ids1.length, ids2.length);
+          });
 
   private final int major;
   private final int minor;
@@ -60,7 +57,7 @@ public final class Version implements Comparable<Version> {
 
   private volatile Identifier @Nullable [] __preReleaseIdentifiers;
 
-  /** Constructs a semantic version. */
+  /// Constructs a semantic version.
   public Version(
       int major, int minor, int patch, @Nullable String preRelease, @Nullable String build) {
     this.major = major;
@@ -70,12 +67,10 @@ public final class Version implements Comparable<Version> {
     this.build = build;
   }
 
-  /**
-   * Parses the given string as a semantic version number.
-   *
-   * <p>Throws {@link IllegalArgumentException} if the given string could not be parsed as a
-   * semantic version number or is too large to fit into a {@link Version}.
-   */
+  /// Parses the given string as a semantic version number.
+  ///
+  /// Throws [IllegalArgumentException] if the given string could not be parsed as a semantic
+  /// version number or is too large to fit into a [Version].
   public static Version parse(String version) {
     var result = parseOrNull(version);
     if (result != null) return result;
@@ -89,12 +84,10 @@ public final class Version implements Comparable<Version> {
         String.format("`%s` could not be parsed as a semantic version number.", version));
   }
 
-  /**
-   * Parses the given string as a semantic version number.
-   *
-   * <p>Returns {@code null} if the given string could not be parsed as a semantic version number or
-   * is too large to fit into a {@link Version}.
-   */
+  /// Parses the given string as a semantic version number.
+  ///
+  /// Returns `null` if the given string could not be parsed as a semantic version number or is too
+  /// large to fit into a [Version].
   public static @Nullable Version parseOrNull(String version) {
     var matcher = VERSION.matcher(version);
     if (!matcher.matches()) return null;
@@ -111,85 +104,85 @@ public final class Version implements Comparable<Version> {
     }
   }
 
-  /** Returns a comparator for semantic versions. */
+  /// Returns a comparator for semantic versions.
   public static Comparator<Version> comparator() {
     return COMPARATOR;
   }
 
-  /** Returns the major version. */
+  /// Returns the major version.
   public int getMajor() {
     return major;
   }
 
-  /** Returns a copy of this version with the given major version. */
+  /// Returns a copy of this version with the given major version.
   public Version withMajor(int major) {
     return new Version(major, minor, patch, preRelease, build);
   }
 
-  /** Returns the minor version. */
+  /// Returns the minor version.
   public int getMinor() {
     return minor;
   }
 
-  /** Returns a copy of this version with the given minor version. */
+  /// Returns a copy of this version with the given minor version.
   public Version withMinor(int minor) {
     return new Version(major, minor, patch, preRelease, build);
   }
 
-  /** Returns the patch version. */
+  /// Returns the patch version.
   public int getPatch() {
     return patch;
   }
 
-  /** Returns a copy of this version with the given patch version. */
+  /// Returns a copy of this version with the given patch version.
   public Version withPatch(int patch) {
     return new Version(major, minor, patch, preRelease, build);
   }
 
-  /** Returns the pre-release version (if any). */
+  /// Returns the pre-release version (if any).
   public @Nullable String getPreRelease() {
     return preRelease;
   }
 
-  /** Returns a copy of this version with the given pre-release version. */
+  /// Returns a copy of this version with the given pre-release version.
   public Version withPreRelease(@Nullable String preRelease) {
     return new Version(major, minor, patch, preRelease, build);
   }
 
-  /** Returns the build metadata (if any). */
+  /// Returns the build metadata (if any).
   public @Nullable String getBuild() {
     return build;
   }
 
-  /** Returns a copy of this version with the given build metadata. */
+  /// Returns a copy of this version with the given build metadata.
   public Version withBuild(@Nullable String build) {
     return new Version(major, minor, patch, preRelease, build);
   }
 
-  /** Tells if this version has no pre-release version or build metadata. */
+  /// Tells if this version has no pre-release version or build metadata.
   public boolean isNormal() {
     return preRelease == null && build == null;
   }
 
-  /** Tells if this version has a non-zero major version and no pre-release version. */
+  /// Tells if this version has a non-zero major version and no pre-release version.
   public boolean isStable() {
     return major != 0 && preRelease == null;
   }
 
-  /** Strips any pre-release version and build metadata from this version. */
+  /// Strips any pre-release version and build metadata from this version.
   public Version toNormal() {
     return preRelease == null && build == null
         ? this
         : new Version(major, minor, patch, null, null);
   }
 
-  /** Compares this version to the given version according to semantic versioning rules. */
+  /// Compares this version to the given version according to semantic versioning rules.
   @Override
   public int compareTo(Version other) {
     return COMPARATOR.compare(this, other);
   }
 
-  /** Tells if this version is equal to {@code obj} according to semantic versioning rules. */
+  /// Tells if this version is equal to `obj` according to semantic versioning rules.
   @Override
   public boolean equals(@Nullable Object obj) {
     if (this == obj) return true;
@@ -222,11 +215,10 @@ public final class Version implements Comparable<Version> {
           preRelease == null
               ? new Identifier[0]
               : Arrays.stream(preRelease.split("\\."))
-                  .map(
-                      str ->
-                          NUMERIC_IDENTIFIER.matcher(str).matches()
-                              ? new Identifier(Long.parseLong(str), null)
-                              : new Identifier(-1, str))
+                  .map(str ->
+                      NUMERIC_IDENTIFIER.matcher(str).matches()
+                          ? new Identifier(Long.parseLong(str), null)
+                          : new Identifier(-1, str))
                   .toArray(Identifier[]::new);
     }
     //noinspection DataFlowIssue

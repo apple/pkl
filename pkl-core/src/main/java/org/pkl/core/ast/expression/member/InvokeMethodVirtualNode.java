@@ -39,7 +39,7 @@ import org.pkl.core.runtime.VmClass;
 import org.pkl.core.runtime.VmFunction;
 import org.pkl.core.runtime.VmUtils;
 
-/** A virtual method call. */
+/// A virtual method call.
 @SuppressWarnings("DuplicatedCode")
 @ImportStatic(Identifier.class)
 @NodeChild(value = "receiverNode", type = ExpressionNode.class)
@@ -84,15 +84,13 @@ public abstract class InvokeMethodVirtualNode extends AbstractInvokeMethodNode {
         qualifiedName);
   }
 
-  /**
-   * When only using this execute method, pass `null` for `receiverNode` and `receiverClassNode` to
-   * {@link InvokeMethodVirtualNodeGen#create}.
-   */
+  /// When only using this execute method, pass `null` for `receiverNode` and `receiverClassNode` to
+  /// [InvokeMethodVirtualNodeGen#create].
   public abstract Object executeWith(VirtualFrame frame, Object value, VmClass clazz);
 
   protected abstract ExpressionNode getReceiverNode();
 
-  /** Intrinsifies `FunctionN.apply()` calls. */
+  /// Intrinsifies `FunctionN.apply()` calls.
   @Specialization(guards = {"methodName == APPLY", "receiver.getCallTarget() == cachedCallTarget"})
   protected Object evalFunctionCached(
       VirtualFrame frame,
@@ -105,7 +103,7 @@ public abstract class InvokeMethodVirtualNode extends AbstractInvokeMethodNode {
     return callNode.call(args);
   }
 
-  /** Intrinsifies `FunctionN.apply()` calls. */
+  /// Intrinsifies `FunctionN.apply()` calls.
   @Specialization(guards = "methodName == APPLY", replaces = "evalFunctionCached")
   protected Object evalFunction(
       VirtualFrame frame,

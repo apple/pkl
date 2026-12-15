@@ -21,11 +21,9 @@ import java.util.List;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Parent interface to builder classes for configuring a {@link SecurityManager}.
- *
- * @param <B> concrete type of the builder class to maintain covariance in inherited methods
- */
+/// Parent interface to builder classes for configuring a [SecurityManager].
+///
+/// @param <B> concrete type of the builder class to maintain covariance in inherited methods
 public interface SecurityManagerBuilder<B extends SecurityManagerBuilder<B>> {
   B addAllowedModule(Pattern pattern);
 

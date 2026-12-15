@@ -31,11 +31,9 @@ import org.pkl.executor.spi.v1.ExecutorSpiOptions4;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Options for {@link Executor#evaluatePath}.
- *
- * <p>To create {@code ExecutorOptions}, use its {@linkplain #builder builder}.
- */
+/// Options for [Executor#evaluatePath].
+///
+/// To create `ExecutorOptions`, use its [builder][#builder].
 public final class ExecutorOptions {
   private static final Logger logger = LoggerFactory.getLogger(ExecutorOptions.class);
 
@@ -71,7 +69,7 @@ public final class ExecutorOptions {
 
   private final int spiOptionsVersion; // -1 means use latest
 
-  /** Returns the module cache dir that the CLI uses by default. */
+  /// Returns the module cache dir that the CLI uses by default.
   public static Path defaultModuleCacheDir() {
     return defaultModuleCacheDir(
         Path.of(System.getProperty("user.home")), isWindowsOs(), System.getenv());
@@ -115,11 +113,9 @@ public final class ExecutorOptions {
     return new Builder();
   }
 
-  /**
-   * A builder of {@link ExecutorOptions}.
-   *
-   * <p>It is safe to create multiple options objects with the same builder.
-   */
+  /// A builder of [ExecutorOptions].
+  ///
+  /// It is safe to create multiple options objects with the same builder.
   public static final class Builder {
     private List<String> allowedModules = List.of();
     private List<String> allowedResources = List.of();
@@ -140,99 +136,95 @@ public final class ExecutorOptions {
 
     private Builder() {}
 
-    /** API equivalent of the {@code --allowed-modules} CLI option. */
+    /// API equivalent of the `--allowed-modules` CLI option.
     public Builder allowedModules(List<String> allowedModules) {
       this.allowedModules = allowedModules;
       return this;
     }
 
-    /** API equivalent of the {@code --allowed-modules} CLI option. */
+    /// API equivalent of the `--allowed-modules` CLI option.
     public Builder allowedModules(String... allowedModules) {
       this.allowedModules = List.of(allowedModules);
       return this;
     }
 
-    /** API equivalent of the {@code --allowed-resources} CLI option. */
+    /// API equivalent of the `--allowed-resources` CLI option.
     public Builder allowedResources(List<String> allowedResources) {
       this.allowedResources = allowedResources;
       return this;
     }
 
-    /** API equivalent of the {@code --allowed-resources} CLI option. */
+    /// API equivalent of the `--allowed-resources` CLI option.
     public Builder allowedResources(String... allowedResources) {
       this.allowedResources = List.of(allowedResources);
       return this;
     }
 
-    /** API equivalent of the repeatable {@code --env-var} CLI option. */
+    /// API equivalent of the repeatable `--env-var` CLI option.
     public Builder environmentVariables(Map<String, String> environmentVariables) {
       this.environmentVariables = environmentVariables;
       return this;
     }
 
-    /** API equivalent of the repeatable {@code --property} CLI option. */
+    /// API equivalent of the repeatable `--property` CLI option.
     public Builder externalProperties(Map<String, String> externalProperties) {
       this.externalProperties = externalProperties;
       return this;
     }
 
-    /** API equivalent of the {@code --module-path} CLI option. */
+    /// API equivalent of the `--module-path` CLI option.
     public Builder modulePath(List<Path> modulePath) {
       this.modulePath = modulePath;
       return this;
     }
 
-    /** API equivalent of the {@code --module-path} CLI option. */
+    /// API equivalent of the `--module-path` CLI option.
     public Builder modulePath(Path... modulePath) {
       this.modulePath = List.of(modulePath);
       return this;
     }
 
-    /** API equivalent of the {@code --root-dir} CLI option. */
+    /// API equivalent of the `--root-dir` CLI option.
     public Builder rootDir(/*Nullable*/ Path rootDir) {
       this.rootDir = rootDir;
       return this;
     }
 
-    /** API equivalent of the {@code --timeout} CLI option. */
+    /// API equivalent of the `--timeout` CLI option.
     public Builder timeout(/*Nullable*/ Duration timeout) {
       this.timeout = timeout;
       return this;
     }
 
-    /** API equivalent of the {@code --format} CLI option. */
+    /// API equivalent of the `--format` CLI option.
     public Builder outputFormat(/*Nullable*/ String outputFormat) {
       this.outputFormat = outputFormat;
       return this;
     }
 
-    /**
-     * API equivalent of the {@code --cache-dir} CLI option. Passing {@code null} is equivalent to
-     * {@code --no-cache}.
-     */
+    /// API equivalent of the `--cache-dir` CLI option. Passing `null` is equivalent to
+    /// `--no-cache`.
     public Builder moduleCacheDir(/*Nullable*/ Path moduleCacheDir) {
       this.moduleCacheDir = moduleCacheDir;
       return this;
     }
 
-    /**
-     * API equivalent of the {@code --project-dir} CLI option.
-     *
-     * <p>Unlike the CLI, this option only sets project dependencies. It does not set evaluator
-     * settings.
-     */
+    /// API equivalent of the `--project-dir` CLI option.
+    ///
+    /// Unlike the CLI, this option only sets project dependencies. It does not set evaluator
+    /// settings.
     public Builder projectDir(/*Nullable*/ Path projectDir) {
       this.projectDir = projectDir;
       return this;
     }
 
-    /** API equivalent of the {@code --ca-certificates} CLI option. */
+    /// API equivalent of the `--ca-certificates` CLI option.
     public Builder certificateFiles(List<Path> certificateFiles) {
       this.certificateFiles = certificateFiles;
       return this;
     }
 
-    /** API equivalent of the {@code --ca-certificates} CLI option. */
+    /// API equivalent of the `--ca-certificates` CLI option.
     public Builder certificateFiles(Path... certificateFiles) {
       this.certificateFiles = List.of(certificateFiles);
       return this;
@@ -248,37 +240,33 @@ public final class ExecutorOptions {
       return this;
     }
 
-    /**
-     * API equivalent of the {@code --http-rewrite} CLI option.
-     *
-     * <p>This option is ignored on Pkl 0.28 and older.
-     *
-     * @since 0.29.0
-     */
+    /// API equivalent of the `--http-rewrite` CLI option.
+    ///
+    /// This option is ignored on Pkl 0.28 and older.
+    ///
+    /// @since 0.29.0
     public Builder httpRewrites(Map<URI, URI> httpRewrites) {
       this.httpRewrites = httpRewrites;
       return this;
     }
 
-    /**
-     * API equivalent of the {@code --http-header} CLI option.
-     *
-     * <p>This option is ignored on Pkl 0.31 and older.
-     *
-     * @since 0.32.0
-     */
+    /// API equivalent of the `--http-header` CLI option.
+    ///
+    /// This option is ignored on Pkl 0.31 and older.
+    ///
+    /// @since 0.32.0
     public Builder httpHeaders(Map<String, Map<String, List<String>>> httpHeaders) {
       this.httpHeaders = httpHeaders;
       return this;
     }
 
-    /** Internal test option. -1 means disabled. */
+    /// Internal test option. -1 means disabled.
     Builder testPort(int testPort) {
       this.testPort = testPort;
       return this;
     }
 
-    /** Internal test option. -1 means use latest. */
+    /// Internal test option. -1 means use latest.
     Builder spiOptionsVersion(int version) {
       this.spiOptionsVersion = version;
       return this;
@@ -305,23 +293,21 @@ public final class ExecutorOptions {
     }
   }
 
-  /**
-   * Constructs an options object.
-   *
-   * @deprecated use {@link #builder} instead
-   * @param allowedModules API equivalent of the {@code --allowed-modules} CLI option
-   * @param allowedResources API equivalent of the {@code --allowed-resources} CLI option
-   * @param environmentVariables API equivalent of the repeatable {@code --env-var} CLI option
-   * @param externalProperties API equivalent of the repeatable {@code --property} CLI option
-   * @param modulePath API equivalent of the {@code --module-path} CLI option
-   * @param rootDir API equivalent of the {@code --root-dir} CLI option
-   * @param timeout API equivalent of the {@code --timeout} CLI option
-   * @param outputFormat API equivalent of the {@code --format} CLI option
-   * @param moduleCacheDir API equivalent of the {@code --cache-dir} CLI option. Passing {@link
-   *     #defaultModuleCacheDir()} is equivalent to omitting {@code --cache-dir}. Passing {@code
-   *     null} is equivalent to {@code --no-cache}.
-   * @param projectDir API equivalent of the {@code --project-dir} CLI option.
-   */
+  /// Constructs an options object.
+  ///
+  /// @deprecated use [#builder] instead
+  /// @param allowedModules API equivalent of the `--allowed-modules` CLI option
+  /// @param allowedResources API equivalent of the `--allowed-resources` CLI option
+  /// @param environmentVariables API equivalent of the repeatable `--env-var` CLI option
+  /// @param externalProperties API equivalent of the repeatable `--property` CLI option
+  /// @param modulePath API equivalent of the `--module-path` CLI option
+  /// @param rootDir API equivalent of the `--root-dir` CLI option
+  /// @param timeout API equivalent of the `--timeout` CLI option
+  /// @param outputFormat API equivalent of the `--format` CLI option
+  /// @param moduleCacheDir API equivalent of the `--cache-dir` CLI option. Passing
+  ///   [#defaultModuleCacheDir()] is equivalent to omitting `--cache-dir`. Passing `null` is
+  ///   equivalent to `--no-cache`.
+  /// @param projectDir API equivalent of the `--project-dir` CLI option.
   @Deprecated(forRemoval = true)
   public ExecutorOptions(
       List<String> allowedModules,
@@ -390,65 +376,60 @@ public final class ExecutorOptions {
     this.spiOptionsVersion = spiOptionsVersion;
   }
 
-  /** API equivalent of the {@code --allowed-modules} CLI option. */
+  /// API equivalent of the `--allowed-modules` CLI option.
   public List<String> getAllowedModules() {
     return allowedModules;
   }
 
-  /** API equivalent of the {@code --allowed-resources} CLI option. */
+  /// API equivalent of the `--allowed-resources` CLI option.
   public List<String> getAllowedResources() {
     return allowedResources;
   }
 
-  /** API equivalent of the repeatable {@code --env-var} CLI option. */
+  /// API equivalent of the repeatable `--env-var` CLI option.
   public Map<String, String> getEnvironmentVariables() {
     return environmentVariables;
   }
 
-  /** API equivalent of the repeatable {@code --property} CLI option. */
+  /// API equivalent of the repeatable `--property` CLI option.
   public Map<String, String> getExternalProperties() {
     return externalProperties;
   }
 
-  /** API equivalent of the {@code --module-path} CLI option. */
+  /// API equivalent of the `--module-path` CLI option.
   public List<Path> getModulePath() {
     return modulePath;
   }
 
-  /** API equivalent of the {@code --root-dir} CLI option. */
+  /// API equivalent of the `--root-dir` CLI option.
   public @Nullable Path getRootDir() {
     return rootDir;
   }
 
-  /** API equivalent of the {@code --timeout} CLI option. */
+  /// API equivalent of the `--timeout` CLI option.
   public @Nullable Duration getTimeout() {
     return timeout;
   }
 
-  /** API equivalent of the {@code --format} CLI option. */
+  /// API equivalent of the `--format` CLI option.
   public @Nullable String getOutputFormat() {
     return outputFormat;
   }
 
-  /**
-   * API equivalent of the {@code --cache-dir} CLI option. {@code null} is equivalent to {@code
-   * --no-cache}.
-   */
+  /// API equivalent of the `--cache-dir` CLI option. `null` is equivalent to `--no-cache`.
   public @Nullable Path getModuleCacheDir() {
     return moduleCacheDir;
   }
 
-  /**
-   * API equivalent of the {@code --project-dir} CLI option.
-   *
-   * <p>Unlike the CLI, this option only sets project dependencies. It does not set evaluator
-   * settings.
-   */
+  /// API equivalent of the `--project-dir` CLI option.
+  ///
+  /// Unlike the CLI, this option only sets project dependencies. It does not set evaluator
+  /// settings.
   public @Nullable Path getProjectDir() {
     return projectDir;
   }
 
-  /** API equivalent of the {@code --ca-certificates} CLI option. */
+  /// API equivalent of the `--ca-certificates` CLI option.
   public List<Path> getCertificateFiles() {
     return certificateFiles;
   }
@@ -457,13 +438,11 @@ public final class ExecutorOptions {
     return certificateBytes;
   }
 
-  /**
-   * API equivalent of the {@code --http-rewrite} CLI option.
-   *
-   * <p>This option is ignored on Pkl 0.28 and older.
-   *
-   * @since 0.29.0
-   */
+  /// API equivalent of the `--http-rewrite` CLI option.
+  ///
+  /// This option is ignored on Pkl 0.28 and older.
+  ///
+  /// @since 0.29.0
   public Map<URI, URI> getHttpRewrites() {
     return httpRewrites;
   }

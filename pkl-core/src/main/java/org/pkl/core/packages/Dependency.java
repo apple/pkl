@@ -91,7 +91,7 @@ public abstract class Dependency {
     }
   }
 
-  /** Java representation of {@code pkl.Project#RemoteDependency}. */
+  /// Java representation of `pkl.Project#RemoteDependency`.
   public static final class RemoteDependency extends Dependency {
     private @Nullable Checksums checksums;
 

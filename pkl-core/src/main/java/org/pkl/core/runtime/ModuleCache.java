@@ -37,13 +37,11 @@ import org.pkl.core.module.ModuleKeys;
 import org.pkl.core.module.ResolvedModuleKey;
 import org.pkl.core.packages.PackageLoadError;
 
-/**
- * Caches modules by the URI originally specified in the importing module, and also by the resolved
- * URI from which the module was eventually loaded. Caching by original URI avoids any overhead
- * incurred by resolving a module multiple times. Caching by resolved URI avoids any overhead
- * incurred by evaluating a module multiple times, and also avoids any inconsistencies caused by
- * module contents changing during evaluation.
- */
+/// Caches modules by the URI originally specified in the importing module, and also by the resolved
+/// URI from which the module was eventually loaded. Caching by original URI avoids any overhead
+/// incurred by resolving a module multiple times. Caching by resolved URI avoids any overhead
+/// incurred by evaluating a module multiple times, and also avoids any inconsistencies caused by
+/// module contents changing during evaluation.
 public final class ModuleCache {
   private static final Set<URI> STDLIB_MODULE_URIS =
       Release.current().standardLibrary().modules().stream()

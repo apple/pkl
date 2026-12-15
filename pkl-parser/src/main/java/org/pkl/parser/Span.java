@@ -17,12 +17,12 @@ package org.pkl.parser;
 
 public record Span(int charIndex, int length) {
 
-  /** Returns a span that starts with this span and ends with {@code end}. */
+  /// Returns a span that starts with this span and ends with `end`.
   public Span endWith(Span end) {
     return new Span(charIndex, end.charIndex - charIndex + end.length);
   }
 
-  /** Checks wheter {@code other} starts directly after this span ends */
+  /// Checks wheter `other` starts directly after this span ends
   public boolean adjacent(Span other) {
     return charIndex + length == other.charIndex;
   }
@@ -47,7 +47,7 @@ public record Span(int charIndex, int length) {
     return new Span(charIndex, length + amount);
   }
 
-  /** Tells if {@code other} is entirely within this span. */
+  /// Tells if `other` is entirely within this span.
   public boolean contains(Span other) {
     return charIndex <= other.charIndex && other.charIndex + other.length <= charIndex + length;
   }

@@ -31,7 +31,7 @@ import org.pkl.core.runtime.VmListing;
 import org.pkl.core.runtime.VmMapping;
 import org.pkl.core.runtime.VmUtils;
 
-/** Equivalent of {@link TypedPropertyNode} for elements/entries. */
+/// Equivalent of [TypedPropertyNode] for elements/entries.
 public abstract class ElementOrEntryNode extends RegularMemberNode {
   @Child @Executed protected ExpressionNode receiverNode = new GetReceiverNode();
 

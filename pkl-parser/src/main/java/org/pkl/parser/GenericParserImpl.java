@@ -423,7 +423,7 @@ class GenericParserImpl {
     return new Node(NodeType.OBJECT_BODY, children);
   }
 
-  /** Returns true if the lookahead is a parameter, false if it's a member. May have to backtrack */
+  /// Returns true if the lookahead is a parameter, false if it's a member. May have to backtrack
   private boolean isParameter() {
     if (lookahead == Token.UNDERSCORE) return true;
     if (lookahead != Token.IDENTIFIER) return false;

@@ -109,27 +109,26 @@ public class ReplServer implements AutoCloseable {
             ? null
             : new ProjectDependenciesManager(projectDependencies, moduleResolver, securityManager);
     polyglotContext =
-        VmUtils.createContext(
-            () -> {
-              languageRef.set(VmLanguage.get(null));
-              var vmContext = VmContext.get(null);
-              vmContext.initialize(
-                  new VmContext.Holder(
-                      frameTransformer,
-                      securityManager,
-                      httpClient,
-                      moduleResolver,
-                      new ResourceManager(securityManager, resourceReaders),
-                      logger,
-                      environmentVariables,
-                      externalProperties,
-                      moduleCacheDir,
-                      outputFormat,
-                      packageResolver,
-                      projectDependenciesManager,
-                      traceMode,
-                      true));
-            });
+        VmUtils.createContext(() -> {
+          languageRef.set(VmLanguage.get(null));
+          var vmContext = VmContext.get(null);
+          vmContext.initialize(
+              new VmContext.Holder(
+                  frameTransformer,
+                  securityManager,
+                  httpClient,
+                  moduleResolver,
+                  new ResourceManager(securityManager, resourceReaders),
+                  logger,
+                  environmentVariables,
+                  externalProperties,
+                  moduleCacheDir,
+                  outputFormat,
+                  packageResolver,
+                  projectDependenciesManager,
+                  traceMode,
+                  true));
+        });
     language = languageRef.get();
   }
 
@@ -175,11 +174,8 @@ public class ReplServer implements AutoCloseable {
         evaluate(
             replState, request.id, request.text, request.evalDefinitions, request.forceResults);
     return results.stream()
-        .map(
-            result ->
-                result instanceof ReplResponse response
-                    ? response
-                    : new EvalSuccess(render(result)))
+        .map(result ->
+            result instanceof ReplResponse response ? response : new EvalSuccess(render(result)))
         .collect(Collectors.toList());
   }
 
@@ -244,9 +240,7 @@ public class ReplServer implements AutoCloseable {
     }
   }
 
-  /**
-   * Strip out the {@code `THE REPL TEXT EXPR` = } preamble that we insert in front of expressions;
-   */
+  /// Strip out the ``THE REPL TEXT EXPR` =` preamble that we insert in front of expressions;
   private String renderException(VmException e) {
     var rendered = errorRenderer.render(e);
     var sb = new StringBuilder();
@@ -422,13 +416,12 @@ public class ReplServer implements AutoCloseable {
   }
 
   private void collectMembers(Set<String> members, VmObjectLike composite) {
-    composite.iterateMembers(
-        (key, prop) -> {
-          if (key instanceof Identifier) {
-            members.add(key.toString());
-          }
-          return true;
-        });
+    composite.iterateMembers((key, prop) -> {
+      if (key instanceof Identifier) {
+        members.add(key.toString());
+      }
+      return true;
+    });
     composite
         .getVmClass()
         .visitMethodDefsTopDown(

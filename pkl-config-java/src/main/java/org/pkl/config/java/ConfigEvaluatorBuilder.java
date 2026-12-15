@@ -30,7 +30,7 @@ import org.pkl.core.http.HttpClient;
 import org.pkl.core.project.DeclaredDependencies;
 import org.pkl.core.project.Project;
 
-/** A builder for {@link ConfigEvaluator}s. */
+/// A builder for [ConfigEvaluator]s.
 @SuppressWarnings({"UnusedReturnValue", "unused"})
 public final class ConfigEvaluatorBuilder {
   private EvaluatorBuilder evaluatorBuilder;
@@ -42,303 +42,248 @@ public final class ConfigEvaluatorBuilder {
     this.mapperBuilder = mapperBuilder;
   }
 
-  /** Creates a builder with preconfigured module evaluator and value mapper builders. */
+  /// Creates a builder with preconfigured module evaluator and value mapper builders.
   public static ConfigEvaluatorBuilder preconfigured() {
     return new ConfigEvaluatorBuilder(
         EvaluatorBuilder.preconfigured(), ValueMapperBuilder.preconfigured());
   }
 
-  /** Creates a builder with unconfigured module evaluator and value mapper builders. */
+  /// Creates a builder with unconfigured module evaluator and value mapper builders.
   public static ConfigEvaluatorBuilder unconfigured() {
     return new ConfigEvaluatorBuilder(
         EvaluatorBuilder.unconfigured(), ValueMapperBuilder.unconfigured());
   }
 
-  /**
-   * Sets the underlying module evaluator builder. When a config evaluator is built, the underlying
-   * module evaluator comes from this builder.
-   */
+  /// Sets the underlying module evaluator builder. When a config evaluator is built, the underlying
+  /// module evaluator comes from this builder.
   public ConfigEvaluatorBuilder setEvaluatorBuilder(EvaluatorBuilder evaluatorBuilder) {
     this.evaluatorBuilder = evaluatorBuilder;
     return this;
   }
 
-  /** Returns the currently set module evaluator builder. */
+  /// Returns the currently set module evaluator builder.
   public EvaluatorBuilder getEvaluatorBuilder() {
     return evaluatorBuilder;
   }
 
-  /**
-   * Sets the underlying value mapper builder. When a config evaluator is built, the underlying
-   * value mapper comes from this builder.
-   */
+  /// Sets the underlying value mapper builder. When a config evaluator is built, the underlying
+  /// value mapper comes from this builder.
   public ConfigEvaluatorBuilder setValueMapperBuilder(ValueMapperBuilder mapperBuilder) {
     this.mapperBuilder = mapperBuilder;
     return this;
   }
 
-  /** Returns the currently set value mapper builder. */
+  /// Returns the currently set value mapper builder.
   public ValueMapperBuilder getValueMapperBuilder() {
     return mapperBuilder;
   }
 
-  /**
-   * Adds the given environment variable, overriding any environment variable previously added under
-   * the same name.
-   *
-   * <p>Modules can read environment variables with {@code read("env:<NAME>")}.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Adds the given environment variable, overriding any environment variable previously added
+  /// under the same name.
+  ///
+  /// Modules can read environment variables with `read("env:<NAME>")`.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder addEnvironmentVariable(String name, String value) {
     evaluatorBuilder.addEnvironmentVariable(name, value);
     return this;
   }
 
-  /**
-   * Adds the given environment variables, overriding any environment variables previously added
-   * under the same name.
-   *
-   * <p>Modules can read environment variables with {@code read("env:<NAME>")}.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Adds the given environment variables, overriding any environment variables previously added
+  /// under the same name.
+  ///
+  /// Modules can read environment variables with `read("env:<NAME>")`.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder addEnvironmentVariables(Map<String, String> envVars) {
     evaluatorBuilder.addEnvironmentVariables(envVars);
     return this;
   }
 
-  /**
-   * Removes any existing environment variables, then adds the given environment variables.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Removes any existing environment variables, then adds the given environment variables.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder setEnvironmentVariables(Map<String, String> envVars) {
     evaluatorBuilder.setEnvironmentVariables(envVars);
     return this;
   }
 
-  /**
-   * Returns the currently set environment variables.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the currently set environment variables.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public Map<String, String> getEnvironmentVariables() {
     return evaluatorBuilder.getEnvironmentVariables();
   }
 
-  /**
-   * Adds the given external property, overriding any property previously set under the same name.
-   *
-   * <p>Modules can read external properties with {@code read("prop:<name>")}.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Adds the given external property, overriding any property previously set under the same name.
+  ///
+  /// Modules can read external properties with `read("prop:<name>")`.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder addExternalProperty(String name, String value) {
     evaluatorBuilder.addExternalProperty(name, value);
     return this;
   }
 
-  /**
-   * Adds the given external properties, overriding any properties previously set under the same
-   * name.
-   *
-   * <p>Modules can read external properties with {@code read("prop:<name>")}.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Adds the given external properties, overriding any properties previously set under the same
+  /// name.
+  ///
+  /// Modules can read external properties with `read("prop:<name>")`.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder addExternalProperties(Map<String, String> properties) {
     evaluatorBuilder.addExternalProperties(properties);
     return this;
   }
 
-  /**
-   * Removes any existing external properties, then adds the given properties.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Removes any existing external properties, then adds the given properties.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder setExternalProperties(Map<String, String> properties) {
     evaluatorBuilder.setExternalProperties(properties);
     return this;
   }
 
-  /**
-   * Returns the currently set external properties.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the currently set external properties.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public Map<String, String> getExternalProperties() {
     return evaluatorBuilder.getExternalProperties();
   }
 
-  /**
-   * Sets the given security manager, replacing any previously set security manager.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Sets the given security manager, replacing any previously set security manager.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder setSecurityManager(SecurityManager manager) {
     evaluatorBuilder.setSecurityManager(manager);
     return this;
   }
 
-  /**
-   * Returns the currently set security manager.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the currently set security manager.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public @Nullable SecurityManager getSecurityManager() {
     return evaluatorBuilder.getSecurityManager();
   }
 
-  /**
-   * Sets the given stack frame transformer, replacing any previously set transformer.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Sets the given stack frame transformer, replacing any previously set transformer.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder setStackFrameTransformer(
       StackFrameTransformer stackFrameTransformer) {
     evaluatorBuilder.setStackFrameTransformer(stackFrameTransformer);
     return this;
   }
 
-  /**
-   * Returns the currently set stack frame transformer.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the currently set stack frame transformer.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public @Nullable StackFrameTransformer getStackFrameTransformer() {
     return evaluatorBuilder.getStackFrameTransformer();
   }
 
-  /**
-   * Sets the project for the evaluator, without applying evaluator settings in the project.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Sets the project for the evaluator, without applying evaluator settings in the project.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder setProjectDependencies(DeclaredDependencies dependencies) {
     evaluatorBuilder.setProjectDependencies(dependencies);
     return this;
   }
 
-  /**
-   * Sets the project for the evaluator, and applies any settings if set.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   *
-   * @throws IllegalStateException if {@link #setSecurityManager(SecurityManager)} was also called.
-   */
+  /// Sets the project for the evaluator, and applies any settings if set.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
+  ///
+  /// @throws IllegalStateException if [#setSecurityManager(SecurityManager)] was also called.
   public ConfigEvaluatorBuilder applyFromProject(Project project) {
     evaluatorBuilder.applyFromProject(project);
     return this;
   }
 
-  /**
-   * Sets an evaluation timeout to be enforced by the {@link ConfigEvaluator}'s {@code evaluate}
-   * methods.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Sets an evaluation timeout to be enforced by the [ConfigEvaluator]'s `evaluate` methods.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder setTimeout(Duration timeout) {
     evaluatorBuilder.setTimeout(timeout);
     return this;
   }
 
-  /**
-   * Returns the currently set evaluation timeout.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the currently set evaluation timeout.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public @Nullable Duration getTimeout() {
     return evaluatorBuilder.getTimeout();
   }
 
-  /**
-   * Sets the set of URI patterns to be allowed when importing modules.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   *
-   * @throws IllegalStateException if {@link #setSecurityManager(SecurityManager)} was also called.
-   */
+  /// Sets the set of URI patterns to be allowed when importing modules.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
+  ///
+  /// @throws IllegalStateException if [#setSecurityManager(SecurityManager)] was also called.
   public ConfigEvaluatorBuilder setAllowedModules(Collection<Pattern> patterns) {
     evaluatorBuilder.setAllowedModules(patterns);
     return this;
   }
 
-  /**
-   * Returns the set of patterns to be allowed when importing modules.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the set of patterns to be allowed when importing modules.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public List<Pattern> getAllowedModules() {
     return evaluatorBuilder.getAllowedModules();
   }
 
-  /**
-   * Sets the set of URI patterns to be allowed when reading resources.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   *
-   * @throws IllegalStateException if {@link #setSecurityManager(SecurityManager)} was also called.
-   */
+  /// Sets the set of URI patterns to be allowed when reading resources.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
+  ///
+  /// @throws IllegalStateException if [#setSecurityManager(SecurityManager)] was also called.
   public ConfigEvaluatorBuilder setAllowedResources(Collection<Pattern> patterns) {
     evaluatorBuilder.setAllowedResources(patterns);
     return this;
   }
 
-  /**
-   * Returns the set of patterns to be allowed when reading resources.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the set of patterns to be allowed when reading resources.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public List<Pattern> getAllowedResources() {
     return evaluatorBuilder.getAllowedResources();
   }
 
-  /**
-   * Sets the root directory, which restricts access to file-based modules and resources located
-   * under this directory.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Sets the root directory, which restricts access to file-based modules and resources located
+  /// under this directory.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public ConfigEvaluatorBuilder setRootDir(@Nullable Path rootDir) {
     evaluatorBuilder.setRootDir(rootDir);
     return this;
   }
 
-  /**
-   * Returns the currently set root directory, if set.
-   *
-   * <p>This is a convenience method that delegates to the underlying evaluator builder.
-   */
+  /// Returns the currently set root directory, if set.
+  ///
+  /// This is a convenience method that delegates to the underlying evaluator builder.
   public @Nullable Path getRootDir() {
     return evaluatorBuilder.getRootDir();
   }
 
-  /**
-   * Sets the HTTP Client to be used.
-   *
-   * <p>Defaults to {@code HttpClient.builder().buildLazily()}.
-   *
-   * @since 0.29.0
-   */
+  /// Sets the HTTP Client to be used.
+  ///
+  /// Defaults to `HttpClient.builder().buildLazily()`.
+  ///
+  /// @since 0.29.0
   public ConfigEvaluatorBuilder setHttpClient(HttpClient httpClient) {
     evaluatorBuilder.setHttpClient(httpClient);
     return this;
   }
 
-  /**
-   * Returns the currently set HTTP client.
-   *
-   * @since 0.29.0
-   */
+  /// Returns the currently set HTTP client.
+  ///
+  /// @since 0.29.0
   public HttpClient getHttpClient() {
     return evaluatorBuilder.getHttpClient();
   }
 
-  /**
-   * Builds a config evaluator whose underlying module evaluator and value mapper is built using the
-   * configured builders. The same builder can be used to build multiple config evaluators.
-   */
+  /// Builds a config evaluator whose underlying module evaluator and value mapper is built using
+  /// the configured builders. The same builder can be used to build multiple config evaluators.
   public ConfigEvaluator build() {
     return new ConfigEvaluatorImpl(evaluatorBuilder.build(), mapperBuilder.build());
   }

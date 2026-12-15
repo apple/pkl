@@ -38,7 +38,7 @@ import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.stdlib.ExternalMethod2Node;
 import org.pkl.core.stdlib.syntax.SyntaxNodes.Rebuild;
 
-/** Backs the methods of {@code pkl.syntax#Node}. */
+/// Backs the methods of `pkl.syntax#Node`.
 public final class NodeNodes {
   private NodeNodes() {}
 
@@ -254,12 +254,12 @@ public final class NodeNodes {
     }
   }
 
-  /** Decides whether a node is a match for a search. */
+  /// Decides whether a node is a match for a search.
   private interface NodeMatcher {
     boolean matches(VmTyped node);
   }
 
-  /** Matches the nodes a Pkl predicate accepts. */
+  /// Matches the nodes a Pkl predicate accepts.
   private record PredicateMatcher(VmFunction predicate, ApplyVmFunction1Node applyPredicate)
       implements NodeMatcher {
 
@@ -269,7 +269,7 @@ public final class NodeNodes {
     }
   }
 
-  /** Matches the nodes of a given type. */
+  /// Matches the nodes of a given type.
   private record TypeMatcher(String type) implements NodeMatcher {
     @Override
     public boolean matches(VmTyped node) {
@@ -291,12 +291,9 @@ public final class NodeNodes {
     return null;
   }
 
-  /**
-   * Collect the descendants of {@code self} matching {@code matcher}, searching depth-first in
-   * pre-order.
-   *
-   * <p>A match is searched for further matches, so a match may contain another.
-   */
+  /// Collect the descendants of `self` matching `matcher`, searching depth-first in pre-order.
+  ///
+  /// A match is searched for further matches, so a match may contain another.
   private static List<VmTyped> findMatchingChildren(
       Node owner, VmTyped self, NodeMatcher matcher, IndirectCallNode callNode) {
 
@@ -324,13 +321,10 @@ public final class NodeNodes {
     }
   }
 
-  /**
-   * Returns {@code self} rebuilt with the descendants matching {@code matcher} replaced by {@code
-   * replacer}'s results, searching depth-first in pre-order and stopping at the first match if
-   * {@code firstOnly}.
-   *
-   * <p>A match is not searched for further matches.
-   */
+  /// Returns `self` rebuilt with the descendants matching `matcher` replaced by `replacer`'s
+  /// results, searching depth-first in pre-order and stopping at the first match if `firstOnly`.
+  ///
+  /// A match is not searched for further matches.
   private static VmTyped replaceMatchingChildren(
       VmTyped self,
       NodeMatcher matcher,
@@ -342,7 +336,7 @@ public final class NodeNodes {
     return SyntaxNodes.rebuild(self, search.replaceBelow(self));
   }
 
-  /** Finds and replaces the matches of a {@code Node.replaceChild*} call. */
+  /// Finds and replaces the matches of a `Node.replaceChild*` call.
   private static final class ReplaceSearch {
     private final NodeMatcher matcher;
     private final boolean firstOnly;
@@ -359,12 +353,10 @@ public final class NodeNodes {
       this.callNode = callNode;
     }
 
-    /**
-     * Returns the children of {@code node} with the matches below it replaced, or {@code null} if
-     * nothing below it matches.
-     *
-     * <p>Each element is either a {@link Rebuild} or a node to keep as it is.
-     */
+    /// Returns the children of `node` with the matches below it replaced, or `null` if nothing
+    /// below it matches.
+    ///
+    /// Each element is either a [Rebuild] or a node to keep as it is.
     @TruffleBoundary
     private Object @Nullable [] replaceBelow(VmTyped node) {
       var children = (VmList) VmUtils.readMember(node, Identifier.CHILDREN, callNode);

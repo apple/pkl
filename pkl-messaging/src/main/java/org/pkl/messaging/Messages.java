@@ -145,12 +145,10 @@ public final class Messages {
 
   public record Proxy(@Nullable URI address, @Nullable List<String> noProxy) {}
 
-  /**
-   * @param caCertificates PEM-format CA certificates as raw bytes
-   * @param proxy proxy settings
-   * @param rewrites HTTP rewrites
-   * @param headers HTTP headers
-   */
+  /// @param caCertificates PEM-format CA certificates as raw bytes
+  /// @param proxy proxy settings
+  /// @param rewrites HTTP rewrites
+  /// @param headers HTTP headers
   public record Http(
       byte @Nullable [] caCertificates,
       @Nullable Proxy proxy,

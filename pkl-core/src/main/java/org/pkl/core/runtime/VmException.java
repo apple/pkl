@@ -85,18 +85,14 @@ public abstract class VmException extends AbstractTruffleException {
     return memberName;
   }
 
-  /**
-   * Stack frames to insert into the stack trace presented to the user. For each entry `(target,
-   * frame)`, `frame` will be inserted below the top-most frame associated with `target`.
-   */
+  /// Stack frames to insert into the stack trace presented to the user. For each entry `(target,
+  /// frame)`, `frame` will be inserted below the top-most frame associated with `target`.
   public final Map<CallTarget, StackFrame> getInsertedStackFrames() {
     return insertedStackFrames;
   }
 
-  /**
-   * Stack frames to prepend to the rendered stack trace, ahead of the captured frames. Used to show
-   * source locations that aren't part of the runtime call stack.
-   */
+  /// Stack frames to prepend to the rendered stack trace, ahead of the captured frames. Used to
+  /// show source locations that aren't part of the runtime call stack.
   public final List<StackFrame> getLeadingStackFrames() {
     return leadingStackFrames;
   }

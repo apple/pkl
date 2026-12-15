@@ -139,18 +139,16 @@ final class ExternalReaderProcessImpl implements ExternalReaderProcess {
     }
   }
 
-  /**
-   * Runs the underlying message transport so it can receive responses from the child process.
-   *
-   * <p>Blocks until the underlying transport is closed.
-   */
+  /// Runs the underlying message transport so it can receive responses from the child process.
+  ///
+  /// Blocks until the underlying transport is closed.
   private void runTransport(MessageTransport transport) {
     try {
       transport.start(
-          (msg) -> {
+          msg -> {
             throw new ProtocolException("Unexpected incoming one-way message: " + msg);
           },
-          (msg) -> {
+          msg -> {
             throw new ProtocolException("Unexpected incoming request message: " + msg);
           });
     } catch (ProtocolException | IOException e) {
@@ -187,7 +185,7 @@ final class ExternalReaderProcessImpl implements ExternalReaderProcess {
     return MessageTransports.resolveFuture(
         initializeModuleReaderResponses.computeIfAbsent(
             uriScheme,
-            (scheme) -> {
+            scheme -> {
               var future = new CompletableFuture<@Nullable ModuleReaderSpec>();
               var request =
                   new InitializeModuleReaderRequest(requestIdGenerator.nextLong(), scheme);
@@ -195,7 +193,7 @@ final class ExternalReaderProcessImpl implements ExternalReaderProcess {
                 getTransport()
                     .send(
                         request,
-                        (response) -> {
+                        response -> {
                           if (response instanceof InitializeModuleReaderResponse resp) {
                             var spec =
                                 resp.spec() == null
@@ -223,7 +221,7 @@ final class ExternalReaderProcessImpl implements ExternalReaderProcess {
     return MessageTransports.resolveFuture(
         initializeResourceReaderResponses.computeIfAbsent(
             uriScheme,
-            (scheme) -> {
+            scheme -> {
               var future = new CompletableFuture<@Nullable ResourceReaderSpec>();
               var request =
                   new InitializeResourceReaderRequest(requestIdGenerator.nextLong(), scheme);
@@ -231,7 +229,7 @@ final class ExternalReaderProcessImpl implements ExternalReaderProcess {
                 getTransport()
                     .send(
                         request,
-                        (response) -> {
+                        response -> {
                           if (response instanceof InitializeResourceReaderResponse resp) {
                             var spec =
                                 resp.spec() == null

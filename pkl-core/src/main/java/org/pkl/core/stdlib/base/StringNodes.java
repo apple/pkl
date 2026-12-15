@@ -878,7 +878,7 @@ public final class StringNodes {
     }
   }
 
-  /** Use the lexer to parse integer values in the same forms that Pkl itself accepts */
+  /// Use the lexer to parse integer values in the same forms that Pkl itself accepts
   private static long toInt(String self) throws NumberFormatException {
     try {
       var lexer = new Lexer(self);
@@ -1111,12 +1111,10 @@ public final class StringNodes {
     return m.find(r.start());
   }
 
-  /**
-   * In `matcher`'s current match, apply `mapper` to the match and quote it (to prevent unintended
-   * regex replacement syntax from being "double dereferenced"). `matcher` must have a current match
-   * (i.e. the previous `find` returned `true`). The string returned is safe as a drop-in
-   * replacement.
-   */
+  /// In `matcher`'s current match, apply `mapper` to the match and quote it (to prevent unintended
+  /// regex replacement syntax from being "double dereferenced"). `matcher` must have a current
+  /// match (i.e. the previous `find` returned `true`). The string returned is safe as a drop-in
+  /// replacement.
   private static String applyMapper(
       ApplyVmFunction1Node applyNode, Matcher matcher, VmFunction mapper) {
     // -1 indicates regex match instead of group match (see comments in RegexMatchNodes)

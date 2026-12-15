@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.PClassInfo;
 import org.pkl.core.PType;
 
-/** Utilities shared across Java dnd Kotlin code generators. */
+/// Utilities shared across Java dnd Kotlin code generators.
 public final class CodeGeneratorUtils {
   private static final int UNDERSCORE = '_';
 
@@ -64,10 +64,8 @@ public final class CodeGeneratorUtils {
     return false;
   }
 
-  /**
-   * Converts the given Pkl string literal to an idiomatic enum constant name. Returns null if and
-   * only if the string literal could not be converted.
-   */
+  /// Converts the given Pkl string literal to an idiomatic enum constant name. Returns null if and
+  /// only if the string literal could not be converted.
   public static @Nullable String toEnumConstantName(String pklStringLiteral) {
     if (pklStringLiteral.isEmpty()) return null;
 
@@ -113,10 +111,8 @@ public final class CodeGeneratorUtils {
     return builder.toString();
   }
 
-  /**
-   * Tells whether the given Unicode code point is valid when used in the name of an identifier in
-   * generated code.
-   */
+  /// Tells whether the given Unicode code point is valid when used in the name of an identifier in
+  /// generated code.
   private static boolean isValidIdentifierPart(int codePoint, int category) {
     return switch (category) {
       // NOT Character.CURRENCY_SYMBOL, which is valid in Java, but invalid in Kotlin

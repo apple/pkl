@@ -64,31 +64,24 @@ import org.pkl.core.util.GlobResolver;
 import org.pkl.core.util.GlobResolver.InvalidGlobPatternException;
 import org.pkl.core.util.IoUtils;
 
-/**
- * Given a list of project directories, prepares artifacts to be published as a package.
- *
- * <p>Validates that relative imports of all included Pkl modules resolve to locations within the
- * package.
- *
- * <p>Given a package URI {@code package://example.com/thepackage@1.0.0}, the following files get
- * created:
- *
- * <ul>
- *   <li><em>thepackage@1.0.0</em> - the metadata JSON file
- *   <li><em>thepackage@1.0.0.sha256</em> - the SHA-256 checksum of the metadata file
- *   <li><em>thepackage@1.0.0.zip</em> - the zip archive containing the contents of the package
- *   <li><em>thepackage@1.0.0.zip.sha256</em> - the SHA-256 checksum of the zip archive
- * </ul>
- */
+/// Given a list of project directories, prepares artifacts to be published as a package.
+///
+/// Validates that relative imports of all included Pkl modules resolve to locations within the
+/// package.
+///
+/// Given a package URI `package://example.com/thepackage@1.0.0`, the following files get created:
+///
+/// - _thepackage@1.0.0_ - the metadata JSON file
+/// - _thepackage@1.0.0.sha256_ - the SHA-256 checksum of the metadata file
+/// - _thepackage@1.0.0.zip_ - the zip archive containing the contents of the package
+/// - _thepackage@1.0.0.zip.sha256_ - the SHA-256 checksum of the zip archive
 public final class ProjectPackager {
-  /**
-   * Modification time value for all zip entries in a package, to ensure that archives are
-   * reproducible.
-   *
-   * <p>Date is 1980 February 1st (value taken from {@code
-   * org.gradle.api.internal.file.archive.ZipCopyAction}). Note that this date does not contain time
-   * zone information.
-   */
+  /// Modification time value for all zip entries in a package, to ensure that archives are
+  /// reproducible.
+  ///
+  /// Date is 1980 February 1st (value taken from
+  /// `org.gradle.api.internal.file.archive.ZipCopyAction`). Note that this date does not contain
+  /// time zone information.
   private static final LocalDateTime ZIP_ENTRY_MTIME =
       LocalDateTime.of(1980, Month.FEBRUARY, 1, 0, 0);
 
@@ -260,7 +253,7 @@ public final class ProjectPackager {
     }
   }
 
-  /** If the project has a local dependency, package it as well, so we can record its checksum. */
+  /// If the project has a local dependency, package it as well, so we can record its checksum.
   private Map<String, RemoteDependency> buildDependencies(Project project) throws IOException {
     try {
       var ret =
@@ -341,10 +334,8 @@ public final class ProjectPackager {
     }
   }
 
-  /**
-   * Sets mtime to 0 so package creation is idempotent. Running the packager multiple times produces
-   * the same output.
-   */
+  /// Sets mtime to 0 so package creation is idempotent. Running the packager multiple times
+  /// produces the same output.
   private String createPackageZipAndComputeChecksum(
       Project project, List<Path> files, Path outputZipFile) {
     DigestOutputStream digestOutputStream;
@@ -394,20 +385,19 @@ public final class ProjectPackager {
     try (var stream = Files.walk(project.getProjectDir())) {
       return stream
           .filter(Files::isRegularFile)
-          .filter(
-              (it) -> {
-                var relativePath = IoUtils.relativize(it, project.getProjectDir());
-                var fileNameRelativeToProjectRoot = IoUtils.toNormalizedPathString(relativePath);
-                for (var pattern : excludePatterns) {
-                  if (pattern.matcher(it.getFileName().toString()).matches()) {
-                    return false;
-                  }
-                  if (pattern.matcher(fileNameRelativeToProjectRoot).matches()) {
-                    return false;
-                  }
-                }
-                return true;
-              })
+          .filter(it -> {
+            var relativePath = IoUtils.relativize(it, project.getProjectDir());
+            var fileNameRelativeToProjectRoot = IoUtils.toNormalizedPathString(relativePath);
+            for (var pattern : excludePatterns) {
+              if (pattern.matcher(it.getFileName().toString()).matches()) {
+                return false;
+              }
+              if (pattern.matcher(fileNameRelativeToProjectRoot).matches()) {
+                return false;
+              }
+            }
+            return true;
+          })
           // Have consistent sort order independent of different file systems
           .sorted()
           .collect(Collectors.toList());
@@ -420,15 +410,13 @@ public final class ProjectPackager {
     return importStr.matches("\\w+:.*") || importStr.startsWith("@");
   }
 
-  /**
-   * Parse a Pkl module, and verify that its {@code import}s and {@code read}s resolve to locations
-   * within the package directory.
-   *
-   * <p>Note that these might be glob expressions, so these paths might not actually exist. For
-   * example, an import might look like {@code "foo/*.pkl"}, which would resolve as path {@code
-   * `/some/dir/foo/*.pkl`}, which is not a real file. This is just a sanity check to ensure that
-   * the paths can reasonably resolve to a location within the package directory.
-   */
+  /// Parse a Pkl module, and verify that its `import`s and `read`s resolve to locations within the
+  /// package directory.
+  ///
+  /// Note that these might be glob expressions, so these paths might not actually exist. For
+  /// example, an import might look like `"foo/*.pkl"`, which would resolve as path
+  /// ``/some/dir/foo/*.pkl``, which is not a real file. This is just a sanity check to ensure that
+  /// the paths can reasonably resolve to a location within the package directory.
   public void validateImportsAndReads(Project project, Path pklModulePath) {
     var imports = getImportsAndReads(pklModulePath);
     for (var importContext : imports) {
@@ -498,41 +486,31 @@ public final class ProjectPackager {
       String metadataChecksum,
       @Nullable Path cacheMetadataFile,
       @Nullable Path cacheZipFile) {
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #zipFile()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#zipFile()].
     @Deprecated(forRemoval = true)
     public Path getZipFile() {
       return zipFile;
     }
 
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #zipChecksumFile()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#zipChecksumFile()].
     @Deprecated(forRemoval = true)
     public Path getZipChecksumFile() {
       return zipChecksumFile;
     }
 
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #metadataFile()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#metadataFile()].
     @Deprecated(forRemoval = true)
     public Path getMetadataFile() {
       return metadataFile;
     }
 
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #metadataChecksumFile()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#metadataChecksumFile()].
     @Deprecated(forRemoval = true)
     public Path getMetadataChecksumFile() {
       return metadataChecksumFile;
     }
 
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #metadataChecksum()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#metadataChecksum()].
     @Deprecated(forRemoval = true)
     public String getMetadataChecksum() {
       return metadataChecksum;

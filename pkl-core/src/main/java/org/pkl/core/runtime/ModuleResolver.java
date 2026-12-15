@@ -110,13 +110,11 @@ public final class ModuleResolver {
         .build();
   }
 
-  /**
-   * Ensures that the URI of the module key is normalized according to the key's own URI semantics
-   * (which {@link URI#normalize()} knows nothing about), so that security checks and loading
-   * observe the same URI.
-   *
-   * <p>Module keys are immutable, so a new one is created if {@code uri} changes.
-   */
+  /// Ensures that the URI of the module key is normalized according to the key's own URI semantics
+  /// (which [URI#normalize()] knows nothing about), so that security checks and loading observe the
+  /// same URI.
+  ///
+  /// Module keys are immutable, so a new one is created if `uri` changes.
   private ModuleKey renormalize(ModuleKeyFactory factory, URI uri, ModuleKey key)
       throws URISyntaxException, IOException, ExternalReaderProcessException {
     var renormalized = IoUtils.normalizeUri(uri, key.hasHierarchicalUris());

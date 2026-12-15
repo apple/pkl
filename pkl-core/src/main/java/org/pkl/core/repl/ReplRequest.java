@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ public abstract class ReplRequest {
     this.id = id;
   }
 
-  /** Requests evaluation of REPL input. */
+  /// Requests evaluation of REPL input.
   public static final class Eval extends ReplRequest {
     public final String text;
     public final boolean evalDefinitions;
@@ -47,7 +47,7 @@ public abstract class ReplRequest {
     }
   }
 
-  /** Requests loading of a module. */
+  /// Requests loading of a module.
   public static final class Load extends ReplRequest {
     public final URI uri;
 

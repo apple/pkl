@@ -15,12 +15,9 @@
  */
 package org.pkl.core.util;
 
-import java.util.concurrent.atomic.AtomicReference;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A mutable reference in a box. If you need a thread-safe box, use {@link AtomicReference} instead.
- */
+/// A mutable reference in a box. If you need a thread-safe box, use [AtomicReference] instead.
 public final class MutableReference<T> {
   private @Nullable T value;
 

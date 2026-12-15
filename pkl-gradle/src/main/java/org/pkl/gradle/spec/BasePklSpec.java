@@ -26,7 +26,7 @@ import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
 
-/** Configuration options shared between plugin features. Documented in user manual. */
+/// Configuration options shared between plugin features. Documented in user manual.
 public interface BasePklSpec {
   String getName();
 

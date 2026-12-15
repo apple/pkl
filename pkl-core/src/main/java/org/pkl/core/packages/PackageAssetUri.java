@@ -24,10 +24,8 @@ import org.pkl.core.Version;
 import org.pkl.core.util.ErrorMessages;
 import org.pkl.core.util.IoUtils;
 
-/**
- * The canonical URI of an asset within a package, i.e., a package URI with a fragment path. For
- * example, {@code package://example.com/my/package@1.0.0#/my/module.pkl}
- */
+/// The canonical URI of an asset within a package, i.e., a package URI with a fragment path. For
+/// example, `package://example.com/my/package@1.0.0#/my/module.pkl`
 public final class PackageAssetUri {
   private final URI uri;
   private final PackageUri packageUri;

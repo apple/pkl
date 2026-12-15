@@ -21,7 +21,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.pkl.core.util.LateInit;
 
-/** Java representation of a {@code pkl.base#TypeAlias} value. */
+/// Java representation of a `pkl.base#TypeAlias` value.
 public final class TypeAlias extends Member implements Value {
   @Serial private static final long serialVersionUID = 0L;
 
@@ -55,24 +55,21 @@ public final class TypeAlias extends Member implements Value {
     aliasedType = type;
   }
 
-  /**
-   * Returns the name of the module that this type alias is declared in. Note that a module name is
-   * not guaranteed to be unique, especially if it is not declared but inferred from the module URI.
-   */
+  /// Returns the name of the module that this type alias is declared in. Note that a module name is
+  /// not guaranteed to be unique, especially if it is not declared but inferred from the module
+  /// URI.
   public String getModuleName() {
     return moduleName;
   }
 
-  /**
-   * Returns the qualified name of this type alias, `moduleName#typeAliasName`. Note that a
-   * qualified type alias name is not guaranteed to be unique, especially if the module name is not
-   * declared but inferred from the module URI.
-   */
+  /// Returns the qualified name of this type alias, `moduleName#typeAliasName`. Note that a
+  /// qualified type alias name is not guaranteed to be unique, especially if the module name is not
+  /// declared but inferred from the module URI.
   public String getQualifiedName() {
     return qualifiedName;
   }
 
-  /** Returns the name of this type alias for use in user-facing messages. */
+  /// Returns the name of this type alias for use in user-facing messages.
   public String getDisplayName() {
     // display `String` rather than `pkl.base#String`, etc.
     return moduleName.equals("pkl.base") ? getSimpleName() : qualifiedName;
@@ -86,7 +83,7 @@ public final class TypeAlias extends Member implements Value {
     return moduleClass;
   }
 
-  /** Returns the type that this type alias stands for. */
+  /// Returns the type that this type alias stands for.
   public PType getAliasedType() {
     //noinspection ConstantValue
     assert aliasedType != null;

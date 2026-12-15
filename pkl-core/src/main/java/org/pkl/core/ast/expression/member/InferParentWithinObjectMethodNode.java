@@ -28,7 +28,7 @@ import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmLanguage;
 import org.pkl.core.runtime.VmObjectLike;
 
-/** Infers the parent to amend in `obj { local function createPerson(): Person = new { ... } }`. */
+/// Infers the parent to amend in `obj { local function createPerson(): Person = new { ... } }`.
 public abstract class InferParentWithinObjectMethodNode extends AbstractInferParentFromMethodNode {
   private final Identifier localMethodName;
   @Child private ExpressionNode ownerNode;

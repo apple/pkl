@@ -75,7 +75,7 @@ import org.pkl.core.util.IoUtils;
 import org.pkl.core.util.Pair;
 import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 
-/** Runs commands. */
+/// Runs commands.
 public final class CommandSpecParser {
 
   private final ModuleResolver moduleResolver;
@@ -119,12 +119,11 @@ public final class CommandSpecParser {
 
       var hintBuilder = e.getHintBuilder();
       if (hintBuilder != null) {
-        e.setHintBuilder(
-            (builder, flag) -> {
-              hintBuilder.accept(builder, flag);
-              builder.append("\n\n");
-              builder.append(hint);
-            });
+        e.setHintBuilder((builder, flag) -> {
+          hintBuilder.accept(builder, flag);
+          builder.append("\n\n");
+          builder.append(hint);
+        });
       } else {
         e.setHint(hint.toString());
       }
@@ -168,7 +167,7 @@ public final class CommandSpecParser {
                     // instance of CommandSpec.State previously returned from a prior invocation
                     // of CommandSpec.apply.
                     parent == null ? null : (SubcommandState) parent.contents()),
-                (it) -> handleErrors(() -> evaluateResult(command, (SubcommandState) it))));
+                it -> handleErrors(() -> evaluateResult(command, (SubcommandState) it))));
   }
 
   private List<CommandSpec> collectSubcommands(VmTyped commandInfo, Deque<String> path) {
@@ -430,7 +429,7 @@ public final class CommandSpecParser {
         behavior.getMultiple());
   }
 
-  /** Unwrap nullables, constraints, and aliases and return Pair(underlying type, is nullable) */
+  /// Unwrap nullables, constraints, and aliases and return Pair(underlying type, is nullable)
   private Pair<VmType, Boolean> resolveType(ClassProperty prop) {
     var propertyTypeNode = prop.getTypeNode();
     if (propertyTypeNode != null) {
@@ -442,7 +441,7 @@ public final class CommandSpecParser {
         .build();
   }
 
-  /** Unwrap nullables, constraints, and aliases and return Pair(underlying type, is nullable) */
+  /// Unwrap nullables, constraints, and aliases and return Pair(underlying type, is nullable)
   private Pair<VmType, Boolean> resolveType(VmType type) {
     var isNullable = false;
     while (true) {
@@ -598,10 +597,9 @@ public final class CommandSpecParser {
                     : (values, workingDirUri) -> {
                       if (values.isEmpty()) return null;
                       var builder = new VmObjectBuilder();
-                      values.forEach(
-                          (entry) ->
-                              builder.addEntry(
-                                  ((VmPair) entry).getFirst(), ((VmPair) entry).getSecond()));
+                      values.forEach(entry ->
+                          builder.addEntry(
+                              ((VmPair) entry).getFirst(), ((VmPair) entry).getSecond()));
                       return builder.toMapping();
                     };
           }
@@ -639,10 +637,8 @@ public final class CommandSpecParser {
                     : (values, workingDirUri) -> {
                       if (values.isEmpty()) return null;
                       var builder = VmMap.builder();
-                      values.forEach(
-                          (entry) ->
-                              builder.add(
-                                  ((VmPair) entry).getFirst(), ((VmPair) entry).getSecond()));
+                      values.forEach(entry ->
+                          builder.add(((VmPair) entry).getFirst(), ((VmPair) entry).getSecond()));
                       return builder.build();
                     };
           }
@@ -1014,7 +1010,7 @@ public final class CommandSpecParser {
     private static final Set<String> TRUE_VALUES = Set.of("true", "t", "1", "yes", "y", "on");
     private static final Set<String> FALSE_VALUES = Set.of("false", "f", "0", "no", "n", "off");
 
-    /** Sets each and metavar if they're not set */
+    /// Sets each and metavar if they're not set
     private void handleElement(ClassProperty prop, VmType.ClassType type) {
       if (!type.isParametric()) throw unsupportedOptionTypeArguments(prop, type);
       var valueType = type.getTypeArguments()[0];
@@ -1027,7 +1023,7 @@ public final class CommandSpecParser {
       metavar = transformValue.getMetavar();
     }
 
-    /** Sets each and metavar if they're not set */
+    /// Sets each and metavar if they're not set
     private void handleEntry(ClassProperty prop, VmType.ClassType type) {
       if (!type.isParametric()) throw unsupportedOptionTypeArguments(prop, type);
       var keyType = type.getTypeArguments()[0];
@@ -1129,11 +1125,9 @@ public final class CommandSpecParser {
   // endregion
   // region evaluation path
 
-  /**
-   * Given a map, construct a typed value of the given class.
-   *
-   * <p>Transforms List into VmList, Set into VmSet, and Map into VmMap.
-   */
+  /// Given a map, construct a typed value of the given class.
+  ///
+  /// Transforms List into VmList, Set into VmSet, and Map into VmMap.
   private VmTyped buildObject(VmClass clazz, Map<String, @Nullable Object> properties) {
     var builder = new VmObjectBuilder();
     for (var prop : properties.entrySet()) {
@@ -1146,11 +1140,9 @@ public final class CommandSpecParser {
 
   private record SubcommandState(VmTyped module, EconomicMap<Object, ObjectMember> members) {}
 
-  /**
-   * Synthesize a module that amends the command module and sets options and parent.
-   *
-   * <p>The return value is suitable as an argument to buildExecutionModule or evaluateResult.
-   */
+  /// Synthesize a module that amends the command module and sets options and parent.
+  ///
+  /// The return value is suitable as an argument to buildExecutionModule or evaluateResult.
   private SubcommandState buildExecutionModule(
       VmTyped module, VmTyped options, @Nullable SubcommandState parent) {
     EconomicMap<Object, ObjectMember> properties = EconomicMaps.create(parent != null ? 2 : 1);
@@ -1193,7 +1185,7 @@ public final class CommandSpecParser {
     return new SubcommandState(module, properties);
   }
 
-  /** Given a synthesized module, evaluate it and return the output bytes/files */
+  /// Given a synthesized module, evaluate it and return the output bytes/files
   private CommandSpec.Result evaluateResult(VmTyped module, SubcommandState parent) {
     var language = VmLanguage.get(null);
     var context = VmContext.get(null);
@@ -1337,15 +1329,14 @@ public final class CommandSpecParser {
       for (var entry : vmMap) {
         if (isImport(entry.getKey()) || isImport(entry.getValue())) {
           var builder = VmMap.builder();
-          vmMap.forEach(
-              it ->
-                  builder.add(
-                      isImport(it.getKey())
-                          ? handleImport((VmTyped) it.getKey(), workingDirUri)
-                          : it.getKey(),
-                      isImport(it.getValue())
-                          ? handleImport((VmTyped) it.getValue(), workingDirUri)
-                          : it.getValue()));
+          vmMap.forEach(it ->
+              builder.add(
+                  isImport(it.getKey())
+                      ? handleImport((VmTyped) it.getKey(), workingDirUri)
+                      : it.getKey(),
+                  isImport(it.getValue())
+                      ? handleImport((VmTyped) it.getValue(), workingDirUri)
+                      : it.getValue()));
           return builder.build();
         }
       }
@@ -1426,7 +1417,7 @@ public final class CommandSpecParser {
     return result instanceof PNull ? null : (String) result;
   }
 
-  /** Check a value and its parents to see if any assign/amend the given property */
+  /// Check a value and its parents to see if any assign/amend the given property
   private void checkPropertyIsUndefined(VmTyped value, Identifier name) {
     var member = VmUtils.findMember(value, name);
     if (member == null) return;

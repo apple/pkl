@@ -33,7 +33,7 @@ import org.pkl.core.util.url.UrlFactory;
 import org.pkl.core.util.url.UrlParser;
 import org.pkl.core.util.url.UrlParser.Parsed;
 
-/** Backing nodes for {@code pkl:net}'s {@code Url} class. */
+/// Backing nodes for `pkl:net`'s `Url` class.
 public final class UrlNodes {
   private UrlNodes() {}
 

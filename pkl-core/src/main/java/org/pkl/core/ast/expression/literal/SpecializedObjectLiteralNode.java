@@ -36,12 +36,10 @@ import org.pkl.core.runtime.*;
 import org.pkl.core.runtime.VmException.ProgramValue;
 import org.pkl.core.util.EconomicMaps;
 
-/**
- * Base class for object literal nodes specialized for a certain mix of property/entry/element
- * definitions. The motivation for this specialization is to do as much object construction and
- * validation work as possible only once or a few times (via `@Cached`) per object literal, instead
- * of repeating it for every object instantiation.
- */
+/// Base class for object literal nodes specialized for a certain mix of property/entry/element
+/// definitions. The motivation for this specialization is to do as much object construction and
+/// validation work as possible only once or a few times (via `@Cached`) per object literal, instead
+/// of repeating it for every object instantiation.
 public abstract class SpecializedObjectLiteralNode extends ObjectLiteralNode {
   public SpecializedObjectLiteralNode(
       SourceSection sourceSection,

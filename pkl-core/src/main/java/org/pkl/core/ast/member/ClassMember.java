@@ -81,7 +81,7 @@ public abstract class ClassMember extends Member {
     }
   }
 
-  /** Returns the prototype of the class that declares this member. */
+  /// Returns the prototype of the class that declares this member.
   public final VmTyped getOwner() {
     return owner;
   }

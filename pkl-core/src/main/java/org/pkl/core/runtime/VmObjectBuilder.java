@@ -21,7 +21,7 @@ import org.pkl.core.ast.member.ObjectMember;
 import org.pkl.core.ast.member.SharedMemberNode;
 import org.pkl.core.util.EconomicMaps;
 
-/** A builder for {@link VmObject}s whose {@link ObjectMember}s are determined at run time. */
+/// A builder for [VmObject]s whose [ObjectMember]s are determined at run time.
 @SuppressWarnings("UnusedReturnValue")
 public final class VmObjectBuilder {
   private final EconomicMap<Object, ObjectMember> members;

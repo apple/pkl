@@ -33,10 +33,10 @@ public abstract sealed class VmType {
 
   public abstract PType export();
 
-  /** Checks if two types are equivalent. {@code other} will never be an {@link AliasType}. */
+  /// Checks if two types are equivalent. `other` will never be an [AliasType].
   protected abstract boolean doIsEquivalentTo(VmType other);
 
-  /** Checks if this type is a supertype of {@code other}. */
+  /// Checks if this type is a supertype of `other`.
   protected abstract boolean doIsSupertypeOf(VmType other);
 
   @SuppressWarnings("BooleanMethodIsAlwaysInverted")
@@ -48,7 +48,7 @@ public abstract sealed class VmType {
     return null;
   }
 
-  /** Tells if this type is the same typecheck as the other type. */
+  /// Tells if this type is the same typecheck as the other type.
   @Override
   public final boolean equals(@Nullable Object value) {
     if (this == value) return true;
@@ -74,13 +74,10 @@ public abstract sealed class VmType {
         || (other instanceof ConstrainedType ct && isSupertypeOf(ct.baseType));
   }
 
-  /**
-   * Where possible, substitute types for their "real" type. Self types become {@link ClassType}.
-   * Where possible, {@link TypeVariableType} instances are replaced with the corresponding type
-   * argument type.
-   *
-   * <p>Contract: when no substitutions were made, returns the identical type (same object).
-   */
+  /// Where possible, substitute types for their "real" type. Self types become [ClassType]. Where
+  /// possible, [TypeVariableType] instances are replaced with the corresponding type argument type.
+  ///
+  /// Contract: when no substitutions were made, returns the identical type (same object).
   public abstract VmType reify(VirtualFrame frame);
 
   public static final class UnknownType extends VmType {
@@ -602,7 +599,7 @@ public abstract sealed class VmType {
     private final VmType[] typeArguments;
     private final VmType aliasedType;
 
-    /** For intrinsified typealiases with an undetermined class (e.g. NonNull) */
+    /// For intrinsified typealiases with an undetermined class (e.g. NonNull)
     public AliasType(VmTypeAlias typeAlias) {
       this.typeAlias = typeAlias;
       this.aliasedType = typeAlias.getTypeNode().getType();
@@ -610,7 +607,7 @@ public abstract sealed class VmType {
       this.clazz = aliasedType.getVmClass();
     }
 
-    /** For intrinsified typealiases with an inherent class (e.g. Int aliases) */
+    /// For intrinsified typealiases with an inherent class (e.g. Int aliases)
     public AliasType(VmTypeAlias typeAlias, VmClass clazz) {
       this.typeAlias = typeAlias;
       this.aliasedType = typeAlias.getTypeNode().getType();
@@ -618,7 +615,7 @@ public abstract sealed class VmType {
       this.clazz = clazz;
     }
 
-    /** For arbitrary typealiases */
+    /// For arbitrary typealiases
     public AliasType(VmTypeAlias typeAlias, VmType[] typeArguments, VmType aliasedType) {
       this.typeAlias = typeAlias;
       this.typeArguments = typeArguments;
@@ -626,7 +623,7 @@ public abstract sealed class VmType {
       this.aliasedType = aliasedType;
     }
 
-    /** For reification */
+    /// For reification
     private AliasType(
         VmTypeAlias typeAlias,
         @Nullable VmClass clazz,

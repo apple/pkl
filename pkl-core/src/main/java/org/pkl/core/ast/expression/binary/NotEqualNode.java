@@ -64,11 +64,9 @@ public abstract class NotEqualNode extends ExpressionNode {
     return left != right;
   }
 
-  /**
-   * This method effectively covers `VmValue left, VmValue right` but is implemented in a <a
-   * href="https://www.graalvm.org/22.0/graalvm-as-a-platform/language-implementation-framework/TruffleLibraries/#strategy-2-java-interfaces">more
-   * efficient way</a>.
-   */
+  /// This method effectively covers `VmValue left, VmValue right` but is implemented in a [more
+  /// efficient
+  /// way](https://www.graalvm.org/22.0/graalvm-as-a-platform/language-implementation-framework/TruffleLibraries/#strategy-2-java-interfaces).
   @Specialization(
       guards = {"left.getClass() == leftJavaClass", "right.getClass() == leftJavaClass"},
       limit = "99")

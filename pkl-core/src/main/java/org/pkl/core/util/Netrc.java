@@ -42,11 +42,9 @@ public final class Netrc {
       @Nullable String password,
       @Nullable String account) {}
 
-  /**
-   * Parses the content of a .netrc file into a list of {@link Entry}.
-   *
-   * @throws NetrcParseException if the content contains an unclosed quote or invalid escape.
-   */
+  /// Parses the content of a .netrc file into a list of [Entry].
+  ///
+  /// @throws NetrcParseException if the content contains an unclosed quote or invalid escape.
   public static List<Entry> parse(String content) throws NetrcParseException {
     var tokens = tokenize(content);
     var entries = new ArrayList<Entry>();
@@ -118,10 +116,8 @@ public final class Netrc {
     return entries;
   }
 
-  /**
-   * Converts a list of {@link Entry} into a map of host glob pattern to header map (header name to
-   * list of header values).
-   */
+  /// Converts a list of [Entry] into a map of host glob pattern to header map (header name to list
+  /// of header values).
   public static Map<String, Map<String, List<String>>> toHeadersMap(List<Entry> entries) {
     var result = new LinkedHashMap<String, Map<String, List<String>>>();
     for (var entry : entries) {

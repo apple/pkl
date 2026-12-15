@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -50,10 +50,8 @@ public final class ByteArrayUtils {
     return hashInt(input, "SHA-256");
   }
 
-  /**
-   * Implemented directly instead of using JRE's `new BigInteger.toString(16)` so we can AOT-compile
-   * this and do not need a Truffle boundary.
-   */
+  /// Implemented directly instead of using JRE's `new BigInteger.toString(16)` so we can
+  /// AOT-compile this and do not need a Truffle boundary.
   public static String toHex(byte[] hash) {
     var hexDigitTable =
         new char[] {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};

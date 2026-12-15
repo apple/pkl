@@ -51,15 +51,13 @@ public abstract class VmValue {
     return this instanceof VmReference;
   }
 
-  /**
-   * Tells if this value is a {@link VmCollection}, {@link VmListing}, or {@link VmDynamic} with
-   * {@link VmDynamic#hasElements() elements}.
-   */
+  /// Tells if this value is a [VmCollection], [VmListing], or [VmDynamic] with
+  /// [`elements`][VmDynamic#hasElements()].
   public boolean isSequence() {
     return false;
   }
 
-  /** Forces recursive (deep) evaluation of this value. */
+  /// Forces recursive (deep) evaluation of this value.
   public abstract void force(boolean allowUndefinedValues);
 
   public abstract Object export();
@@ -68,17 +66,15 @@ public abstract class VmValue {
 
   public abstract <T> T accept(VmValueConverter<T> converter, Iterable<Object> path);
 
-  /** Forces recursive (deep) evaluation of the given value. */
+  /// Forces recursive (deep) evaluation of the given value.
   public static void force(Object value, boolean allowUndefinedValues) {
     if (value instanceof VmValue vmValue) {
       vmValue.force(allowUndefinedValues);
     }
   }
 
-  /**
-   * Used to export values other than object member values. Such values aren't `@Nullable` (but can
-   * be `VmNull`).
-   */
+  /// Used to export values other than object member values. Such values aren't `@Nullable` (but can
+  /// be `VmNull`).
   public static Object export(Object value) {
     if (value instanceof VmValue vmValue) {
       return vmValue.export();
@@ -86,7 +82,7 @@ public abstract class VmValue {
     return value;
   }
 
-  /** Used to export object member values. Such values are `null` if they haven't been forced. */
+  /// Used to export object member values. Such values are `null` if they haven't been forced.
   public static @Nullable Object exportNullable(@Nullable Object value) {
     if (value instanceof VmValue vmValue) {
       return vmValue.export();
@@ -94,17 +90,15 @@ public abstract class VmValue {
     return value;
   }
 
-  /** Enables calling `vmValue.equals()` when not behind a Truffle boundary. */
+  /// Enables calling `vmValue.equals()` when not behind a Truffle boundary.
   @Override
   public abstract boolean equals(Object obj);
 
   @TruffleBoundary
   public abstract String toPklString();
 
-  /**
-   * Override default implementation because it calls {@link #hashCode()}, which will do object eval
-   * on certain types.
-   */
+  /// Override default implementation because it calls [#hashCode()], which will do object eval on
+  /// certain types.
   @Override
   public final String toString() {
     return vmValueRenderer.render(this);

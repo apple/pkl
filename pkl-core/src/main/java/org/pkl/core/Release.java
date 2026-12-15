@@ -22,19 +22,17 @@ import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 
-/**
- * Information about the Pkl release that the current program runs on. This class is the Java
- * equivalent of standard library module {@code pkl.release}.
- *
- * @param version the version of this release
- * @param os the operating system (name and version) this release is running on
- * @param flavor the flavor of this release (native, or Java and JVM version)
- * @param versionInfo the output of {@code pkl --version} for this release
- * @param commitId the Git commit ID of this release
- * @param sourceCode the source code of this release
- * @param documentation the documentation of this release
- * @param standardLibrary the standard library of this release
- */
+/// Information about the Pkl release that the current program runs on. This class is the Java
+/// equivalent of standard library module `pkl.release`.
+///
+/// @param version the version of this release
+/// @param os the operating system (name and version) this release is running on
+/// @param flavor the flavor of this release (native, or Java and JVM version)
+/// @param versionInfo the output of `pkl --version` for this release
+/// @param commitId the Git commit ID of this release
+/// @param sourceCode the source code of this release
+/// @param documentation the documentation of this release
+/// @param standardLibrary the standard library of this release
 public record Release(
     Version version,
     String os,
@@ -88,60 +86,48 @@ public record Release(
             new StandardLibrary(stdlibModules));
   }
 
-  /** The Pkl release that the current program runs on. */
+  /// The Pkl release that the current program runs on.
   public static Release current() {
     return CURRENT;
   }
 
-  /**
-   * The source code of a Pkl release.
-   *
-   * @param homepage the homepage of this source code
-   * @param version the version of this source code
-   */
+  /// The source code of a Pkl release.
+  ///
+  /// @param homepage the homepage of this source code
+  /// @param version the version of this source code
   public record SourceCode(String homepage, String version) {
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #version()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#version()].
     @Deprecated(forRemoval = true)
     public String getVersion() {
       return version;
     }
 
-    /**
-     * Returns the source code page of the file with the given path. <b>Note:</b> Files may be moved
-     * or deleted anytime.
-     */
+    /// Returns the source code page of the file with the given path. **Note:** Files may be moved
+    /// or deleted anytime.
     public String getFilePage(String path) {
       return homepage + "blob/" + version + "/" + path;
     }
 
-    /**
-     * @deprecated As of 0.28.0, replaced by {@link #sourceCodeUrlScheme()}.
-     */
+    /// @deprecated As of 0.28.0, replaced by [#sourceCodeUrlScheme()].
     @Deprecated(forRemoval = true)
     public String getSourceCodeUrlScheme() {
       return sourceCodeUrlScheme();
     }
 
-    /** Returns the source code scheme for the stdlib module. */
+    /// Returns the source code scheme for the stdlib module.
     public String sourceCodeUrlScheme() {
       return homepage + "blob/" + version + "/stdlib%{path}#L%{line}-L%{endLine}";
     }
   }
 
-  /**
-   * The documentation of a Pkl release.
-   *
-   * @param homepage the homepage of this documentation
-   */
+  /// The documentation of a Pkl release.
+  ///
+  /// @param homepage the homepage of this documentation
   public record Documentation(String homepage) {}
 
-  /**
-   * The standard library of a Pkl release.
-   *
-   * @since 0.21.0
-   * @param modules the modules of this standard library
-   */
+  /// The standard library of a Pkl release.
+  ///
+  /// @since 0.21.0
+  /// @param modules the modules of this standard library
   public record StandardLibrary(Set<String> modules) {}
 }

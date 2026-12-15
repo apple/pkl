@@ -30,29 +30,25 @@ import org.pkl.core.runtime.MemberLookupSuggestions.Candidate.Kind;
 import org.pkl.core.runtime.VmException.ProgramValue;
 import org.pkl.core.util.AnsiStringBuilder;
 
-/**
- * Error message guidelines:
- *
- * <ul>
- *   <li>Pkl strives to provide a great experience for casual users. Hence it must excel at error
- *       reporting.
- *   <li>Be concrete and concise. Examples and explanations can help but must carry their weight.
- *   <li>The source line is considered an integral part of the error message. Assume it's always
- *       presented to the user. Design the main message accordingly and avoid duplicated
- *       information.
- *   <li>Use correct "natural language" spelling. Most messages should be sentences that start with
- *       an uppercase letter and end with a dot.
- *   <li>The main message should typically be a single line and sentence. Try to make it both easy
- *       to understand for novices and easy to recognize for experienced users. Use {@link
- *       VmExceptionBuilder#withHint} for longer explanations.
- *   <li>Don't include arbitrary-size information in the main message but instead use {@link
- *       VmExceptionBuilder#withProgramValue}.
- *   <li>Use {@link VmExceptionBuilder#withExternalMessage} whenever possible.
- *   <li>Avoid abbreviations (i.e., e.g., etc., ...). Some users will not be familiar with them.
- *   <li>Use backticks for inline code (cf. Markdown). (For identifiers, *emphasis* may be
- *       preferable but isn't currently used. One problem with special formatting is that error
- *       output doesn't always go to a terminal and hence may be rendered verbatim.)
- */
+/// Error message guidelines:
+///
+/// - Pkl strives to provide a great experience for casual users. Hence it must excel at error
+///   reporting.
+/// - Be concrete and concise. Examples and explanations can help but must carry their weight.
+/// - The source line is considered an integral part of the error message. Assume it's always
+///   presented to the user. Design the main message accordingly and avoid duplicated information.
+/// - Use correct "natural language" spelling. Most messages should be sentences that start with an
+///   uppercase letter and end with a dot.
+/// - The main message should typically be a single line and sentence. Try to make it both easy to
+///   understand for novices and easy to recognize for experienced users. Use
+///   [VmExceptionBuilder#withHint] for longer explanations.
+/// - Don't include arbitrary-size information in the main message but instead use
+///   [VmExceptionBuilder#withProgramValue].
+/// - Use [VmExceptionBuilder#withExternalMessage] whenever possible.
+/// - Avoid abbreviations (i.e., e.g., etc., ...). Some users will not be familiar with them.
+/// - Use backticks for inline code (cf. Markdown). (For identifiers, *emphasis* may be preferable
+///   but isn't currently used. One problem with special formatting is that error output doesn't
+///   always go to a terminal and hence may be rendered verbatim.)
 @SuppressWarnings("UnusedReturnValue")
 public final class VmExceptionBuilder {
 
@@ -245,7 +241,7 @@ public final class VmExceptionBuilder {
     } else {
       var exactPropertyMatch =
           candidates.stream()
-              .filter((it) -> it.nameSimilarity() == 1 && it.kind() == Kind.PROPERTY)
+              .filter(it -> it.nameSimilarity() == 1 && it.kind() == Kind.PROPERTY)
               .findFirst();
       if (hasTypeArgs && exactPropertyMatch.isPresent()) {
         var candidate = exactPropertyMatch.get();
@@ -379,10 +375,7 @@ public final class VmExceptionBuilder {
     return this;
   }
 
-  /**
-   * Frames to show ahead of the captured stack trace (see {@link
-   * VmException#getLeadingStackFrames()}).
-   */
+  /// Frames to show ahead of the captured stack trace (see [VmException#getLeadingStackFrames()]).
   public VmExceptionBuilder withLeadingStackFrames(List<StackFrame> leadingStackFrames) {
     this.leadingStackFrames = leadingStackFrames;
     return this;
@@ -469,13 +462,12 @@ public final class VmExceptionBuilder {
 
   private List<Identifier> collectPropertyNames(VmObjectLike object, boolean isRead) {
     var result = new HashSet<Identifier>();
-    object.iterateMembers(
-        (key, member) -> {
-          if (member.isProp() && (isRead || !member.isExternal())) {
-            result.add(member.getName());
-          }
-          return true;
-        });
+    object.iterateMembers((key, member) -> {
+      if (member.isProp() && (isRead || !member.isExternal())) {
+        result.add(member.getName());
+      }
+      return true;
+    });
     return result.stream().sorted().collect(Collectors.toList());
   }
 

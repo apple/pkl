@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ package org.pkl.commons.cli.svm;
 import com.oracle.svm.core.annotate.TargetClass;
 import com.oracle.svm.truffle.TruffleFeature;
 
-/** Makes non-public class PolyglotThreadInfo usable above. */
+/// Makes non-public class PolyglotThreadInfo usable above.
 @TargetClass(
     className = "com.oracle.truffle.polyglot.PolyglotThreadInfo",
     onlyWith = {TruffleFeature.IsEnabled.class})

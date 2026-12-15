@@ -30,10 +30,8 @@ public final class VmExceptionRenderer {
   private final boolean color;
   private final boolean powerAssertions;
 
-  /**
-   * Constructs an error renderer with the given stack trace renderer. If stack trace renderer is
-   * {@code null}, stack traces will not be included in error output.
-   */
+  /// Constructs an error renderer with the given stack trace renderer. If stack trace renderer is
+  /// `null`, stack traces will not be included in error output.
   public VmExceptionRenderer(
       @Nullable StackTraceRenderer stackTraceRenderer, boolean color, boolean powerAssertions) {
     this.stackTraceRenderer = stackTraceRenderer;
@@ -139,7 +137,7 @@ public final class VmExceptionRenderer {
       if (exception instanceof VmWrappedEvalException vmWrappedEvalException) {
         var sb = out.newInstance();
         renderException(vmWrappedEvalException.getWrappedException(), sb, false);
-        hint = sb.toString().lines().map((it) -> ">\t" + it).collect(Collectors.joining("\n"));
+        hint = sb.toString().lines().map(it -> ">\t" + it).collect(Collectors.joining("\n"));
       }
 
       var hintBuilder = exception.getHintBuilder();

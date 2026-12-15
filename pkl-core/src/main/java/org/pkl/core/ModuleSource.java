@@ -21,12 +21,10 @@ import java.nio.file.Path;
 import org.jspecify.annotations.Nullable;
 import org.pkl.core.runtime.VmUtils;
 
-/**
- * A representation for a Pkl module's source URI, and optionally its source text.
- *
- * <p>Create a new module source via {@link #create(URI, String)}, or one of the various helper
- * factory methods.
- */
+/// A representation for a Pkl module's source URI, and optionally its source text.
+///
+/// Create a new module source via [#create(URI, String)], or one of the various helper factory
+/// methods.
 public final class ModuleSource {
   public static ModuleSource create(URI uri, @Nullable String text) {
     return new ModuleSource(uri, text);

@@ -28,10 +28,8 @@ import org.pkl.core.ast.member.ObjectMember;
 import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.*;
 
-/**
- * Object literal that contains entries (and possibly properties) but not elements. Additionally,
- * all entry keys are constants. Example: `new foo { ["one"] = 1 }`
- */
+/// Object literal that contains entries (and possibly properties) but not elements. Additionally,
+/// all entry keys are constants. Example: `new foo { ["one"] = 1 }`
 // IDEA: don't materialize frames if all members have constant values
 @ImportStatic({BaseModule.class, VmUtils.class})
 public abstract class ConstantEntriesLiteralNode extends SpecializedObjectLiteralNode {

@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,12 +18,12 @@ package org.pkl.core;
 import java.io.PrintStream;
 import java.io.PrintWriter;
 
-/** Predefined {@link Logger}s. */
+/// Predefined [Logger]s.
 @SuppressWarnings("unused")
 public final class Loggers {
   private Loggers() {}
 
-  /** Returns a logger that discards log messages. */
+  /// Returns a logger that discards log messages.
   public static Logger noop() {
     return new Logger() {
       @Override
@@ -38,12 +38,12 @@ public final class Loggers {
     };
   }
 
-  /** Returns a logger that sends log messages to standard error. */
+  /// Returns a logger that sends log messages to standard error.
   public static Logger stdErr() {
     return stream(System.err);
   }
 
-  /** Returns a logger that sends log messages to the given stream. */
+  /// Returns a logger that sends log messages to the given stream.
   @SuppressWarnings("DuplicatedCode")
   public static Logger stream(PrintStream stream) {
     return new Logger() {
@@ -61,7 +61,7 @@ public final class Loggers {
     };
   }
 
-  /** Returns a logger that sends log messages to the given writer. */
+  /// Returns a logger that sends log messages to the given writer.
   @SuppressWarnings("DuplicatedCode")
   public static Logger writer(PrintWriter writer) {
     return new Logger() {

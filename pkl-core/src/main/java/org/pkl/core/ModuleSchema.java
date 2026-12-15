@@ -19,7 +19,7 @@ import java.net.URI;
 import java.util.*;
 import org.jspecify.annotations.Nullable;
 
-/** Describes the property, method and class members of a module. */
+/// Describes the property, method and class members of a module.
 public final class ModuleSchema {
   private final URI moduleUri;
   private final String moduleName;
@@ -35,7 +35,7 @@ public final class ModuleSchema {
   private @Nullable Map<String, PClass> __allClasses;
   private @Nullable Map<String, TypeAlias> __allTypeAliases;
 
-  /** Constructs a {@code ModuleSchema} instance. */
+  /// Constructs a `ModuleSchema` instance.
   public ModuleSchema(
       URI moduleUri,
       String moduleName,
@@ -59,87 +59,75 @@ public final class ModuleSchema {
     this.imports = imports;
   }
 
-  /** Returns the absolute URI from which this module was first loaded. */
+  /// Returns the absolute URI from which this module was first loaded.
   public URI getModuleUri() {
     return moduleUri;
   }
 
-  /**
-   * Returns the name of this module.
-   *
-   * <p>Note that module names are not guaranteed to be unique, especially if they are not declared
-   * but inferred from the module URI.
-   */
+  /// Returns the name of this module.
+  ///
+  /// Note that module names are not guaranteed to be unique, especially if they are not declared
+  /// but inferred from the module URI.
   public String getModuleName() {
     return moduleName;
   }
 
-  /**
-   * Returns the last name part of a dot-separated {@link #getModuleName}, or the entire {@link
-   * #getModuleName} if it is not dot-separated.
-   */
+  /// Returns the last name part of a dot-separated [#getModuleName], or the entire [#getModuleName]
+  /// if it is not dot-separated.
   public String getShortModuleName() {
     var index = moduleName.lastIndexOf('.');
     return moduleName.substring(index + 1);
   }
 
-  /**
-   * Returns this module's supermodule, or {@code null} if this module does not amend or extend
-   * another module.
-   */
+  /// Returns this module's supermodule, or `null` if this module does not amend or extend another
+  /// module.
   public @Nullable ModuleSchema getSupermodule() {
     return supermodule;
   }
 
-  /** Tells if this module amends a module (namely {@link #getSupermodule()}). */
+  /// Tells if this module amends a module (namely [#getSupermodule()]).
   public boolean isAmend() {
     return isAmend;
   }
 
-  /** Tells if this module extends a module (namely {@link #getSupermodule()}). */
+  /// Tells if this module extends a module (namely [#getSupermodule()]).
   public boolean isExtend() {
     return supermodule != null && !isAmend;
   }
 
-  /** Returns the doc comment of this module (if any). */
+  /// Returns the doc comment of this module (if any).
   public @Nullable String getDocComment() {
     return docComment;
   }
 
-  /** Returns the annotations of this module. */
+  /// Returns the annotations of this module.
   public List<PObject> getAnnotations() {
     return annotations;
   }
 
-  /**
-   * Returns the class of this module, which describes the properties and methods defined in this
-   * module.
-   */
+  /// Returns the class of this module, which describes the properties and methods defined in this
+  /// module.
   public PClass getModuleClass() {
     return moduleClass;
   }
 
-  /**
-   * Returns the imports declared in this module.
-   *
-   * <p>Map keys are the identifiers by which imports are accessed within this module. Map values
-   * are the URIs of the imported modules.
-   *
-   * <p>Does not cover import expressions.
-   */
+  /// Returns the imports declared in this module.
+  ///
+  /// Map keys are the identifiers by which imports are accessed within this module. Map values are
+  /// the URIs of the imported modules.
+  ///
+  /// Does not cover import expressions.
   public Map<String, URI> getImports() {
     return imports;
   }
 
-  /** Returns the classes defined in this module in declaration order. */
+  /// Returns the classes defined in this module in declaration order.
   public Map<String, PClass> getClasses() {
     return classes;
   }
 
-  /**
-   * Returns all classes defined in this module and its supermodules in declaration order.
-   * Supermodule classes are ordered before submodule classes.
-   */
+  /// Returns all classes defined in this module and its supermodules in declaration order.
+  /// Supermodule classes are ordered before submodule classes.
   public Map<String, PClass> getAllClasses() {
     if (__allClasses == null) {
       if (supermodule == null) {
@@ -155,15 +143,13 @@ public final class ModuleSchema {
     return __allClasses;
   }
 
-  /** Returns the type aliases defined in this module in declaration order. */
+  /// Returns the type aliases defined in this module in declaration order.
   public Map<String, TypeAlias> getTypeAliases() {
     return typeAliases;
   }
 
-  /**
-   * Returns all type aliases defined in this module and its supermodules in declaration order.
-   * Supermodule type aliases are ordered before submodule type aliases.
-   */
+  /// Returns all type aliases defined in this module and its supermodules in declaration order.
+  /// Supermodule type aliases are ordered before submodule type aliases.
   public Map<String, TypeAlias> getAllTypeAliases() {
     if (__allTypeAliases == null) {
       if (supermodule == null) {

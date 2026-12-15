@@ -25,7 +25,7 @@ import com.oracle.truffle.api.source.SourceSection;
 import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.*;
 
-/** Infers the parent to amend in `x = new { ... }`. */
+/// Infers the parent to amend in `x = new { ... }`.
 @NodeChild(value = "ownerNode", type = ExpressionNode.class)
 public abstract class InferParentWithinPropertyNode extends ExpressionNode {
   private final Identifier ownPropertyName;

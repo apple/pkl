@@ -19,14 +19,11 @@ import com.oracle.truffle.api.CallTarget;
 import com.oracle.truffle.api.frame.MaterializedFrame;
 import com.oracle.truffle.api.source.SourceSection;
 import org.jspecify.annotations.Nullable;
-import org.pkl.core.ast.member.FunctionNode;
 import org.pkl.core.ast.type.TypeArgumentTypeNode;
 import org.pkl.core.ast.type.TypeNode;
 
-/**
- * Type argument information passed from a type argument (in a method call) as an argument to a
- * {@link FunctionNode}.
- */
+/// Type argument information passed from a type argument (in a method call) as an argument to a
+/// [FunctionNode].
 public class VmTypeArgument {
 
   private final @Nullable MaterializedFrame enclosingFrame;

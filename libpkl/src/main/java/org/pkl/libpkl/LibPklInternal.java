@@ -83,14 +83,12 @@ public class LibPklInternal {
     responseQueue.add(STOP_SENTINEL);
   }
 
-  /**
-   * Blocks until a response is available, copies it into unmanaged memory, and writes its address
-   * to {@code outMessage}. The caller (pkl.c) takes ownership of the returned buffer and must free
-   * it with the C library's {@code free}.
-   *
-   * @return the length of the response in bytes, or a negative value once the server has been
-   *     stopped and no further responses will ever be produced.
-   */
+  /// Blocks until a response is available, copies it into unmanaged memory, and writes its address
+  /// to `outMessage`. The caller (pkl.c) takes ownership of the returned buffer and must free it
+  /// with the C library's `free`.
+  ///
+  /// @return the length of the response in bytes, or a negative value once the server has been
+  ///   stopped and no further responses will ever be produced.
   @CEntryPoint(name = "pkl_internal_poll_response")
   public static int pklInternalPollResponse(IsolateThread thread, CCharPointerPointer outMessage) {
     byte[] bytes;

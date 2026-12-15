@@ -39,10 +39,8 @@ final class EmbeddedExecutor implements Executor {
 
   private final List<PklDistribution> pklDistributions = new ArrayList<>();
 
-  /**
-   * @throws IllegalArgumentException if a Jar file cannot be found or is not a valid Pkl
-   *     distribution
-   */
+  /// @throws IllegalArgumentException if a Jar file cannot be found or is not a valid Pkl
+  ///   distribution
   public EmbeddedExecutor(List<Path> pklFatJars) {
     this(pklFatJars, Executor.class.getClassLoader());
   }
@@ -184,10 +182,8 @@ final class EmbeddedExecutor implements Executor {
     final ExecutorSpi executorSpi;
     final Version version;
 
-    /**
-     * @throws IllegalArgumentException if the Jar file does not exist or is not a valid Pkl
-     *     distribution
-     */
+    /// @throws IllegalArgumentException if the Jar file does not exist or is not a valid Pkl
+    ///   distribution
     PklDistribution(Path pklFatJar, ClassLoader pklExecutorClassLoader) {
       if (!Files.isRegularFile(pklFatJar)) {
         throw new IllegalArgumentException(

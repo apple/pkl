@@ -92,10 +92,8 @@ public final class VmTypeAlias extends VmValue {
     return headerSection;
   }
 
-  /**
-   * Assuming a type alias of the form `typealias X = Y(constraint)`, returns the source section of
-   * `Y`.
-   */
+  /// Assuming a type alias of the form `typealias X = Y(constraint)`, returns the source section of
+  /// `Y`.
   @TruffleBoundary
   public SourceSection getBaseTypeSection() {
     assert typeNode != null;
@@ -109,10 +107,8 @@ public final class VmTypeAlias extends VmValue {
         .build();
   }
 
-  /**
-   * Assuming a type alias of the form `typealias X = Y(constraint)`, returns the source section of
-   * `constraint`.
-   */
+  /// Assuming a type alias of the form `typealias X = Y(constraint)`, returns the source section of
+  /// `constraint`.
   @TruffleBoundary
   public SourceSection getConstraintSection() {
     assert typeNode != null;

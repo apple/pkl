@@ -21,7 +21,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-/** Java representation of a {@code pkl.base#Pair} value. */
+/// Java representation of a `pkl.base#Pair` value.
 public final class Pair<F extends @Nullable Object, S extends @Nullable Object>
     implements Value, Iterable<@Nullable Object> {
   @Serial private static final long serialVersionUID = 0L;
@@ -29,18 +29,18 @@ public final class Pair<F extends @Nullable Object, S extends @Nullable Object>
   private final F first;
   private final S second;
 
-  /** Constructs a pair with the given elements. */
+  /// Constructs a pair with the given elements.
   public Pair(F first, S second) {
     this.first = first;
     this.second = second;
   }
 
-  /** Returns the first element of this pair. */
+  /// Returns the first element of this pair.
   public F getFirst() {
     return first;
   }
 
-  /** Returns the second element of this pair. */
+  /// Returns the second element of this pair.
   public S getSecond() {
     return second;
   }

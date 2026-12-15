@@ -47,7 +47,7 @@ public interface PackageResolver extends Closeable {
   void downloadPackage(PackageUri uri, @Nullable Checksums checksums, boolean noTransitive)
       throws OperationNotSupportedException, IOException, SecurityManagerException;
 
-  /** Reads the byte contents of the resource within a package. */
+  /// Reads the byte contents of the resource within a package.
   byte[] getBytes(PackageAssetUri uri, boolean allowDirectories, @Nullable Checksums checksums)
       throws IOException, SecurityManagerException;
 

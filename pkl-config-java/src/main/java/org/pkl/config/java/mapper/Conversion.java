@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,13 +18,11 @@ package org.pkl.config.java.mapper;
 import java.lang.reflect.Type;
 import org.pkl.core.PClassInfo;
 
-/**
- * Describes a conversion from a Pkl source type to a (possibly parameterized) Java target type,
- * performed by the given {@link Converter}.
- *
- * @param <S> Java type representing the Pkl source type
- * @param <T> Java target type
- */
+/// Describes a conversion from a Pkl source type to a (possibly parameterized) Java target type,
+/// performed by the given [Converter].
+///
+/// @param <S> Java type representing the Pkl source type
+/// @param <T> Java target type
 public final class Conversion<S, T> {
   public final PClassInfo<S> sourceType;
   public final Type targetType;
@@ -37,19 +35,15 @@ public final class Conversion<S, T> {
     this.converter = converter;
   }
 
-  /**
-   * Creates a conversion from the given Pkl source type to the given (possibly parameterized) Java
-   * type, using the given converter.
-   */
+  /// Creates a conversion from the given Pkl source type to the given (possibly parameterized) Java
+  /// type, using the given converter.
   public static <S, T> Conversion<S, T> of(
       PClassInfo<S> sourceType, Type targetType, Converter<? super S, ? extends T> converter) {
     return new Conversion<>(sourceType, targetType, converter);
   }
 
-  /**
-   * Creates a conversion from the given Pkl source type to the given non-parameterized Java type,
-   * using the given converter. This overload is provided to allow for better type inference.
-   */
+  /// Creates a conversion from the given Pkl source type to the given non-parameterized Java type,
+  /// using the given converter. This overload is provided to allow for better type inference.
   public static <S, T> Conversion<S, T> of(
       PClassInfo<S> sourceType, Class<T> targetType, Converter<? super S, ? extends T> converter) {
     return new Conversion<>(sourceType, targetType, converter);

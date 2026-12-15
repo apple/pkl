@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,8 @@
  */
 package org.pkl.core;
 
-/**
- * Indicates that a nonexistent property was requested for a {@link Composite}. To check if a
- * property exists, use {@link Composite#hasProperty(String)}.
- */
+/// Indicates that a nonexistent property was requested for a [Composite]. To check if a property
+/// exists, use [Composite#hasProperty(String)].
 public final class NoSuchPropertyException extends RuntimeException {
   private final String propertyName;
 

@@ -16,22 +16,22 @@
 package org.pkl.core.ast;
 
 public enum MemberLookupMode {
-  /** Lookup of a local member in the lexical scope. */
+  /// Lookup of a local member in the lexical scope.
   IMPLICIT_LOCAL,
 
-  /** Lookup of a non-local member in the lexical scope. */
+  /// Lookup of a non-local member in the lexical scope.
   IMPLICIT_LEXICAL,
 
-  /** Member lookup whose implicit receiver is the {@code pkl.base} module. */
+  /// Member lookup whose implicit receiver is the `pkl.base` module.
   IMPLICIT_BASE,
 
-  /** Member lookup whose implicit receiver is {@code this}. */
+  /// Member lookup whose implicit receiver is `this`.
   IMPLICIT_THIS,
 
-  /** Member lookup with explicit receiver (e.g., {@code foo.bar}). */
+  /// Member lookup with explicit receiver (e.g., `foo.bar`).
   EXPLICIT_RECEIVER,
 
-  /** Member lookup with explicit {@code super.}. */
+  /// Member lookup with explicit `super.`.
   EXPLICIT_SUPER;
 
   public boolean isImplicitReceiver() {

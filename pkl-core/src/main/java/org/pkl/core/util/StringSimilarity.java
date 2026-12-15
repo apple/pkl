@@ -18,16 +18,14 @@ package org.pkl.core.util;
 import com.google.errorprone.annotations.Immutable;
 import java.util.Arrays;
 
-/**
- * The Jaro–Winkler distance metric is designed and best suited for short strings such as person
- * names, and to detect typos; it is (roughly) a variation of Damerau-Levenshtein, where the
- * substitution of 2 close characters is considered less important than the substitution of 2
- * characters that a far from each other. Jaro-Winkler was developed in the area of record linkage
- * (duplicate detection) (Winkler, 1990). It returns a value in the interval [0.0, 1.0]. The
- * distance is computed as 1 - Jaro-Winkler similarity.
- *
- * @author Thibault Debatty
- */
+/// The Jaro–Winkler distance metric is designed and best suited for short strings such as person
+/// names, and to detect typos; it is (roughly) a variation of Damerau-Levenshtein, where the
+/// substitution of 2 close characters is considered less important than the substitution of 2
+/// characters that a far from each other. Jaro-Winkler was developed in the area of record linkage
+/// (duplicate detection) (Winkler, 1990). It returns a value in the interval [0.0, 1.0]. The
+/// distance is computed as 1 - Jaro-Winkler similarity.
+///
+/// @author Thibault Debatty
 @Immutable
 public final class StringSimilarity {
   private static final double DEFAULT_THRESHOLD = 0.7;
@@ -35,36 +33,30 @@ public final class StringSimilarity {
   private static final double JW_COEF = 0.1;
   private final double threshold;
 
-  /** Instantiate with default threshold (0.7). */
+  /// Instantiate with default threshold (0.7).
   public StringSimilarity() {
     this.threshold = DEFAULT_THRESHOLD;
   }
 
-  /**
-   * Instantiate with given threshold to determine when Winkler bonus should be used. Set threshold
-   * to a negative value to get the Jaro distance.
-   */
+  /// Instantiate with given threshold to determine when Winkler bonus should be used. Set threshold
+  /// to a negative value to get the Jaro distance.
   public StringSimilarity(final double threshold) {
     this.threshold = threshold;
   }
 
-  /**
-   * Returns the current value of the threshold used for adding the Winkler bonus. The default value
-   * is 0.7.
-   *
-   * @return the current value of the threshold
-   */
+  /// Returns the current value of the threshold used for adding the Winkler bonus. The default
+  /// value is 0.7.
+  ///
+  /// @return the current value of the threshold
   public double getThreshold() {
     return threshold;
   }
 
-  /**
-   * Compute Jaro-Winkler similarity.
-   *
-   * @param s1 The first string to compare.
-   * @param s2 The second string to compare.
-   * @return The Jaro-Winkler similarity in the range [0, 1]
-   */
+  /// Compute Jaro-Winkler similarity.
+  ///
+  /// @param s1 The first string to compare.
+  /// @param s2 The second string to compare.
+  /// @return The Jaro-Winkler similarity in the range [0, 1]
   public double similarity(final String s1, final String s2) {
     if (s1.equals(s2)) {
       return 1;
@@ -83,13 +75,11 @@ public final class StringSimilarity {
     return jw;
   }
 
-  /**
-   * Return 1 - similarity.
-   *
-   * @param s1 The first string to compare.
-   * @param s2 The second string to compare.
-   * @return 1 - similarity.
-   */
+  /// Return 1 - similarity.
+  ///
+  /// @param s1 The first string to compare.
+  /// @param s2 The second string to compare.
+  /// @return 1 - similarity.
   public double distance(final String s1, final String s2) {
     return 1.0 - similarity(s1, s2);
   }

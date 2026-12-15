@@ -40,7 +40,7 @@ import org.pkl.messaging.externalreader.ModuleReaderSpec;
 import org.pkl.messaging.externalreader.ResourceReaderSpec;
 import org.pkl.messaging.util.ErrorMessages;
 
-/** Decodes all messages exchanged between a Pkl server, its clients, and external readers. */
+/// Decodes all messages exchanged between a Pkl server, its clients, and external readers.
 public final class MessagePackDecoder implements MessageDecoder {
 
   private final MessageUnpacker unpacker;
@@ -270,7 +270,7 @@ public final class MessagePackDecoder implements MessageDecoder {
       return null;
     }
 
-    return value.asArrayValue().list().stream().map((it) -> it.asStringValue().asString()).toList();
+    return value.asArrayValue().list().stream().map(it -> it.asStringValue().asString()).toList();
   }
 
   private static @Nullable Map<String, String> unpackStringMapOrNull(
@@ -283,8 +283,8 @@ public final class MessagePackDecoder implements MessageDecoder {
     return value.asMapValue().entrySet().stream()
         .collect(
             Collectors.toMap(
-                (e) -> e.getKey().asStringValue().asString(),
-                (e) -> e.getValue().asStringValue().asString()));
+                e -> e.getKey().asStringValue().asString(),
+                e -> e.getValue().asStringValue().asString()));
   }
 
   private static <T> @Nullable List<T> unpackStringListOrNull(
@@ -321,8 +321,8 @@ public final class MessagePackDecoder implements MessageDecoder {
     return value.asMapValue().entrySet().stream()
         .collect(
             Collectors.toMap(
-                (e) -> e.getKey().asStringValue().asString(),
-                (e) -> mapper.apply(e.getValue().asMapValue().map())));
+                e -> e.getKey().asStringValue().asString(),
+                e -> mapper.apply(e.getValue().asMapValue().map())));
   }
 
   private static @Nullable ModuleReaderSpec unpackModuleReaderSpec(@Nullable Value value)

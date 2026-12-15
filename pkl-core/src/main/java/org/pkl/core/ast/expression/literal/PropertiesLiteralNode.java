@@ -31,7 +31,7 @@ import org.pkl.core.ast.member.ObjectMember;
 import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.*;
 
-/** Object literal that contains properties but not elements or entries. */
+/// Object literal that contains properties but not elements or entries.
 // IDEA: don't materialize frame when all members are constants
 @ImportStatic({BaseModule.class, VmUtils.class})
 public abstract class PropertiesLiteralNode extends SpecializedObjectLiteralNode {

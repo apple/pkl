@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,10 +22,8 @@ import org.pkl.core.module.ModuleKey;
 import org.pkl.core.runtime.VmContext;
 import org.pkl.core.runtime.VmNull;
 
-/**
- * Stdlib nodes are shared between engines. As such they can't use a cached [VmContextReference],
- * which is bound to a single engine.
- */
+/// Stdlib nodes are shared between engines. As such they can't use a cached [VmContextReference],
+/// which is bound to a single engine.
 @NodeInfo(shortName = "read?")
 public abstract class ReadOrNullStdLibNode extends AbstractReadNode {
   protected ReadOrNullStdLibNode(SourceSection sourceSection, ModuleKey moduleKey) {

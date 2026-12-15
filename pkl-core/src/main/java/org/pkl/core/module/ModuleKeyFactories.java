@@ -26,86 +26,71 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.ServiceLoader;
 import org.jspecify.annotations.Nullable;
-import org.pkl.core.Closeables;
 import org.pkl.core.util.ErrorMessages;
 import org.pkl.core.util.IoUtils;
 import org.pkl.messaging.externalreader.ExternalModuleResolver;
 import org.pkl.messaging.externalreader.ExternalReaderProcess;
 import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 
-/** Utilities for obtaining and using module key factories. */
+/// Utilities for obtaining and using module key factories.
 public final class ModuleKeyFactories {
   private ModuleKeyFactories() {}
 
-  /** A factory for standard library module keys. */
+  /// A factory for standard library module keys.
   public static final ModuleKeyFactory standardLibrary = new StandardLibrary();
 
-  /** A factory for file based module keys. */
+  /// A factory for file based module keys.
   public static final ModuleKeyFactory file = new File();
 
-  /** A factory for {@code http:} and {@code https:} module keys. */
+  /// A factory for `http:` and `https:` module keys.
   public static final ModuleKeyFactory http = new Http();
 
-  /** A factory for URL based module keys. */
+  /// A factory for URL based module keys.
   public static final ModuleKeyFactory genericUrl = new GenericUrl();
 
-  /**
-   * Returns factories registered as {@link ServiceLoader service providers} of type {@code
-   * org.pkl.core.module.ModuleKeyFactory}.
-   */
+  /// Returns factories registered as [`service providers`][ServiceLoader] of type
+  /// `org.pkl.core.module.ModuleKeyFactory`.
   public static List<ModuleKeyFactory> fromServiceProviders() {
     return FromServiceProviders.INSTANCE;
   }
 
-  /** A factory for {@code package:} modules. */
+  /// A factory for `package:` modules.
   public static final ModuleKeyFactory pkg = new Package();
 
-  /** A factory for {@code projectpackage:} modules. */
+  /// A factory for `projectpackage:` modules.
   public static final ModuleKeyFactory projectpackage = new ProjectPackage();
 
-  /**
-   * Returns a factory for {@code modulepath:} modules resolved on the given module path.
-   *
-   * <p>NOTE: {@code resolver} needs to be {@link ModulePathResolver#close closed} to avoid resource
-   * leaks.
-   */
+  /// Returns a factory for `modulepath:` modules resolved on the given module path.
+  ///
+  /// NOTE: `resolver` needs to be [`closed`][ModulePathResolver#close] to avoid resource leaks.
   public static ModuleKeyFactory modulePath(ModulePathResolver resolver) {
     return new ModulePath(resolver);
   }
 
-  /** Returns a factory for {@code modulepath:} modules resolved with the given class loader. */
+  /// Returns a factory for `modulepath:` modules resolved with the given class loader.
   public static ModuleKeyFactory classPath(ClassLoader classLoader) {
     return new ClassPath(classLoader);
   }
 
-  /**
-   * Returns a factory for external reader module keys.
-   *
-   * <p>NOTE: {@code process} needs to be {@link ExternalReaderProcess#close closed} to avoid
-   * resource leaks.
-   */
+  /// Returns a factory for external reader module keys.
+  ///
+  /// NOTE: `process` needs to be [`closed`][ExternalReaderProcess#close] to avoid resource leaks.
   public static ModuleKeyFactory externalProcess(String scheme, ExternalReaderProcess process) {
     return new ExternalProcess(scheme, process, 0);
   }
 
-  /**
-   * Returns a factory for external reader module keys.
-   *
-   * <p>NOTE: {@code process} needs to be {@link ExternalReaderProcess#close closed} to avoid
-   * resource leaks.
-   */
+  /// Returns a factory for external reader module keys.
+  ///
+  /// NOTE: `process` needs to be [`closed`][ExternalReaderProcess#close] to avoid resource leaks.
   public static ModuleKeyFactory externalProcess(
       String scheme, ExternalReaderProcess process, long evaluatorId) {
     return new ExternalProcess(scheme, process, evaluatorId);
   }
 
-  /**
-   * Closes the given factories, ignoring any exceptions.
-   *
-   * @deprecated Replaced by {@link Closeables#closeQuietly}.
-   */
+  /// Closes the given factories, ignoring any exceptions.
+  ///
+  /// @deprecated Replaced by [Closeables#closeQuietly].
   @Deprecated(since = "0.27.0", forRemoval = true)
   public static void closeQuietly(Iterable<ModuleKeyFactory> factories) {
     for (ModuleKeyFactory factory : factories) {
@@ -219,12 +204,10 @@ public final class ModuleKeyFactories {
     }
   }
 
-  /**
-   * Represents a module from a package.
-   *
-   * <p>Packages are shareable libraries published to the internet in the form of a zip ball, or
-   * optionally, a local project declared as a dependency of the current project.
-   */
+  /// Represents a module from a package.
+  ///
+  /// Packages are shareable libraries published to the internet in the form of a zip ball, or
+  /// optionally, a local project declared as a dependency of the current project.
   private static final class Package implements ModuleKeyFactory {
     public Optional<ModuleKey> create(URI uri) throws URISyntaxException {
       if (uri.getScheme().equalsIgnoreCase("package")) {
@@ -234,12 +217,10 @@ public final class ModuleKeyFactories {
     }
   }
 
-  /**
-   * Represents a module from a project-relative package.
-   *
-   * <p>A project-relative package has the scheme {@code projectpackage}. It can either be a remote
-   * dependency, or a local dependency
-   */
+  /// Represents a module from a project-relative package.
+  ///
+  /// A project-relative package has the scheme `projectpackage`. It can either be a remote
+  /// dependency, or a local dependency
   private static final class ProjectPackage implements ModuleKeyFactory {
     public Optional<ModuleKey> create(URI uri) throws URISyntaxException {
       if (uri.getScheme().equalsIgnoreCase("projectpackage")) {
@@ -260,7 +241,7 @@ public final class ModuleKeyFactories {
     }
   }
 
-  /** Represents a module from an external reader process. */
+  /// Represents a module from an external reader process.
   private static final class ExternalProcess implements ModuleKeyFactory {
     private final String scheme;
     private final ExternalReaderProcess process;

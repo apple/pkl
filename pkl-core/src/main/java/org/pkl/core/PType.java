@@ -21,11 +21,11 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/** A Pkl type as used in type annotations. */
+/// A Pkl type as used in type annotations.
 public abstract class PType implements Serializable {
   @Serial private static final long serialVersionUID = 0L;
 
-  /** The `unknown` type. Omitting a type annotation is equivalent to stating this type. */
+  /// The `unknown` type. Omitting a type annotation is equivalent to stating this type.
   public static final PType UNKNOWN =
       new PType() {
         @Serial private static final long serialVersionUID = 0L;
@@ -36,7 +36,7 @@ public abstract class PType implements Serializable {
         }
       };
 
-  /** The bottom type. */
+  /// The bottom type.
   public static final PType NOTHING =
       new PType() {
         @Serial private static final long serialVersionUID = 0L;
@@ -47,7 +47,7 @@ public abstract class PType implements Serializable {
         }
       };
 
-  /** The type of the enclosing module. */
+  /// The type of the enclosing module.
   public static final PType MODULE =
       new PType() {
         @Serial private static final long serialVersionUID = 0L;
@@ -58,7 +58,7 @@ public abstract class PType implements Serializable {
         }
       };
 
-  /** The {@code this} type. */
+  /// The `this` type.
   public static final PType THIS =
       new PType() {
         @Serial private static final long serialVersionUID = 0L;
@@ -267,10 +267,8 @@ public abstract class PType implements Serializable {
       return typeArguments;
     }
 
-    /**
-     * Returns the aliased type, namely {@code getTypeAlias().getAliasedType()} with type arguments
-     * substituted for type variables.
-     */
+    /// Returns the aliased type, namely `getTypeAlias().getAliasedType()` with type arguments
+    /// substituted for type variables.
     public PType getAliasedType() {
       return aliasedType;
     }

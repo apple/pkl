@@ -31,7 +31,7 @@ import org.pkl.parser.Lexer;
 import org.pkl.parser.ParserError;
 import org.pkl.parser.Token;
 
-/** Syntax highlighter that emits ansi color codes. */
+/// Syntax highlighter that emits ansi color codes.
 public final class SyntaxHighlighter {
   private SyntaxHighlighter() {}
 

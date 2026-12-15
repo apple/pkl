@@ -18,7 +18,7 @@ package org.pkl.messaging;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
 
-/** Decodes a stream of messages. */
+/// Decodes a stream of messages.
 public interface MessageDecoder {
   @Nullable Message decode() throws IOException, DecodeException;
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,17 +18,15 @@ package org.pkl.executor;
 import java.nio.file.Path;
 import java.util.List;
 
-/** A factory for {@link Executor}s. */
+/// A factory for [Executor]s.
 public final class Executors {
   private Executors() {}
 
-  /**
-   * Creates an executor that evaluates Pkl modules in the caller's JVM with the given fat Jar Pkl
-   * distributions (typically <em>pkl-config-java-all</em>).
-   *
-   * @throws IllegalArgumentException if a Jar file cannot be found or is not a valid Pkl
-   *     distribution
-   */
+  /// Creates an executor that evaluates Pkl modules in the caller's JVM with the given fat Jar Pkl
+  /// distributions (typically _pkl-config-java-all_).
+  ///
+  /// @throws IllegalArgumentException if a Jar file cannot be found or is not a valid Pkl
+  ///   distribution
   public static Executor embedded(List<Path> pklFatJars) {
     return new EmbeddedExecutor(pklFatJars);
   }

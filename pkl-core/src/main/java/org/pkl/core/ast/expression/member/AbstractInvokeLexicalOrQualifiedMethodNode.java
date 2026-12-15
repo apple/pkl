@@ -27,14 +27,12 @@ import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmObjectLike;
 
-/**
- * A non-virtual (statically dispatched) method call.
- *
- * <p>Subclasses differ only in how they obtain the {@code owner}/{@code receiver} that the method
- * is invoked on: either by walking the frame chain ({@link InvokeLexicalClassMethodNode}, {@link
- * InvokeLexicalObjectMethodNode}), or off of an explicit receiver expression ({@link
- * InvokeQualifiedClassMethodNode}, {@link InvokeQualifiedObjectMethodNode}).
- */
+/// A non-virtual (statically dispatched) method call.
+///
+/// Subclasses differ only in how they obtain the `owner`/`receiver` that the method is invoked on:
+/// either by walking the frame chain ([InvokeLexicalClassMethodNode],
+/// [InvokeLexicalObjectMethodNode]), or off of an explicit receiver expression
+/// ([InvokeQualifiedClassMethodNode], [InvokeQualifiedObjectMethodNode]).
 public abstract class AbstractInvokeLexicalOrQualifiedMethodNode extends AbstractInvokeMethodNode {
 
   protected final Identifier methodName;

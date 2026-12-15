@@ -92,7 +92,7 @@ public class PathElement {
       return children.get(name);
     }
 
-    /** Returns the element at path {@code basePath}, given a {@link Path}. */
+    /// Returns the element at path `basePath`, given a [Path].
     @SuppressWarnings("DataFlowIssue") // incorrect analysis; this can return null.
     public @Nullable TreePathElement getElement(Path basePath) {
       var path = basePath.normalize();
@@ -108,7 +108,7 @@ public class PathElement {
       return element;
     }
 
-    /** Returns the element at path {@code basePath}, given a path string. */
+    /// Returns the element at path `basePath`, given a path string.
     public @Nullable TreePathElement getElement(String basePath) {
       return getElement(Path.of(basePath));
     }

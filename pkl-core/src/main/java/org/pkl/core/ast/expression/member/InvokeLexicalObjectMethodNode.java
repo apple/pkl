@@ -25,7 +25,7 @@ import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmObjectLike;
 
-/** A non-virtual call of an object method that is lexically scoped. */
+/// A non-virtual call of an object method that is lexically scoped.
 public final class InvokeLexicalObjectMethodNode extends AbstractInvokeLexicalMethodNode {
   public InvokeLexicalObjectMethodNode(
       SourceSection sourceSection,

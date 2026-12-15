@@ -119,10 +119,8 @@ public final class BaseModule extends StdLibModule {
     return RenderDirectiveClass.instance;
   }
 
-  /**
-   * Returns class pkl.base#Module. For the module class of pkl.base use {@code
-   * getModule().getVmClass()}.
-   */
+  /// Returns class pkl.base#Module. For the module class of pkl.base use
+  /// `getModule().getVmClass()`.
   public static VmClass getModuleClass() {
     return ModuleClass.instance;
   }

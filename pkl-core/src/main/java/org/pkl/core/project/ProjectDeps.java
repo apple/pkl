@@ -43,39 +43,35 @@ import org.pkl.core.util.json.Json.JsObject;
 import org.pkl.core.util.json.Json.JsonParseException;
 import org.pkl.core.util.json.JsonWriter;
 
-/**
- * The Java representation of a project's resolved dependency list. Resolved dependencies are stored
- * as JSON as a sibling file to PklProject. Each key in the JSON file records an entry for each
- * dependency via its base URI, and the major version number.
- *
- * <p>A resolved dependency can either be local or remote. A remote dependency will have its
- * checksums recorded, while a local dependency will point to the relative path of the project
- * holding the dependency.
- *
- * <p>Sample structure:
- *
- * <pre>
- * <code>
- * {
- *   "schemaVersion": 1,
- *   "resolvedDependencies": {
- *     "package://example.com/my/package@0": {
- *       "type": "remote",
- *       "uri": "projectpackage://example.com/my/package@0.5.0",
- *       "checksums": {
- *         "sha256": "abc123"
- *       }
- *     },
- *     "package://example.com/other/package@1": {
- *       "type": "local",
- *       "uri": "projectpackage://example.com/other/package@1.5.0",
- *       "path": "../sibling"
- *     }
- *   }
- * }
- * </pre>
- * </code>
- */
+/// The Java representation of a project's resolved dependency list. Resolved dependencies are
+/// stored as JSON as a sibling file to PklProject. Each key in the JSON file records an entry for
+/// each dependency via its base URI, and the major version number.
+///
+/// A resolved dependency can either be local or remote. A remote dependency will have its checksums
+/// recorded, while a local dependency will point to the relative path of the project holding the
+/// dependency.
+///
+/// Sample structure:
+///
+/// ```json
+/// {
+///   "schemaVersion": 1,
+///   "resolvedDependencies": {
+///     "package://example.com/my/package@0": {
+///       "type": "remote",
+///       "uri": "projectpackage://example.com/my/package@0.5.0",
+///       "checksums": {
+///         "sha256": "abc123"
+///       }
+///     },
+///     "package://example.com/other/package@1": {
+///       "type": "local",
+///       "uri": "projectpackage://example.com/other/package@1.5.0",
+///       "path": "../sibling"
+///     }
+///   }
+/// }
+/// ```
 public final class ProjectDeps {
   private static final Set<Integer> supportedSchemaVersions = Set.of(1);
 
@@ -134,13 +130,13 @@ public final class ProjectDeps {
     this.resolvedDependencies = resolvedDependencies;
   }
 
-  /** Given a declared dependency, return the resolved dependency. */
+  /// Given a declared dependency, return the resolved dependency.
   @SuppressWarnings("DataFlowIssue") // incorrect analysis
   public @Nullable Dependency get(CanonicalPackageUri canonicalPackageUri) {
     return resolvedDependencies.get(canonicalPackageUri);
   }
 
-  /** Serializes project dependencies to JSON, and writes it to the provided output stream. */
+  /// Serializes project dependencies to JSON, and writes it to the provided output stream.
   public void writeTo(OutputStream out) throws IOException {
     new ProjectDepsWriter(out, resolvedDependencies).write();
   }

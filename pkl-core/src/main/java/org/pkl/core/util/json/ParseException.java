@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
  */
 package org.pkl.core.util.json;
 
-/** An unchecked exception to indicate that an input does not qualify as valid JSON. */
+/// An unchecked exception to indicate that an input does not qualify as valid JSON.
 public final class ParseException extends RuntimeException {
   private final Location location;
 
@@ -24,11 +24,9 @@ public final class ParseException extends RuntimeException {
     this.location = location;
   }
 
-  /**
-   * Returns the location at which the error occurred.
-   *
-   * @return the error location
-   */
+  /// Returns the location at which the error occurred.
+  ///
+  /// @return the error location
   public Location getLocation() {
     return location;
   }

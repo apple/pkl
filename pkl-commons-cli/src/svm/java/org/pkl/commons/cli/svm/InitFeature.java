@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,17 +18,14 @@ package org.pkl.commons.cli.svm;
 import org.graalvm.nativeimage.hosted.Feature;
 import org.pkl.core.runtime.BaseModule;
 
-/**
- * This class is registered with native-image via a CLI option (see Gradle task `nativeExecutable`).
- */
+/// This class is registered with native-image via a CLI option (see Gradle task
+/// `nativeExecutable`).
 @SuppressWarnings({"unused", "ResultOfMethodCallIgnored"})
 public final class InitFeature implements Feature {
-  /**
-   * Enforce that {@link BaseModule#getModule()}'s static initializer completes before depending
-   * static initializers are invoked. This is necessary to avoid deadlocks in native-image's
-   * multi-threaded execution of static initializers. It's not clear at this point if multi-threaded
-   * initialization on the JVM could also deadlock, i.e., if this is a Pkl bug.
-   */
+  /// Enforce that [BaseModule#getModule()]'s static initializer completes before depending static
+  /// initializers are invoked. This is necessary to avoid deadlocks in native-image's
+  /// multi-threaded execution of static initializers. It's not clear at this point if
+  /// multi-threaded initialization on the JVM could also deadlock, i.e., if this is a Pkl bug.
   public void duringSetup(DuringSetupAccess access) {
     BaseModule.getModule();
   }

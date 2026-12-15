@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,11 +22,9 @@ import java.math.RoundingMode;
 import org.pkl.core.runtime.VmException.ProgramValue;
 import org.pkl.core.util.MathUtils;
 
-/**
- * Uses methods from [java.lang.(Strict)Math] where appropriate, which may benefit from special
- * optimization by Graal. To control error messages in a single place (namely here),
- * [ArithmeticException]s thrown by [java.lang.StrictMath] are caught and rethrown.
- */
+/// Uses methods from [java.lang.(Strict)Math] where appropriate, which may benefit from special
+/// optimization by Graal. To control error messages in a single place (namely here),
+/// [ArithmeticException]s thrown by [java.lang.StrictMath] are caught and rethrown.
 public final class VmSafeMath {
   private VmSafeMath() {}
 

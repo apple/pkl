@@ -93,7 +93,7 @@ public final class SyntaxNodes {
         VmContext.get(null).getFrameTransformer());
   }
 
-  /** Extra storage backing a Pkl {@code Node} parsed from source. */
+  /// Extra storage backing a Pkl `Node` parsed from source.
   static final class NodeData {
     final Node node;
     // the source {@link #node} was parsed from
@@ -142,24 +142,19 @@ public final class SyntaxNodes {
           .addProperty("text", NodeData::text)
           .addProperty("span", NodeData::span);
 
-  /** Create the Pkl {@code Node} backed by {@code data}. */
+  /// Create the Pkl `Node` backed by `data`.
   static VmTyped createNode(NodeData data) {
     var result = genericNodeFactory.create(data);
     data.selfVm = result;
     return result;
   }
 
-  /**
-   * A node to rebuild with new children.
-   *
-   * <p>Each of {@code children} is either a {@code Rebuild} or a node to keep as it is.
-   */
+  /// A node to rebuild with new children.
+  ///
+  /// Each of `children` is either a `Rebuild` or a node to keep as it is.
   record Rebuild(VmTyped basis, Object[] children) {}
 
-  /**
-   * Extra storage backing a Pkl {@code Node} rebuilt from {@link #build(VmTyped, Object[],
-   * VmTyped)}.
-   */
+  /// Extra storage backing a Pkl `Node` rebuilt from [#build(VmTyped, Object[], VmTyped)].
   private static final class BuiltNodeData {
     private final @Nullable VmTyped parentVm;
 
@@ -176,13 +171,10 @@ public final class SyntaxNodes {
           .addListProperty("children", bd -> bd.children)
           .addProperty("parent", bd -> VmNull.lift(bd.parentVm));
 
-  /**
-   * Build the tree rooted at {@code root}, with its children replaced by {@code children} if not
-   * {@code null}.
-   *
-   * <p>The returned root has no parent, and every other node is parented in the returned tree. The
-   * tree {@code root} is left untouched.
-   */
+  /// Build the tree rooted at `root`, with its children replaced by `children` if not `null`.
+  ///
+  /// The returned root has no parent, and every other node is parented in the returned tree. The
+  /// tree `root` is left untouched.
   @TruffleBoundary
   static VmTyped rebuild(VmTyped root, Object @Nullable [] children) {
     return children == null ? reparent(root, null) : build(root, children, null);
@@ -208,7 +200,7 @@ public final class SyntaxNodes {
     return result;
   }
 
-  /** Copy {@code node} and its subtree to sit below {@code parent}. */
+  /// Copy `node` and its subtree to sit below `parent`.
   private static VmTyped reparent(VmTyped node, @Nullable VmTyped parent) {
     // a parsed node's subtree is created lazily from its parse-time node, so only the node is
     // copied
@@ -219,13 +211,10 @@ public final class SyntaxNodes {
     return build(node, children.toArray(), parent);
   }
 
-  /**
-   * Convert a Pkl {@code Node} to a generic {@link Node}, reusing the parse-time node when present.
-   *
-   * <p>{@code fallbackSpan} is used for constructed nodes (and their descendants) that carry no
-   * meaningful span of their own, so that a subtree spliced into reused siblings lines up with
-   * them.
-   */
+  /// Convert a Pkl `Node` to a generic [Node], reusing the parse-time node when present.
+  ///
+  /// `fallbackSpan` is used for constructed nodes (and their descendants) that carry no meaningful
+  /// span of their own, so that a subtree spliced into reused siblings lines up with them.
   @TruffleBoundary
   static Node convertVmToNode(VmTyped nodeVm, FullSpan fallbackSpan, IndirectCallNode callNode) {
     if (nodeVm.hasExtraStorage()) {
@@ -287,12 +276,10 @@ public final class SyntaxNodes {
     return node;
   }
 
-  /**
-   * Materialize the text of the nodes in {@code node}'s subtree that the formatter reads directly.
-   *
-   * <p>{@link org.pkl.formatter.Formatter#format(Node)} has no access to the source, so a subtree
-   * reused verbatim from a parse must carry its own text by the time it is handed over.
-   */
+  /// Materialize the text of the nodes in `node`'s subtree that the formatter reads directly.
+  ///
+  /// [org.pkl.formatter.Formatter#format(Node)] has no access to the source, so a subtree reused
+  /// verbatim from a parse must carry its own text by the time it is handed over.
   private static void materializeText(Node node, char[] source) {
     // `string_constant` is read by the formatter but is not a leaf
     if (node.children.isEmpty() || node.type == NodeType.STRING_CONSTANT) {

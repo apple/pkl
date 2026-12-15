@@ -24,7 +24,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
-/** Information about a Pkl class and its Java representation. */
+/// Information about a Pkl class and its Java representation.
 @SuppressWarnings("rawtypes")
 public final class PClassInfo<T> implements Serializable {
   @Serial private static final long serialVersionUID = 0L;
@@ -95,7 +95,7 @@ public final class PClassInfo<T> implements Serializable {
   public static final PClassInfo<Object> Unavailable =
       new PClassInfo<>("unavailable", "unavailable", Object.class, URI.create("pkl:unavailable"));
 
-  /** Returns the class info for the class with the given module and class name. */
+  /// Returns the class info for the class with the given module and class name.
   public static PClassInfo<?> get(String moduleName, String className, URI moduleUri) {
     if (moduleName.equals("pkl.base")) {
       var classInfo = pooledPklBaseClassInfos.get(className);
@@ -104,12 +104,12 @@ public final class PClassInfo<T> implements Serializable {
     return new PClassInfo<>(moduleName, className, PObject.class, moduleUri);
   }
 
-  /** Returns the class info for the module class with the given module name. */
+  /// Returns the class info for the module class with the given module name.
   public static PClassInfo<?> forModuleClass(String moduleName, URI moduleUri) {
     return get(moduleName, MODULE_CLASS_NAME, moduleUri);
   }
 
-  /** Returns the class info for the given value's class. */
+  /// Returns the class info for the given value's class.
   @SuppressWarnings("unchecked")
   public static <T> PClassInfo<T> forValue(T value) {
     if (value instanceof Value v) return (PClassInfo<T>) v.getClassInfo();
@@ -127,24 +127,20 @@ public final class PClassInfo<T> implements Serializable {
     throw new IllegalArgumentException("Not a Pkl value: " + value);
   }
 
-  /**
-   * Returns the name of the module that this Pkl class is declared in. Note that a module name is
-   * not guaranteed to be unique, especially if it not declared but inferred.
-   */
+  /// Returns the name of the module that this Pkl class is declared in. Note that a module name is
+  /// not guaranteed to be unique, especially if it not declared but inferred.
   public String getModuleName() {
     return moduleName;
   }
 
-  /** Returns the simple name of this Pkl class. */
+  /// Returns the simple name of this Pkl class.
   public String getSimpleName() {
     return className;
   }
 
-  /**
-   * Returns the qualified name of this Pkl class, `moduleName/className`. Note that a qualified
-   * class name is not guaranteed to be unique, especially if the module name is not declared but
-   * inferred.
-   */
+  /// Returns the qualified name of this Pkl class, `moduleName/className`. Note that a qualified
+  /// class name is not guaranteed to be unique, especially if the module name is not declared but
+  /// inferred.
   public String getQualifiedName() {
     return qualifiedName;
   }
@@ -159,20 +155,18 @@ public final class PClassInfo<T> implements Serializable {
     return className.equals(MODULE_CLASS_NAME);
   }
 
-  /**
-   * Returns the concrete Java class used to represent values of this Pkl class in Java. Returns
-   * {@code Void.class} for abstract Pkl classes.
-   */
+  /// Returns the concrete Java class used to represent values of this Pkl class in Java. Returns
+  /// `Void.class` for abstract Pkl classes.
   public Class<T> getJavaClass() {
     return javaClass;
   }
 
-  /** Tells if this Pkl class is external (built-in). */
+  /// Tells if this Pkl class is external (built-in).
   public boolean isExternalClass() {
     return javaClass != PObject.class;
   }
 
-  /** Tells if this class is defined in Pkl's standard library. */
+  /// Tells if this class is defined in Pkl's standard library.
   public boolean isStandardLibraryClass() {
     return moduleName.startsWith("pkl.");
   }

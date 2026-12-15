@@ -23,7 +23,7 @@ import org.pkl.core.stdlib.AbstractRenderer;
 import org.pkl.core.stdlib.PklConverter;
 import org.pkl.core.util.pklbinary.PklBinaryCode;
 
-/** An encoder/renderer for <code>pkl-binary</code></a> encoding. */
+/// An encoder/renderer for `pkl-binary` encoding.
 public class VmPklBinaryEncoder extends AbstractRenderer {
 
   // this type explicitly works with MessageBufferPacker:

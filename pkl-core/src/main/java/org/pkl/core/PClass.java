@@ -19,7 +19,7 @@ import java.io.Serial;
 import java.util.*;
 import org.jspecify.annotations.Nullable;
 
-/** Java representation of a {@code pkl.base#Class} value. */
+/// Java representation of a `pkl.base#Class` value.
 public final class PClass extends Member implements Value {
   @Serial private static final long serialVersionUID = 0L;
 
@@ -58,19 +58,15 @@ public final class PClass extends Member implements Value {
     this.superclass = superclass;
   }
 
-  /**
-   * Returns the name of the module that this class is declared in. Note that a module name is not
-   * guaranteed to be unique, especially if it is not declared but inferred from the module URI.
-   */
+  /// Returns the name of the module that this class is declared in. Note that a module name is not
+  /// guaranteed to be unique, especially if it is not declared but inferred from the module URI.
   public String getModuleName() {
     return classInfo.getModuleName();
   }
 
-  /**
-   * Returns the qualified name of this class, `moduleName#className`. Note that a qualified class
-   * name is not guaranteed to be unique, especially if the module name is not declared but inferred
-   * from the module URI.
-   */
+  /// Returns the qualified name of this class, `moduleName#className`. Note that a qualified class
+  /// name is not guaranteed to be unique, especially if the module name is not declared but
+  /// inferred from the module URI.
   public String getQualifiedName() {
     return classInfo.getQualifiedName();
   }
@@ -83,7 +79,7 @@ public final class PClass extends Member implements Value {
     return classInfo;
   }
 
-  /** Tells if this class is the class of a module. */
+  /// Tells if this class is the class of a module.
   public boolean isModuleClass() {
     return getInfo().isModuleClass();
   }
@@ -122,7 +118,7 @@ public final class PClass extends Member implements Value {
     return allMethods;
   }
 
-  /** Returns the class's containing module's class, or this class if it is a module class. */
+  /// Returns the class's containing module's class, or this class if it is a module class.
   public PClass getModuleClass() {
     return moduleClass != null ? moduleClass : this;
   }
@@ -166,24 +162,20 @@ public final class PClass extends Member implements Value {
       this.owner = owner;
     }
 
-    /**
-     * @inheritDoc
-     */
+    /// @inheritDoc
     @Override
     public String getModuleName() {
       return owner.getInfo().getModuleName();
     }
 
-    /** Returns the class declaring this member. */
+    /// Returns the class declaring this member.
     public PClass getOwner() {
       return owner;
     }
 
-    /**
-     * Returns the documentation comment of this member. If this member does not have a
-     * documentation comment, returns the documentation comment of the nearest documented ancestor,
-     * if any.
-     */
+    /// Returns the documentation comment of this member. If this member does not have a
+    /// documentation comment, returns the documentation comment of the nearest documented ancestor,
+    /// if any.
     public abstract @Nullable String getInheritedDocComment();
   }
 
