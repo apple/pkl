@@ -48,6 +48,40 @@ facts {
     true
     true
   }
+  ["trim() removes characters with Unicode property White_Space"] {
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+  }
+  ["trim() keeps characters without Unicode property White_Space"] {
+    true
+    true
+  }
 }
 examples {
   ["length"] {

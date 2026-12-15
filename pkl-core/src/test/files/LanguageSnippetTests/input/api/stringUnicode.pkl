@@ -3,6 +3,10 @@ amends "../snippetTest.pkl"
 local str1 = "😀😈😍😎😡🤢🤣"
 local str2 = "😍😎😡"
 
+// all 25 Unicode characters with "White_Space" property
+local whitespace =
+  "\u{0009}\u{000A}\u{000B}\u{000C}\u{000D}\u{0020}\u{0085}\u{00A0}\u{1680}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}"
+
 facts {
   ["isEmpty"] {
     !str1.isEmpty
@@ -64,6 +68,23 @@ facts {
   ["decapitalize"] {
     str1.decapitalize() == str1
     "Ångström".decapitalize() == "ångström"
+  }
+
+  ["trim() removes characters with Unicode property White_Space"] {
+    whitespace.trim() == ""
+    "\(whitespace)x\(whitespace)".trim() == "x"
+    "\(whitespace)x\(whitespace)".trim() == "\(whitespace)x\(whitespace)".trimStart().trimEnd()
+    for (char in whitespace.chars) {
+      "\(char)x\(char)".trim() == "x"
+    }
+  }
+
+  ["trim() keeps characters without Unicode property White_Space"] {
+    // U+001C to U+001F are whitespace for `java.lang.Character.isWhitespace()`, but not for Unicode
+    "\u{001C}\u{001D}\u{001E}\u{001F}x\u{001C}\u{001D}\u{001E}\u{001F}".trim() ==
+      "\u{001C}\u{001D}\u{001E}\u{001F}x\u{001C}\u{001D}\u{001E}\u{001F}"
+    // U+180E and U+200B are not whitespace either
+    "\u{180E}x\u{200B}".trim() == "\u{180E}x\u{200B}"
   }
 }
 
