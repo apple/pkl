@@ -16,3 +16,22 @@ bar {
     "1"
   }
 }
+
+baz {
+  when (true) {
+    bar = 1
+  } else when (false) {
+    bar = 2
+  } else for (x in List(3)) {
+    bar = x
+  }
+}
+
+qux {
+  for (x in xs) when (x > 1) {
+    x
+  }
+  when (true) for (x in xs) {
+    x
+  }
+}

@@ -629,12 +629,12 @@ class GenericParserImpl {
     expect(Token.RPAREN, header, "unexpectedToken", ")");
     children.add(new Node(NodeType.WHEN_GENERATOR_HEADER, header));
     ff(children);
-    children.add(parseObjectBody());
+    children.add(parseGeneratorBody());
     if (lookahead() == Token.ELSE) {
       ff(children);
       children.add(makeTerminal(next()));
       ff(children);
-      children.add(parseObjectBody());
+      children.add(parseGeneratorBody());
     }
     return new Node(NodeType.WHEN_GENERATOR, children);
   }
@@ -666,8 +666,16 @@ class GenericParserImpl {
     expect(Token.RPAREN, header, "unexpectedToken", ")");
     children.add(new Node(NodeType.FOR_GENERATOR_HEADER, header));
     ff(children);
-    children.add(parseObjectBody());
+    children.add(parseGeneratorBody());
     return new Node(NodeType.FOR_GENERATOR, children);
+  }
+
+  private Node parseGeneratorBody() {
+    return switch (lookahead) {
+      case WHEN -> parseWhenGenerator();
+      case FOR -> parseForGenerator();
+      default -> parseObjectBody();
+    };
   }
 
   private Node parseExpr() {

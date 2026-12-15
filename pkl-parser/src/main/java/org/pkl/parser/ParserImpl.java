@@ -62,6 +62,7 @@ import org.pkl.parser.syntax.Expr.TraceExpr;
 import org.pkl.parser.syntax.Expr.UnaryMinusExpr;
 import org.pkl.parser.syntax.Expr.UnqualifiedAccessExpr;
 import org.pkl.parser.syntax.ExtendsOrAmendsClause;
+import org.pkl.parser.syntax.GeneratorBody;
 import org.pkl.parser.syntax.Identifier;
 import org.pkl.parser.syntax.ImportClause;
 import org.pkl.parser.syntax.Keyword;
@@ -785,15 +786,23 @@ final class ParserImpl {
     expect(Token.LPAREN, "unexpectedToken", "(");
     var pred = parseExpr(")");
     expect(Token.RPAREN, "unexpectedToken", ")");
-    var body = parseObjectBody();
+    var body = parseGeneratorBody();
     var end = body.span();
-    ObjectBody elseBody = null;
+    GeneratorBody elseBody = null;
     if (lookahead == Token.ELSE) {
       next();
-      elseBody = parseObjectBody();
+      elseBody = parseGeneratorBody();
       end = elseBody.span();
     }
     return new ObjectMember.WhenGenerator(pred, body, elseBody, start.endWith(end));
+  }
+
+  private GeneratorBody parseGeneratorBody() {
+    return switch (lookahead) {
+      case WHEN -> parseWhenGenerator();
+      case FOR -> parseForGenerator();
+      default -> parseObjectBody();
+    };
   }
 
   private ObjectMember.ForGenerator parseForGenerator() {
@@ -808,7 +817,7 @@ final class ParserImpl {
     expect(Token.IN, "unexpectedToken", "in");
     var expr = parseExpr(")");
     expect(Token.RPAREN, "unexpectedToken", ")");
-    var body = parseObjectBody();
+    var body = parseGeneratorBody();
     return new ObjectMember.ForGenerator(par1, par2, expr, body, start.endWith(body.span()));
   }
 

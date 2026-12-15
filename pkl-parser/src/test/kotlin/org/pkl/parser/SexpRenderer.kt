@@ -1042,10 +1042,10 @@ class SexpRenderer {
     buf.append('\n')
     renderExpr(generator.predicate)
     buf.append('\n')
-    renderObjectBody(generator.thenClause)
+    renderGeneratorBody(generator.thenClause)
     if (generator.elseClause !== null) {
       buf.append('\n')
-      renderObjectBody(generator.elseClause!!)
+      renderGeneratorBody(generator.elseClause!!)
     }
     buf.append(')')
     tab = oldTab
@@ -1064,9 +1064,17 @@ class SexpRenderer {
     buf.append('\n')
     renderExpr(generator.expr)
     buf.append('\n')
-    renderObjectBody(generator.body)
+    renderGeneratorBody(generator.body)
     buf.append(')')
     tab = oldTab
+  }
+
+  fun renderGeneratorBody(body: GeneratorBody) {
+    when (body) {
+      is ObjectBody -> renderObjectBody(body)
+      is WhenGenerator -> renderWhenGenerator(body)
+      is ForGenerator -> renderForGenerator(body)
+    }
   }
 
   fun renderTypeParameterList(typeParameterList: TypeParameterList) {

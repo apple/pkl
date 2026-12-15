@@ -1,0 +1,77 @@
+local function classify(n: Int) = new Dynamic {
+  when (n < 0) {
+    sign = "negative"
+  } else when (n == 0) {
+    sign = "zero"
+  } else when (n < 10) {
+    sign = "small"
+  } else {
+    sign = "large"
+  }
+}
+
+elseWhen {
+  negative = classify(-1)
+  zero = classify(0)
+  small = classify(5)
+  large = classify(42)
+  noFinalElse = new Listing {
+    when (false) {
+      "a"
+    } else when (false) {
+      "b"
+    }
+    "c"
+  }
+}
+
+forWhen = new Listing {
+  for (n in List(1, 2, 3, 4)) when (n.isEven) {
+    n
+  }
+}
+
+forWhenElseWhen = new Listing {
+  for (n in List(-1, 0, 1)) when (n < 0) {
+    "neg"
+  } else when (n == 0) {
+    "zero"
+  } else {
+    "pos"
+  }
+}
+
+whenFor = new Listing {
+  when (true) for (n in List(1, 2)) {
+    n
+  }
+}
+
+elseFor = new Mapping {
+  when (false) {
+    ["none"] = 0
+  } else for (k, v in Map("a", 1, "b", 2)) {
+    [k] = v
+  }
+}
+
+forFor = new Listing {
+  for (x in List(1, 2)) for (y in List("a", "b")) {
+    "\(x)\(y)"
+  }
+}
+
+forForWhen = new Listing {
+  for (x in List(1, 2, 3)) for (y in List(1, 2, 3)) when (x < y) {
+    List(x, y)
+  }
+}
+
+localInElseWhen {
+  when (false) {
+    local name = "then"
+  } else when (true) {
+    local name = "elseWhen"
+    result = name
+  }
+}

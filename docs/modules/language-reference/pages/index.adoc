@@ -4846,6 +4846,42 @@ property value
 Indices are zero-based.
 Note that `for` generators can generate elements and entries but not properties.footnote:[More precisely, they cannot generate properties with a non-constant name.]
 
+[[nested-generators]]
+=== Nested Generators
+
+The body of a `when` or `for` generator, including the `else` part of a `when` generator, can be another generator instead of an object body.
+This avoids extra nesting and indentation.
+
+Chaining `when` generators with `else when` works like `else if` in xref:if-expressions[if expressions]:
+
+[source%tested,{pkl}]
+----
+talent = "dancing"
+
+parrot {
+  when (talent == "singing") {
+    hobby = "singing"
+  } else when (talent == "dancing") {
+    hobby = "dancing"
+  } else {
+    hobby = "whistling"
+  }
+}
+----
+
+Combining `for` and `when` generates members only for some iterations:
+
+[source%tested,{pkl}]
+----
+lifespans = Map("Pigeon", 8, "Barn owl", 15, "Parrot", 20)
+
+longLivedBirds {
+  for (name, lifespan in lifespans) when (lifespan > 10) {
+    name
+  }
+}
+----
+
 [[spread-syntax]]
 === Spread Syntax (`\...`)
 
