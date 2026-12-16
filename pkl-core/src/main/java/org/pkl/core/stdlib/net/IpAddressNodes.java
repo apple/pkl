@@ -15,50 +15,51 @@
  */
 package org.pkl.core.stdlib.net;
 
-import static org.pkl.core.stdlib.net.IpMacFactories.getIpv4Repr;
-import static org.pkl.core.stdlib.net.IpMacFactories.makeIpv4Address;
+import static org.pkl.core.stdlib.net.IpMacFactories.getIpAddress;
 
-import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.dsl.Specialization;
 import org.pkl.core.runtime.VmList;
+import org.pkl.core.runtime.VmNull;
 import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.stdlib.ExternalMethod0Node;
 import org.pkl.core.stdlib.ExternalMethod1Node;
 
-public class Ipv4AddressNodes {
+public class IpAddressNodes {
+
+  public abstract static class withScopeId extends ExternalMethod1Node {
+    @Specialization
+    protected VmTyped eval(VmTyped self, Object scopeId) {
+      return IpMacFactories.ipAddressFactory.create(
+          getIpAddress(self).withScopeId((String) VmNull.unwrap(scopeId)));
+    }
+  }
 
   public abstract static class add extends ExternalMethod1Node {
-    private static final long MASK = 0xffffffffL;
-
     @Specialization
     protected VmTyped eval(VmTyped self, long n) {
-      return makeIpv4Address((int) ((getIpv4Repr(self) + n) & MASK));
+      return IpMacFactories.ipAddressFactory.create(getIpAddress(self).add(n));
     }
   }
 
   public abstract static class rangeTo extends ExternalMethod1Node {
     @Specialization
     protected VmList eval(VmTyped self, VmTyped other) {
-      var repr = getIpv4Repr(self);
-      var max = getIpv4Repr(other);
-      var builder = VmList.EMPTY.builder();
-      for (; Integer.compareUnsigned(repr, max) <= 0; repr++) {
-        builder.add(makeIpv4Address(repr));
-        // refuse to wrap around (max == 0xffffffff)
-        if (repr == -1) break;
-      }
-      return builder.build();
+      return getIpAddress(self).rangeTo(getIpAddress(other));
+    }
+  }
+
+  public abstract static class toNetwork extends ExternalMethod1Node {
+    @Specialization
+    protected VmTyped eval(VmTyped self, long prefix) {
+      return IpMacFactories.ipNetworkFactory.create(
+          new IpNetwork(getIpAddress(self).withScopeId(null), prefix));
     }
   }
 
   public abstract static class toString extends ExternalMethod0Node {
     @Specialization
-    @TruffleBoundary
     protected String eval(VmTyped self) {
-      var repr = getIpv4Repr(self);
-      return String.format(
-          "%d.%d.%d.%d",
-          (repr >>> 24) & 0xff, (repr >>> 16) & 0xff, (repr >>> 8) & 0xff, repr & 0xff);
+      return getIpAddress(self).toString();
     }
   }
 }

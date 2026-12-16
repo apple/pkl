@@ -110,6 +110,16 @@ public record UInt128(long hi, long lo) {
     };
   }
 
+  public int getByte(int idx) {
+    assert idx < 16;
+    return (byte) ((idx < 8 ? hi >>> (56 - (idx << 3)) : lo >>> (56 - ((idx - 8) << 3))) & 0xff);
+  }
+
+  public int getShort(int idx) {
+    assert idx < 8;
+    return (int) ((idx < 4 ? hi >>> (48 - (idx << 4)) : lo >>> (48 - ((idx - 4) << 4))) & 0xffff);
+  }
+
   public UInt128 add(long other) {
     var sub = other < 0;
     var newLo = lo + other;
