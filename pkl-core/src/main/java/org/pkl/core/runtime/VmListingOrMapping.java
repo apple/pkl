@@ -67,7 +67,12 @@ public abstract class VmListingOrMapping extends VmObject {
     VmObject parent = this;
     ListingOrMappingTypeCastNode prevTypeCastNode = null;
     while (parent != null && parent != owner) {
-      var obj = (VmListingOrMapping) parent;
+      // A parent can be a plain object (e.g., a `Dynamic` wrapped by a `Listing` created during
+      // rendering). Such parents have no type cast to execute.
+      if (!(parent instanceof VmListingOrMapping obj)) {
+        parent = parent.parent;
+        continue;
+      }
       if (obj.typeCastNode != null && obj.typeCastNode != prevTypeCastNode) {
         var callTarget = obj.typeCastNode.getCallTarget();
         try {
