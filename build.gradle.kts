@@ -25,16 +25,61 @@ plugins {
 
   alias(libs.plugins.ideaExt)
   alias(libs.plugins.jmh) apply false
-  alias(libs.plugins.nexusPublish)
 }
 
-nexusPublishing {
-  repositories {
-    sonatype {
-      nexusUrl.set(uri("https://ossrh-staging-api.central.sonatype.com/service/local/"))
-      snapshotRepositoryUrl.set(uri("https://central.sonatype.com/repository/maven-snapshots/"))
+// Publishes all publications of all projects to the Central Portal snapshots repository.
+// Only available for snapshot builds; releases are published via `publishToCentralPortal`.
+if (!buildInfo.isReleaseBuild) {
+  val publishSnapshotsToCentralPortal =
+    tasks.register("publishSnapshotsToCentralPortal") {
+      group = "publishing"
+      description =
+        "Publishes all snapshot publications to the Central Portal snapshots repository."
+    }
+
+  subprojects {
+    plugins.withType<MavenPublishPlugin> {
+      publishSnapshotsToCentralPortal.configure {
+        dependsOn(tasks.named("publishAllPublicationsToSonatypeSnapshotsRepository"))
+      }
     }
   }
+}
+
+// Publishes all publications of all projects to the local repository `build/m2`.
+val publishAllToProjectLocal =
+  tasks.register("publishAllToProjectLocal") {
+    group = "publishing"
+    description = "Publishes all publications of all projects to the project-local repository."
+  }
+
+subprojects {
+  plugins.withType<MavenPublishPlugin> {
+    publishAllToProjectLocal.configure {
+      dependsOn(tasks.named("publishAllPublicationsToProjectLocalRepository"))
+    }
+  }
+}
+
+// Zips the project-local repository into a deployment bundle for the Central Portal.
+val createCentralPortalBundle =
+  tasks.register<Zip>("createCentralPortalBundle") {
+    group = "publishing"
+    description = "Creates a Central Portal deployment bundle from the project-local repository."
+    dependsOn(publishAllToProjectLocal)
+    from(layout.buildDirectory.dir("m2"))
+    destinationDirectory = layout.buildDirectory.dir("central-portal")
+    archiveFileName = "bundle.zip"
+  }
+
+// Uploads the deployment bundle to the Central Portal Publisher API.
+// The deployment is `USER_MANAGED`, meaning it must be published manually in the Portal UI.
+tasks.register<PublishToCentralPortal>("publishToCentralPortal") {
+  description = "Uploads a deployment bundle to the Central Portal for manual publishing."
+  bundle = createCentralPortalBundle.flatMap { it.archiveFile }
+  deploymentName = providers.provider { "pkl-${buildInfo.pklVersion}" }
+  username = providers.gradleProperty("sonatypeUsername")
+  password = providers.gradleProperty("sonatypePassword")
 }
 
 val configureLateInitAnnotation =

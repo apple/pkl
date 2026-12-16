@@ -68,6 +68,18 @@ plugins.withType(MavenPublishPlugin::class).configureEach {
         name = "projectLocal" // affects task names
         url = rootDir.resolve("build/m2").toURI()
       }
+      // Snapshots cannot be uploaded as a Central Portal deployment bundle, so they are published
+      // directly to the Central Portal snapshots repository.
+      if (!buildInfo.isReleaseBuild) {
+        maven {
+          name = "sonatypeSnapshots" // affects task names
+          url = uri("https://central.sonatype.com/repository/maven-snapshots/")
+          credentials {
+            username = providers.gradleProperty("sonatypeUsername").orNull
+            password = providers.gradleProperty("sonatypePassword").orNull
+          }
+        }
+      }
     }
     // use resolved/locked (e.g., `1.15`)
     // instead of declared (e.g., `1.+`)
