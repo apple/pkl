@@ -404,7 +404,7 @@ class JavaCodeGenerator(
     // generating idiomatic Javadoc would require parsing doc comments, converting member links,
     // etc.
     fun renderAsJavadoc(docComment: String): String {
-      val escaped = docComment.replace("*/", "*&#47;")
+      val escaped = docComment.replace(Regex("\\\\(?=u)"), "&#92;").replace("*/", "*&#47;")
       return if (escaped[escaped.length - 1] != '\n') escaped + '\n' else escaped
     }
 
