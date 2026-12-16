@@ -68,6 +68,7 @@
 module pkl.Project
 
 import "pkl:EvaluatorSettings" as EvaluatorSettingsModule
+import "pkl:net"
 import "pkl:Project"
 import "pkl:reflect"
 import "pkl:semver"
@@ -217,7 +218,7 @@ fixed resolvedEvaluatorSettings: EvaluatorSettingsModule = evaluatorSettings.res
 ///  * Resolve relative paths when importing another local project as a
 ///    dependency.
 ///  * Resolve relative paths declared within [evaluatorSettings].
-projectFileUri: String = reflect.Module(module).uri
+projectFileUri: String = moduleUri(module)
 
 /// Instantiates a project definition within the enclosing module.
 ///
@@ -230,8 +231,11 @@ projectFileUri: String = reflect.Module(module).uri
 /// }
 /// ```
 function newInstance(enclosingModule: Module): Project = new {
-  projectFileUri = reflect.Module(enclosingModule).uri
+  projectFileUri = moduleUri(enclosingModule)
 }
+
+local function moduleUri(enclosingModule: Module): String =
+  net.Url(reflect.Module(enclosingModule).uri).toString()
 
 local const hasVersion = (it: Uri) ->
   let (versionSep = it.lastIndexOf("@"))
