@@ -20,7 +20,14 @@
 #include <string.h>
 #include "pkl.h"
 
-#pragma clang diagnostic ignored "-Wnonnull"
+#if defined(__clang__)
+// suppress clang errors around passing NULL into params annotated as non-null
+// even though these are annotated as not nullable, our `pkl.c` methods still need to handle
+// if it receives null because other C compilers don't have the concept of nullability, and will
+// happily compile code that passes NULL into these argument positions.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wnullability-extension"
+#endif
 
 // Callback for receiving messages
 void test_message_handler(unsigned int length, const char *message,
@@ -106,3 +113,7 @@ int main(void) {
 	printf("\nAll tests passed!\n");
 	return 0;
 }
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
