@@ -2434,6 +2434,31 @@ class JavaCodeGeneratorTest {
     assertThat(javaCode).compilesSuccessfully().contains("*&#47;")
   }
 
+  @Test
+  fun `escaped unicode terminator is escaped in Java doc comment`() {
+    val pklSource =
+      """
+      module test.mod
+
+      class Marker {
+        /// \u002a\u002f class MyInjectedClass { static { System.setProperty("pkl.review.marker", "set"); } } /*
+        value: String
+      }
+      """
+        .trimIndent()
+
+    val schema = Evaluator.preconfigured().evaluateSchema(text(pklSource))
+    val generatedJava =
+      JavaCodeGenerator(schema, JavaCodeGeneratorOptions(generateJavadoc = true)).javaFile
+    check(generatedJava.contains("MyInjectedClass")) {
+      "Expected injected marker class in generated Java source"
+    }
+
+    val generatedClasses = InMemoryJavaCompiler.compile(mapOf("/test/Mod.java" to generatedJava))
+    val injectedClass = generatedClasses.entries.firstOrNull { it.key.endsWith("MyInjectedClass") }
+    assertThat(injectedClass).isNull()
+  }
+
   private fun Map<String, String>.validateContents(
     @Suppress("RemoveRedundantQualifierName") vararg assertions: kotlin.Pair<String, List<String>>
   ) {
