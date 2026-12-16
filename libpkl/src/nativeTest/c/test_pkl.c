@@ -25,8 +25,7 @@
 // even though these are annotated as not nullable, our `pkl.c` methods still need to handle
 // if it receives null because other C compilers don't have the concept of nullability, and will
 // happily compile code that passes NULL into these argument positions.
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wnullability-extension"
+#pragma clang diagnostic ignored "-Wnonnull"
 #endif
 
 // Callback for receiving messages
@@ -113,7 +112,3 @@ int main(void) {
 	printf("\nAll tests passed!\n");
 	return 0;
 }
-
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#endif
