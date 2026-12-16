@@ -1,0 +1,33 @@
+class A {
+  x = 1
+}
+
+class B {
+  x = 2
+}
+
+function mark(o) = (o) {
+  x = if (this is this) 10 else 20
+}
+
+a = mark(new A {}).x
+b = mark(new B {}).x
+
+c = new Listing {
+  1
+  "two"
+  3
+} {
+  [[this is this]] = "replaced"
+}
+
+d = List(new A {}, new B {}).map((it) -> (it) {
+  x = if (new A {} is this) 1 else 0
+}.x)
+
+e = new Listing {
+  1
+  new Listing {}
+} {
+  [[(this as this) == this]] = "ok"
+}
