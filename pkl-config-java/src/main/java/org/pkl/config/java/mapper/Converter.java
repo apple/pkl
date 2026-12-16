@@ -17,21 +17,17 @@ package org.pkl.config.java.mapper;
 
 import org.jspecify.annotations.Nullable;
 
-/**
- * Converter for a particular source and target type.
- *
- * @param <S> the converter's source type
- * @param <T> the converter's target type
- */
+/// Converter for a particular source and target type.
+///
+/// @param <S> the converter's source type
+/// @param <T> the converter's target type
 @FunctionalInterface
 public interface Converter<S, T extends @Nullable Object> {
-  /**
-   * Converts the given value. The given {@link ValueMapper} can be used to convert nested values of
-   * composite values (objects, collections, etc.).
-   */
+  /// Converts the given value. The given [ValueMapper] can be used to convert nested values of
+  /// composite values (objects, collections, etc.).
   T convert(S value, ValueMapper valueMapper);
 
-  /** Returns an identity converter for the requested type. */
+  /// Returns an identity converter for the requested type.
   static <S> Converter<S, S> identity() {
     return (value, valueMapper) -> value;
   }

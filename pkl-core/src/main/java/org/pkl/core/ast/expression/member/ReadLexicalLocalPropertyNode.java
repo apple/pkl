@@ -23,7 +23,7 @@ import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmObjectLike;
 import org.pkl.core.runtime.VmUtils;
 
-/** Reads a local non-constant property that is known to exist in the lexical scope of this node. */
+/// Reads a local non-constant property that is known to exist in the lexical scope of this node.
 public final class ReadLexicalLocalPropertyNode extends AbstractReadLocalPropertyNode {
   private final int levelsUp;
 

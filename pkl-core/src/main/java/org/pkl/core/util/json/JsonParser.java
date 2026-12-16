@@ -20,7 +20,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import org.pkl.core.util.LateInit;
 
-/** A streaming parser for JSON text. The parser reports all events to a given handler. */
+/// A streaming parser for JSON text. The parser reports all events to a given handler.
 public final class JsonParser {
 
   private static final int MAX_NESTING_LEVEL = 1000;
@@ -49,25 +49,21 @@ public final class JsonParser {
    *                       |  index           fill
    */
 
-  /**
-   * Creates a new JsonParser with the given handler. The parser will report all parser events to
-   * this handler.
-   *
-   * @param handler the handler to process parser events
-   */
+  /// Creates a new JsonParser with the given handler. The parser will report all parser events to
+  /// this handler.
+  ///
+  /// @param handler the handler to process parser events
   @SuppressWarnings("unchecked")
   public JsonParser(JsonHandler<?, ?> handler) {
     this.handler = (JsonHandler<Object, Object>) handler;
     handler.parser = this;
   }
 
-  /**
-   * Parses the given input string. The input must contain a valid JSON value, optionally padded
-   * with whitespace.
-   *
-   * @param string the input string, must be valid JSON
-   * @throws ParseException if the input is not valid JSON
-   */
+  /// Parses the given input string. The input must contain a valid JSON value, optionally padded
+  /// with whitespace.
+  ///
+  /// @param string the input string, must be valid JSON
+  /// @throws ParseException if the input is not valid JSON
   public void parse(String string) {
     var bufferSize = Math.max(MIN_BUFFER_SIZE, Math.min(DEFAULT_BUFFER_SIZE, string.length()));
     try {
@@ -78,33 +74,29 @@ public final class JsonParser {
     }
   }
 
-  /**
-   * Reads the entire input from the given reader and parses it as JSON. The input must contain a
-   * valid JSON value, optionally padded with whitespace.
-   *
-   * <p>Characters are read in chunks into a default-sized input buffer. Hence, wrapping a reader in
-   * an additional <code>BufferedReader</code> likely won't improve reading performance.
-   *
-   * @param reader the reader to read the input from
-   * @throws IOException if an I/O error occurs in the reader
-   * @throws ParseException if the input is not valid JSON
-   */
+  /// Reads the entire input from the given reader and parses it as JSON. The input must contain a
+  /// valid JSON value, optionally padded with whitespace.
+  ///
+  /// Characters are read in chunks into a default-sized input buffer. Hence, wrapping a reader in
+  /// an additional `BufferedReader` likely won't improve reading performance.
+  ///
+  /// @param reader the reader to read the input from
+  /// @throws IOException if an I/O error occurs in the reader
+  /// @throws ParseException if the input is not valid JSON
   public void parse(Reader reader) throws IOException {
     parse(reader, DEFAULT_BUFFER_SIZE);
   }
 
-  /**
-   * Reads the entire input from the given reader and parses it as JSON. The input must contain a
-   * valid JSON value, optionally padded with whitespace.
-   *
-   * <p>Characters are read in chunks into an input buffer of the given size. Hence, wrapping a
-   * reader in an additional <code>BufferedReader</code> likely won't improve reading performance.
-   *
-   * @param reader the reader to read the input from
-   * @param buffersize the size of the input buffer in chars
-   * @throws IOException if an I/O error occurs in the reader
-   * @throws ParseException if the input is not valid JSON
-   */
+  /// Reads the entire input from the given reader and parses it as JSON. The input must contain a
+  /// valid JSON value, optionally padded with whitespace.
+  ///
+  /// Characters are read in chunks into an input buffer of the given size. Hence, wrapping a reader
+  /// in an additional `BufferedReader` likely won't improve reading performance.
+  ///
+  /// @param reader the reader to read the input from
+  /// @param buffersize the size of the input buffer in chars
+  /// @throws IOException if an I/O error occurs in the reader
+  /// @throws ParseException if the input is not valid JSON
   public void parse(Reader reader, int buffersize) throws IOException {
     if (buffersize <= 0) {
       throw new IllegalArgumentException("buffersize is zero or negative");

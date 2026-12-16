@@ -21,7 +21,7 @@ import com.oracle.truffle.api.dsl.Specialization;
 import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.ExpressionNode;
 
-/** Ensures that `childNode` isn't optimized away. */
+/// Ensures that `childNode` isn't optimized away.
 @NodeChild(value = "childNode", type = ExpressionNode.class)
 public abstract class BlackholeNode extends ExpressionNode {
   @Specialization

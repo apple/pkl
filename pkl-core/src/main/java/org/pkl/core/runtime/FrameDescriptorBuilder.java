@@ -20,10 +20,8 @@ import com.oracle.truffle.api.frame.FrameSlotKind;
 import java.util.Arrays;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A wrapper for Truffle's {@link FrameDescriptor.Builder}, but also helps track size, identifiers,
- * and other metadata.
- */
+/// A wrapper for Truffle's [FrameDescriptor.Builder], but also helps track size, identifiers, and
+/// other metadata.
 public class FrameDescriptorBuilder {
 
   private @Nullable Identifier[] names;
@@ -61,11 +59,9 @@ public class FrameDescriptorBuilder {
     return new FrameSlotVariable(name.toString(), slot, isTypeParameter);
   }
 
-  /**
-   * A monotonically increasing number representing the "virtual" state of the frame descriptor; a
-   * higher number means that something tried to modify the descriptor (but did not necessarily
-   * change the actual descriptor).
-   */
+  /// A monotonically increasing number representing the "virtual" state of the frame descriptor; a
+  /// higher number means that something tried to modify the descriptor (but did not necessarily
+  /// change the actual descriptor).
   public int state() {
     return state;
   }

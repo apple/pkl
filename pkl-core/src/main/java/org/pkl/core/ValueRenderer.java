@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,18 +15,16 @@
  */
 package org.pkl.core;
 
-/** Renders Pkl values in some output format. */
+/// Renders Pkl values in some output format.
 public interface ValueRenderer {
-  /**
-   * Renders the given value as a complete document.
-   *
-   * <p>Some renderers impose restrictions on which types of values can be rendered as document.
-   *
-   * <p>A typical implementation of this method renders a document header/footer and otherwise
-   * delegates to {@link #renderValue}.
-   */
+  /// Renders the given value as a complete document.
+  ///
+  /// Some renderers impose restrictions on which types of values can be rendered as document.
+  ///
+  /// A typical implementation of this method renders a document header/footer and otherwise
+  /// delegates to [#renderValue].
   void renderDocument(Object value);
 
-  /** Renders the given value. */
+  /// Renders the given value.
   void renderValue(Object value);
 }

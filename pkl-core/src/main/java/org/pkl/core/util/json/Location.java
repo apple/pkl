@@ -17,15 +17,15 @@ package org.pkl.core.util.json;
 
 import org.jspecify.annotations.Nullable;
 
-/** An immutable object that represents a location in the parsed text. */
+/// An immutable object that represents a location in the parsed text.
 public final class Location {
-  /** The absolute character index, starting at 0. */
+  /// The absolute character index, starting at 0.
   public final int offset;
 
-  /** The line number, starting at 1. */
+  /// The line number, starting at 1.
   public final int line;
 
-  /** The column number, starting at 1. */
+  /// The column number, starting at 1.
   public final int column;
 
   Location(int offset, int line, int column) {

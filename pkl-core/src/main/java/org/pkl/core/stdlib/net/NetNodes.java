@@ -30,7 +30,7 @@ import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.util.url.PercentEncoder;
 import org.pkl.core.util.url.UrlFactory;
 
-/** Backing nodes for {@code pkl:net}'s module-level members. */
+/// Backing nodes for `pkl:net`'s module-level members.
 public final class NetNodes {
   private NetNodes() {}
 

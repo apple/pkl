@@ -27,14 +27,12 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.util.ErrorMessages;
 import org.pkl.core.util.IoUtils;
 
-/** A provider for {@link SecurityManager}s. */
+/// A provider for [SecurityManager]s.
 public final class SecurityManagers {
   private SecurityManagers() {}
 
-  /**
-   * Returns the list of module patterns that the {@link #defaultManager default security manager}
-   * will use to determine if a module import may be resolved.
-   */
+  /// Returns the list of module patterns that the [`default security manager`][#defaultManager]
+  /// will use to determine if a module import may be resolved.
   public static final List<Pattern> defaultAllowedModules =
       List.of(
           Pattern.compile("repl:"),
@@ -49,10 +47,8 @@ public final class SecurityManagers {
           Pattern.compile("package:"),
           Pattern.compile("projectpackage:"));
 
-  /**
-   * Returns the list of resource patterns that the {@link #defaultManager default security manager}
-   * will use to determine if an external resource may be read.
-   */
+  /// Returns the list of resource patterns that the [`default security manager`][#defaultManager]
+  /// will use to determine if an external resource may be read.
   public static final List<Pattern> defaultAllowedResources =
       List.of(
           Pattern.compile("prop:"),
@@ -63,17 +59,15 @@ public final class SecurityManagers {
           Pattern.compile("projectpackage:"),
           Pattern.compile("https:"));
 
-  /**
-   * Returns the mapping from module URIs to trust levels used by the {@link #defaultManager default
-   * security manager}.
-   *
-   * <p>Trust levels are used to determine whether a module may import another module. Only modules
-   * with the same or a lower trust level may be imported.
-   *
-   * <p>This mapping supports a fixed set of module URI schemes. Local modules are given a higher
-   * trust level than remote modules. For example, a local file may import a remote file, but not
-   * the other way around.
-   */
+  /// Returns the mapping from module URIs to trust levels used by the [`default security
+  /// manager`][#defaultManager].
+  ///
+  /// Trust levels are used to determine whether a module may import another module. Only modules
+  /// with the same or a lower trust level may be imported.
+  ///
+  /// This mapping supports a fixed set of module URI schemes. Local modules are given a higher
+  /// trust level than remote modules. For example, a local file may import a remote file, but not
+  /// the other way around.
   public static final Function<URI, Integer> defaultTrustLevels =
       SecurityManagers::getDefaultTrustLevel;
 
@@ -96,24 +90,21 @@ public final class SecurityManagers {
     };
   }
 
-  /**
-   * Returns a {@link #standard standard security manager} with {@link #defaultAllowedModules
-   * default allowed modules}, {@link #defaultAllowedResources default allowed resources}, {@link
-   * #defaultTrustLevels default trust levels}, and no root directory for modules and resources.
-   */
+  /// Returns a [`standard security manager`][#standard] with [`default allowed
+  /// modules`][#defaultAllowedModules], [`default allowed resources`][#defaultAllowedResources],
+  /// [`default trust levels`][#defaultTrustLevels], and no root directory for modules and
+  /// resources.
   public static final SecurityManager defaultManager =
       new Standard(defaultAllowedModules, defaultAllowedResources, defaultTrustLevels, null);
 
-  /**
-   * Creates a {@link SecurityManager} that determines whether a module can be resolved based on the
-   * given list of module URI patterns, whether an external resources can be read based on the given
-   * list of resource URI patterns, and whether a module can import another module based on the
-   * given module trust levels. A module can only import modules with the same or a lower trust
-   * level.
-   *
-   * <p>If {@code rootDir} is non-null, access to file-based modules and resources is restricted to
-   * those located under {@code rootDir}. Any symlinks are resolved before this check is performed.
-   */
+  /// Creates a [SecurityManager] that determines whether a module can be resolved based on the
+  /// given list of module URI patterns, whether an external resources can be read based on the
+  /// given list of resource URI patterns, and whether a module can import another module based on
+  /// the given module trust levels. A module can only import modules with the same or a lower trust
+  /// level.
+  ///
+  /// If `rootDir` is non-null, access to file-based modules and resources is restricted to those
+  /// located under `rootDir`. Any symlinks are resolved before this check is performed.
   public static SecurityManager standard(
       List<Pattern> allowedModules,
       List<Pattern> allowedResources,
@@ -122,7 +113,7 @@ public final class SecurityManagers {
     return new Standard(allowedModules, allowedResources, trustLevels, rootDir);
   }
 
-  /** Creates an unconfigured builder for setting up a standard {@link SecurityManager}. */
+  /// Creates an unconfigured builder for setting up a standard [SecurityManager].
   public static StandardBuilder standardBuilder() {
     return new StandardBuilder();
   }

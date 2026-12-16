@@ -24,12 +24,10 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.member.ObjectMember;
 import org.pkl.core.runtime.VmObjectCursor.CursorOption;
 
-/**
- * Corresponds to `pkl.base#Object|pkl.base#Function`. The lexical scope is a chain of
- * `VmObjectLike` instances.
- */
+/// Corresponds to `pkl.base#Object|pkl.base#Function`. The lexical scope is a chain of
+/// `VmObjectLike` instances.
 public abstract class VmObjectLike extends VmValue {
-  /** The frame that was active when this object was instantiated. * */
+  /// The frame that was active when this object was instantiated.
   protected final MaterializedFrame enclosingFrame;
 
   protected @Nullable Object extraStorage;
@@ -67,78 +65,65 @@ public abstract class VmObjectLike extends VmValue {
     return false;
   }
 
-  /**
-   * Returns the parent object in the prototype chain. For each concrete subclass X of VmObjectLike,
-   * the exact return type of this method is `X|VmTyped`.
-   */
+  /// Returns the parent object in the prototype chain. For each concrete subclass X of
+  /// VmObjectLike, the exact return type of this method is `X|VmTyped`.
   public abstract @Nullable VmObjectLike getParent();
 
-  /** Always prefer this method over `getMembers().containsKey(key)`. */
+  /// Always prefer this method over `getMembers().containsKey(key)`.
   @TruffleBoundary
   public abstract boolean hasMember(Object key);
 
-  /** Always prefer this method over `getMembers().get(key)`. */
+  /// Always prefer this method over `getMembers().get(key)`.
   @TruffleBoundary
   public abstract @Nullable ObjectMember getMember(Object key);
 
-  /** Returns the declared members of this object. */
+  /// Returns the declared members of this object.
   public abstract UnmodifiableEconomicMap<Object, ObjectMember> getMembers();
 
-  /**
-   * Tells if it's impossible to determine if this is object describes a scope during parse time.
-   *
-   * <p>An amended lambda hides a new lexical scope if there are also no params.
-   *
-   * <p>Assuming {@code foo} is a lambda, this snippet:
-   *
-   * <pre>{@code
-   * qux = 3
-   *
-   * foo {
-   *   bar = qux
-   * }
-   * }</pre>
-   *
-   * Desugars to:
-   *
-   * <pre>{@code
-   * qux = 3
-   *
-   * foo = () -> (super.foo.apply()) {
-   *   bar = qux
-   * }
-   *
-   * }</pre>
-   *
-   * So, {@code qux} is <i>two</i> levels higher, not one. However, it's not possible to figure this
-   * out at parse time alone.
-   *
-   * <p>This method tells if we need to skip this object when traversing up lexical scopes.
-   */
+  /// Tells if it's impossible to determine if this is object describes a scope during parse time.
+  ///
+  /// An amended lambda hides a new lexical scope if there are also no params.
+  ///
+  /// Assuming `foo` is a lambda, this snippet:
+  ///
+  /// ```
+  /// qux = 3
+  /// foo {
+  ///   bar = qux
+  /// }
+  /// ```
+  ///
+  /// Desugars to:
+  ///
+  /// ```
+  /// qux = 3
+  /// foo = () -> (super.foo.apply()) {
+  ///   bar = qux
+  /// }
+  /// ```
+  ///
+  /// So, `qux` is _two_ levels higher, not one. However, it's not possible to figure this out at
+  /// parse time alone.
+  ///
+  /// This method tells if we need to skip this object when traversing up lexical scopes.
   public boolean isParseTimeInvisibleScope() {
     return false;
   }
 
-  /**
-   * Reads from the properties cache for this object. The cache contains the values of all members
-   * defined in this object or an ancestor thereof which have been requested with this object as the
-   * receiver.
-   */
+  /// Reads from the properties cache for this object. The cache contains the values of all members
+  /// defined in this object or an ancestor thereof which have been requested with this object as
+  /// the receiver.
   @TruffleBoundary
   public abstract @Nullable Object getCachedValue(Object key);
 
-  /**
-   * Writes to the properties cache for this object. The cache contains the values of all members
-   * defined in this object or an ancestor thereof which have been requested with this object as the
-   * receiver.
-   */
+  /// Writes to the properties cache for this object. The cache contains the values of all members
+  /// defined in this object or an ancestor thereof which have been requested with this object as
+  /// the receiver.
   @TruffleBoundary
   public abstract void setCachedValue(Object key, Object value);
 
-  /**
-   * Prefer this method over {@link #getCachedValue} if the value is not required. (There is no
-   * point in calling this method to determine whether to call {@link #getCachedValue}.)
-   */
+  /// Prefer this method over [#getCachedValue] if the value is not required. (There is no point in
+  /// calling this method to determine whether to call [#getCachedValue].)
   @TruffleBoundary
   public abstract boolean hasCachedValue(Object key);
 
@@ -162,23 +147,19 @@ public abstract class VmObjectLike extends VmValue {
 
   public abstract VmObjectCursor members(CursorOption option);
 
-  /**
-   * Iterates over member definitions in order of their definition, from the top of the prototype
-   * chain downwards. If a member is defined multiple times, each occurrence is visited. Local
-   * properties are not visited. If an invocation of {@code consumer} returns {@code false}, the
-   * remaining members are not visited, and {@code false} is returned. Otherwise, all members are
-   * visited, and {@code true} is returned.
-   *
-   * <p>Unlike {@link #members()}, this will also visit hidden properties.
-   */
+  /// Iterates over member definitions in order of their definition, from the top of the prototype
+  /// chain downwards. If a member is defined multiple times, each occurrence is visited. Local
+  /// properties are not visited. If an invocation of `consumer` returns `false`, the remaining
+  /// members are not visited, and `false` is returned. Otherwise, all members are visited, and
+  /// `true` is returned.
+  ///
+  /// Unlike [#members()], this will also visit hidden properties.
   public abstract boolean iterateMembers(BiFunction<Object, ObjectMember, Boolean> consumer);
 
-  /** Forces shallow or recursive (deep) evaluation of this object. */
+  /// Forces shallow or recursive (deep) evaluation of this object.
   public abstract void force(boolean allowUndefinedValues, boolean recurse);
 
-  /**
-   * Exports this object to an external representation. Does not export local, hidden, or external
-   * properties
-   */
+  /// Exports this object to an external representation. Does not export local, hidden, or external
+  /// properties
   public abstract Object export();
 }

@@ -17,61 +17,48 @@ package org.pkl.messaging.externalreader;
 
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
-import org.pkl.messaging.Messages.CloseExternalProcess;
 
-/** An external process that reads Pkl modules and resources. */
+/// An external process that reads Pkl modules and resources.
 public interface ExternalReaderProcess extends AutoCloseable {
-  /**
-   * Creates a new {@link ExternalReaderProcess} from the given spec. No resources are allocated at
-   * this time.
-   */
+  /// Creates a new [ExternalReaderProcess] from the given spec. No resources are allocated at this
+  /// time.
   static ExternalReaderProcess of(ExternalReader spec) {
     return new ExternalReaderProcessImpl(spec);
   }
 
-  /**
-   * Returns a resolver for modules provided via this reader.
-   *
-   * <p>Upon first call, this method may allocate resources, including spawning a child process.
-   *
-   * @throws IllegalStateException if this process has already been closed
-   */
+  /// Returns a resolver for modules provided via this reader.
+  ///
+  /// Upon first call, this method may allocate resources, including spawning a child process.
+  ///
+  /// @throws IllegalStateException if this process has already been closed
   ExternalModuleResolver getModuleResolver(long evaluatorId) throws ExternalReaderProcessException;
 
-  /**
-   * Returns a resolver for resources provided via this reader.
-   *
-   * <p>Upon first call, this method may allocate resources, including spawning a child process.
-   *
-   * @throws IllegalStateException if this process has already been closed
-   */
+  /// Returns a resolver for resources provided via this reader.
+  ///
+  /// Upon first call, this method may allocate resources, including spawning a child process.
+  ///
+  /// @throws IllegalStateException if this process has already been closed
   ExternalResourceResolver getResourceResolver(long evaluatorId)
       throws ExternalReaderProcessException;
 
-  /**
-   * Returns the spec, if available, of this process's module reader with the given scheme.
-   *
-   * @throws IllegalStateException if this process has already been {@linkplain #close closed}
-   * @throws IOException if an I/O error occurs
-   */
+  /// Returns the spec, if available, of this process's module reader with the given scheme.
+  ///
+  /// @throws IllegalStateException if this process has already been [closed][#close]
+  /// @throws IOException if an I/O error occurs
   @Nullable ModuleReaderSpec getModuleReaderSpec(String scheme) throws IOException;
 
-  /**
-   * Returns the spec, if available, of this process's resource reader with the given scheme.
-   *
-   * @throws IllegalStateException if this process has already been {@linkplain #close closed}
-   * @throws IOException if an I/O error occurs
-   */
+  /// Returns the spec, if available, of this process's resource reader with the given scheme.
+  ///
+  /// @throws IllegalStateException if this process has already been [closed][#close]
+  /// @throws IOException if an I/O error occurs
   @Nullable ResourceReaderSpec getResourceReaderSpec(String scheme) throws IOException;
 
-  /**
-   * Closes this process, releasing any associated resources.
-   *
-   * <p>This method can be safely called multiple times. Subsequent calls have no effect.
-   *
-   * <p><b>Implementation Note:</b> Implementers should request a graceful termination by sending a
-   * {@link CloseExternalProcess} message to the process before terminating it forcibly.
-   */
+  /// Closes this process, releasing any associated resources.
+  ///
+  /// This method can be safely called multiple times. Subsequent calls have no effect.
+  ///
+  /// **Implementation Note:** Implementers should request a graceful termination by sending a
+  /// [CloseExternalProcess] message to the process before terminating it forcibly.
   @Override
   void close();
 }

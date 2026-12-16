@@ -24,13 +24,10 @@ import java.nio.ByteBuffer;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Represents a noproxy entry.
- *
- * <p>Follows the rules described in <a
- * href="https://about.gitlab.com/blog/2021/01/27/we-need-to-talk-no-proxy/#standardizing-no_proxy">Standardizing
- * {@code no_proxy}</a>
- */
+/// Represents a noproxy entry.
+///
+/// Follows the rules described in [Standardizing
+/// `no_proxy`](https://about.gitlab.com/blog/2021/01/27/we-need-to-talk-no-proxy/#standardizing-no_proxy)
 final class NoProxyRule {
   private static final String portString = "(?::(?<port>\\d{1,5}))?";
   private static final String cidrString = "(?:/(?<cidr>\\d{1,3}))?";
@@ -129,7 +126,7 @@ final class NoProxyRule {
     return port == thatPort;
   }
 
-  /** Tells if the provided URI should not be proxied according to the rules described. */
+  /// Tells if the provided URI should not be proxied according to the rules described.
   public boolean hostMatches(URI uri) {
     if (allNoProxy) {
       return true;

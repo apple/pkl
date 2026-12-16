@@ -30,7 +30,7 @@ import org.pkl.core.stdlib.syntax.SyntaxNodes.NodeData;
 import org.pkl.parser.GenericParser;
 import org.pkl.parser.GenericParserError;
 
-/** Backs the {@code parse*} methods of {@code pkl.syntax#Parser}. */
+/// Backs the `parse*` methods of `pkl.syntax#Parser`.
 public final class ParserNodes {
   private ParserNodes() {}
 

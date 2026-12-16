@@ -25,7 +25,7 @@ import org.pkl.core.runtime.VmObjectLike;
 import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.util.GlobResolver.ResolvedGlobElement;
 
-/** Used by {@link ReadGlobNode}. */
+/// Used by [ReadGlobNode].
 public class ReadGlobMemberBodyNode extends ExpressionNode {
   public ReadGlobMemberBodyNode(SourceSection sourceSection) {
     super(sourceSection);

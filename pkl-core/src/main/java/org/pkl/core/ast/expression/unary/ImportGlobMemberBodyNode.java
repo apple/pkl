@@ -31,7 +31,7 @@ import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.util.GlobResolver.ResolvedGlobElement;
 
-/** Used by {@link ReadGlobNode}. */
+/// Used by [ReadGlobNode].
 public final class ImportGlobMemberBodyNode extends ExpressionNode {
   private final VmLanguage language;
   private final ResolvedModuleKey currentModule;

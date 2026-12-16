@@ -55,7 +55,7 @@ public final class Node {
     this.text = text;
   }
 
-  /** Returns the first child of type {@code type} or {@code null}. */
+  /// Returns the first child of type `type` or `null`.
   public @Nullable Node findChildByType(NodeType type) {
     for (var child : children) {
       if (child.type == type) return child;

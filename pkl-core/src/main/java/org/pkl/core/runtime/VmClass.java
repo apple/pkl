@@ -264,16 +264,14 @@ public final class VmClass extends VmValue {
     }
   }
 
-  /**
-   * Called when this class itself has been initialized.
-   *
-   * <p>Superclasses may not have been initialized yet.
-   */
+  /// Called when this class itself has been initialized.
+  ///
+  /// Superclasses may not have been initialized yet.
   public void onOwnClassInitialized() {
     isInitialized = true;
   }
 
-  /** Called when the entire class hierarchy is completely initialized, including superclasses. */
+  /// Called when the entire class hierarchy is completely initialized, including superclasses.
   public void onFullyInitialized() {
     checkAbstractMethods();
     checkMethodOverrides();
@@ -288,15 +286,13 @@ public final class VmClass extends VmValue {
     return typeParameters;
   }
 
-  /**
-   * Returns the property with the given name declared in this class, or {@code null} if no such
-   * property was found. Does return local properties.
-   */
+  /// Returns the property with the given name declared in this class, or `null` if no such property
+  /// was found. Does return local properties.
   public @Nullable ClassProperty getDeclaredProperty(Identifier name) {
     return EconomicMaps.get(declaredProperties, name);
   }
 
-  /** Returns all properties declared in this class. Does include local properties. */
+  /// Returns all properties declared in this class. Does include local properties.
   public Iterable<ClassProperty> getDeclaredProperties() {
     return EconomicMaps.getValues(declaredProperties);
   }
@@ -326,10 +322,8 @@ public final class VmClass extends VmValue {
     return classInfo.getModuleName();
   }
 
-  /**
-   * Returns the module that this class is declared in. For a module class, returns the
-   * corresponding module.
-   */
+  /// Returns the module that this class is declared in. For a module class, returns the
+  /// corresponding module.
   public VmTyped getModule() {
     if (classInfo.isModuleClass()) return prototype;
 
@@ -353,11 +347,9 @@ public final class VmClass extends VmValue {
     return classInfo.getSimpleName();
   }
 
-  /**
-   * Returns the qualified name of this class, `<moduleName>#<simpleName>`. Note that a qualified
-   * class name isn't guaranteed to be unique, especially if the module name is not declared but
-   * inferred.
-   */
+  /// Returns the qualified name of this class, `<modulename>#<simplename>`. Note that a qualified
+  /// class name isn't guaranteed to be unique, especially if the module name is not declared but
+  /// inferred.
   public String getQualifiedName() {
     return classInfo.getQualifiedName();
   }
@@ -375,23 +367,19 @@ public final class VmClass extends VmValue {
     return getAllHiddenPropertyNames().contains(key);
   }
 
-  /**
-   * Returns the property with the given name declared in this class or a superclass, or {@code
-   * null} if no such property was found. Does not return local properties.
-   */
+  /// Returns the property with the given name declared in this class or a superclass, or `null` if
+  /// no such property was found. Does not return local properties.
   public @Nullable ClassProperty getProperty(Identifier name) {
     return EconomicMaps.get(getAllProperties(), name);
   }
 
-  /** Shorthand for {@code getProperty(name) != null}. */
+  /// Shorthand for `getProperty(name) != null`.
   public boolean hasProperty(Identifier name) {
     return !isInitialized || EconomicMaps.containsKey(getAllProperties(), name);
   }
 
-  /**
-   * Returns the names of all non-hidden non-local non-external properties defined in this class and
-   * its superclasses.
-   */
+  /// Returns the names of all non-hidden non-local non-external properties defined in this class
+  /// and its superclasses.
   public UnmodifiableEconomicSet<Object> getAllRegularPropertyNames() {
     synchronized (allRegularPropertyNamesLock) {
       if (__allRegularPropertyNames == null) {
@@ -401,7 +389,7 @@ public final class VmClass extends VmValue {
     }
   }
 
-  /** Returns the names of all hidden properties defined in this class and its superclasses. */
+  /// Returns the names of all hidden properties defined in this class and its superclasses.
   public UnmodifiableEconomicSet<Object> getAllHiddenPropertyNames() {
     synchronized (allHiddenPropertyNamesLock) {
       if (__allHiddenPropertyNames == null) {
@@ -411,27 +399,27 @@ public final class VmClass extends VmValue {
     }
   }
 
-  /** Includes local methods. */
+  /// Includes local methods.
   public boolean hasDeclaredMethod(Identifier name) {
     return EconomicMaps.containsKey(declaredMethods, name);
   }
 
-  /** Does return local methods. */
+  /// Does return local methods.
   public @Nullable ClassMethod getDeclaredMethod(Identifier name) {
     return EconomicMaps.get(declaredMethods, name);
   }
 
-  /** Includes local methods. */
+  /// Includes local methods.
   public Iterable<ClassMethod> getDeclaredMethods() {
     return EconomicMaps.getValues(declaredMethods);
   }
 
-  /** Does not return local methods. */
+  /// Does not return local methods.
   public @Nullable ClassMethod getMethod(Identifier name) {
     return EconomicMaps.get(getAllMethods(), name);
   }
 
-  /** Does not include local methods. */
+  /// Does not include local methods.
   public Iterable<ClassMethod> getMethods() {
     return EconomicMaps.getValues(getAllMethods());
   }
@@ -597,10 +585,9 @@ public final class VmClass extends VmValue {
       //noinspection ConstantValue
       if (__typedToDynamicMembers == null) {
         __typedToDynamicMembers =
-            createDelegatingMembers(
-                (member) ->
-                    new UntypedObjectMemberNode(
-                        null, new FrameDescriptor(), member, new DelegateToExtraStorageObjNode()));
+            createDelegatingMembers(member ->
+                new UntypedObjectMemberNode(
+                    null, new FrameDescriptor(), member, new DelegateToExtraStorageObjNode()));
       }
       return __typedToDynamicMembers;
     }
@@ -612,13 +599,12 @@ public final class VmClass extends VmValue {
       //noinspection ConstantValue
       if (__dynamicToTypedMembers == null) {
         __dynamicToTypedMembers =
-            createDelegatingMembers(
-                (member) ->
-                    TypeCheckedPropertyNodeGen.create(
-                        null,
-                        new FrameDescriptor(),
-                        member,
-                        new DelegateToExtraStorageObjOrParentNode()));
+            createDelegatingMembers(member ->
+                TypeCheckedPropertyNodeGen.create(
+                    null,
+                    new FrameDescriptor(),
+                    member,
+                    new DelegateToExtraStorageObjOrParentNode()));
       }
       return __dynamicToTypedMembers;
     }
@@ -630,13 +616,12 @@ public final class VmClass extends VmValue {
       //noinspection ConstantValue
       if (__mapToTypedMembers == null) {
         __mapToTypedMembers =
-            createDelegatingMembers(
-                (member) ->
-                    TypeCheckedPropertyNodeGen.create(
-                        null,
-                        new FrameDescriptor(),
-                        member,
-                        new DelegateToExtraStorageMapOrParentNode()));
+            createDelegatingMembers(member ->
+                TypeCheckedPropertyNodeGen.create(
+                    null,
+                    new FrameDescriptor(),
+                    member,
+                    new DelegateToExtraStorageMapOrParentNode()));
       }
       return __mapToTypedMembers;
     }
@@ -826,10 +811,8 @@ public final class VmClass extends VmValue {
     }
   }
 
-  /**
-   * Tells if the given property defines a member of this class. Requires a fully initialized
-   * inheritance hierarchy.
-   */
+  /// Tells if the given property defines a member of this class. Requires a fully initialized
+  /// inheritance hierarchy.
   private boolean isClassPropertyDefinition(ClassProperty declaredProperty) {
     if (declaredProperty.isLocal() || declaredProperty.isClass() || declaredProperty.isTypeAlias())
       return false;

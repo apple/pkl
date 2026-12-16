@@ -22,13 +22,11 @@ import org.pkl.core.PklBugException;
 import org.pkl.core.packages.PackageUri;
 import org.pkl.core.util.ErrorMessages;
 
-/**
- * The canonical name of a package dependency within a project.
- *
- * <p>Equivalent to the package's base URI, and the major version number, i.e. {@code
- * package://example.com/foo/bar@0}. Does not include a URI's userinfo, query params or fragment
- * segments.
- */
+/// The canonical name of a package dependency within a project.
+///
+/// Equivalent to the package's base URI, and the major version number, i.e.
+/// `package://example.com/foo/bar@0`. Does not include a URI's userinfo, query params or fragment
+/// segments.
 public record CanonicalPackageUri(URI baseUri, int majorVersion) {
   public static CanonicalPackageUri fromPackageUri(PackageUri packageUri) {
     var uri = packageUri.getUri();
@@ -68,17 +66,13 @@ public record CanonicalPackageUri(URI baseUri, int majorVersion) {
     return new CanonicalPackageUri(baseUri, majorVersion);
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #majorVersion()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#majorVersion()].
   @Deprecated(forRemoval = true)
   public int getMajorVersion() {
     return majorVersion;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #baseUri()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#baseUri()].
   @Deprecated(forRemoval = true)
   public URI getBaseUri() {
     return baseUri;

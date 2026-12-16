@@ -18,11 +18,9 @@ package org.pkl.config.java.mapper;
 import java.lang.reflect.Modifier;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Maps a type requested during conversion to the implementation type to be instantiated. The
- * requested type is often an interface type. The implementation type is always a class type. A
- * typical example is mapping {@link java.util.List} to {@link java.util.ArrayList}.
- */
+/// Maps a type requested during conversion to the implementation type to be instantiated. The
+/// requested type is often an interface type. The implementation type is always a class type. A
+/// typical example is mapping [java.util.List] to [java.util.ArrayList].
 // kept simple for now
 // if we wanted to have more sophisticated mappings, we could:
 // * support mapping factories/strategies (cf. ConverterFactory/Converter)

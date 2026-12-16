@@ -26,7 +26,7 @@ import com.oracle.truffle.api.source.SourceSection;
 import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.*;
 
-/** Object literal node with empty body. Example: RHS of `x = foo {}` */
+/// Object literal node with empty body. Example: RHS of `x = foo {}`
 @ImportStatic(BaseModule.class)
 @NodeChild(value = "parentNode", type = ExpressionNode.class)
 public abstract class EmptyObjectLiteralNode extends ExpressionNode {

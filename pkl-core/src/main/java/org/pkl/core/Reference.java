@@ -26,7 +26,7 @@ public class Reference implements Value {
   private final List<Composite> path;
   private final PType referentType;
 
-  /** Constructs a reference. */
+  /// Constructs a reference.
   public Reference(Composite domain, Object data, List<Composite> path, PType referentType) {
     this.domain = domain;
     this.data = data;
@@ -34,26 +34,24 @@ public class Reference implements Value {
     this.referentType = referentType;
   }
 
-  /** Returns the domain object of this reference. */
+  /// Returns the domain object of this reference.
   public Composite getDomain() {
     return domain;
   }
 
-  /** Returns the data object of this reference. */
+  /// Returns the data object of this reference.
   public Object getData() {
     return data;
   }
 
-  /**
-   * Returns the access path of this reference.
-   *
-   * <p>All elements are exported {@code pkl.ref#Access} instances.
-   */
+  /// Returns the access path of this reference.
+  ///
+  /// All elements are exported `pkl.ref#Access` instances.
   public List<Composite> getPath() {
     return path;
   }
 
-  /** Returns the referent type of this reference. */
+  /// Returns the referent type of this reference.
   public PType getReferentType() {
     return referentType;
   }

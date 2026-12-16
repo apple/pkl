@@ -32,7 +32,7 @@ import org.pkl.core.stdlib.VmObjectFactory;
 import org.pkl.core.util.url.UrlParser.Parsed;
 import org.pkl.core.util.url.UrlParser.Result;
 
-/** Converts between a parsed URL and {@code pkl:net}'s {@code Url}. */
+/// Converts between a parsed URL and `pkl:net`'s `Url`.
 public final class UrlFactory {
   private UrlFactory() {}
 
@@ -50,7 +50,7 @@ public final class UrlFactory {
     return factory.create(parsed);
   }
 
-  /** Parses {@code input} as a URI reference. */
+  /// Parses `input` as a URI reference.
   @TruffleBoundary
   public static Parsed parseOrThrow(String input, Node node) {
     var result = UrlParser.parse(input);
@@ -76,7 +76,7 @@ public final class UrlFactory {
     }
   }
 
-  /** Reads the components back off {@code url}. */
+  /// Reads the components back off `url`.
   public static Parsed read(VmTyped url, IndirectCallNode callNode) {
     if (url.hasExtraStorage()) {
       return (Parsed) url.getExtraStorage();
@@ -111,7 +111,7 @@ public final class UrlFactory {
     return readNullableString(url, Identifier.RAW_QUERY, callNode);
   }
 
-  /** The parameters of {@code query}, as {@code Mapping<String, Listing<String>>}. */
+  /// The parameters of `query`, as `Mapping<String, Listing<String>>`.
   @TruffleBoundary
   public static VmMapping createQueryParameters(String query) {
     var builder = new VmObjectBuilder();
@@ -125,7 +125,7 @@ public final class UrlFactory {
     return builder.toMapping();
   }
 
-  /** Reads the authority off {@code url}, or {@code null} if it has none. */
+  /// Reads the authority off `url`, or `null` if it has none.
   public static @Nullable String readAuthority(VmObjectLike url, IndirectCallNode callNode) {
     var host = readNullableString(url, Identifier.RAW_HOST, callNode);
     if (host == null) {

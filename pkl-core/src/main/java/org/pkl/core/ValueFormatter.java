@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,37 +25,32 @@ public final class ValueFormatter {
   private final boolean useMultilineStrings;
   private final boolean useCustomStringDelimiters;
 
-  /** Equivalent to {@code new ValueFormatter(false, false)}. */
+  /// Equivalent to `new ValueFormatter(false, false)`.
   public static ValueFormatter basic() {
     return BASIC;
   }
 
-  /** Equivalent to {@code new ValueFormatter(false, true)}. */
+  /// Equivalent to `new ValueFormatter(false, true)`.
   public static ValueFormatter withCustomStringDelimiters() {
     return WITH_CUSTOM_DELIMITERS;
   }
 
-  /**
-   * Constructs an instance of a {@link ValueFormatter}.
-   *
-   * <p>If {@code useMultilineStrings} is {@code true}, string values containing newline characters
-   * are formatted as multiline string literals.
-   *
-   * <p>If {@code useCustomStringDelimiters} is {@code true}, custom string delimiters (such as
-   * {@code #"..."#}) are preferred over escaping quotes and backslashes.
-   */
+  /// Constructs an instance of a [ValueFormatter].
+  ///
+  /// If `useMultilineStrings` is `true`, string values containing newline characters are formatted
+  /// as multiline string literals.
+  ///
+  /// If `useCustomStringDelimiters` is `true`, custom string delimiters (such as `#"..."#`) are
+  /// preferred over escaping quotes and backslashes.
   public ValueFormatter(boolean useMultilineStrings, boolean useCustomStringDelimiters) {
     this.useMultilineStrings = useMultilineStrings;
     this.useCustomStringDelimiters = useCustomStringDelimiters;
   }
 
-  /**
-   * Formats {@code value} as a Pkl/Pcf string literal (including quotes).
-   *
-   * <p>If {@code value} contains a {@code \n} character, a multiline string literal is returned,
-   * and subsequent lines are indented by {@code lineIndent}. Otherwise, a single line string
-   * literal is returned.
-   */
+  /// Formats `value` as a Pkl/Pcf string literal (including quotes).
+  ///
+  /// If `value` contains a `\n` character, a multiline string literal is returned, and subsequent
+  /// lines are indented by `lineIndent`. Otherwise, a single line string literal is returned.
   @SuppressWarnings("unused")
   public String formatStringValue(String value, CharSequence lineIndent) {
     StringBuilder builder = new StringBuilder(value.length() * 2);
@@ -63,10 +58,7 @@ public final class ValueFormatter {
     return builder.toString();
   }
 
-  /**
-   * Same as {@link #formatStringValue(String, CharSequence)}, except that output goes to {@code
-   * builder}.
-   */
+  /// Same as [#formatStringValue(String, CharSequence)], except that output goes to `builder`.
   public void formatStringValue(String value, CharSequence lineIndent, StringBuilder builder) {
     try {
       formatStringValue(value, lineIndent, (Appendable) builder);
@@ -75,10 +67,8 @@ public final class ValueFormatter {
     }
   }
 
-  /**
-   * Same as {@link #formatStringValue(String, CharSequence)}, except that output goes to {@code
-   * appendable} (which may cause {@link IOException}).
-   */
+  /// Same as [#formatStringValue(String, CharSequence)], except that output goes to `appendable`
+  /// (which may cause [IOException]).
   public void formatStringValue(String value, CharSequence lineIndent, Appendable appendable)
       throws IOException {
     // Optimization: if we are rendering single line strings and not rendering custom string
@@ -199,18 +189,16 @@ public final class ValueFormatter {
     appendable.append("\n").append(lineIndent).append("\"\"\"").append(poundChars);
   }
 
-  /**
-   * Stores basic facts about a string. This is used to assist with pretty-formatting Pcf strings;
-   * e.g. determining whether to render as a multiline string, and whether to wrap the string with
-   * {@code #} delimiters.
-   */
+  /// Stores basic facts about a string. This is used to assist with pretty-formatting Pcf strings;
+  /// e.g. determining whether to render as a multiline string, and whether to wrap the string with
+  /// `#` delimiters.
   private static final class StringFacts {
     private final boolean isMultiline;
 
-    /** The number of pound characters that should wrap a string if rendering as single line. */
+    /// The number of pound characters that should wrap a string if rendering as single line.
     private final int poundCharCountSingleLine;
 
-    /** The number of pound characters that should wrap a string if rendering as multiline. */
+    /// The number of pound characters that should wrap a string if rendering as multiline.
     private final int poundCharCountMultiline;
 
     private StringFacts(
@@ -220,29 +208,23 @@ public final class ValueFormatter {
       this.poundCharCountMultiline = poundCharCountMultiline;
     }
 
-    /**
-     * Gathers the following pieces of information about a string:
-     *
-     * <ul>
-     *   <li>What is the maximum number of consecutive pound characters that follow a multiline
-     *       quote ({@code """})?
-     *   <li>What is the maximum number of consecutive pound characters that follow a single line
-     *       quote ({@code "})?
-     *   <li>Are there newline characters in the string?
-     * </ul>
-     *
-     * This is used to assist with rendering custom delimited strings (e.g. {@code #"..."#}).
-     *
-     * <p>Algorithm:
-     *
-     * <ol>
-     *   <li>Determine the current token context (backlash, single line quote, multiline quote,
-     *       other).
-     *   <li>If there is a current token context, count the number of pound characters succeeding
-     *       that token.
-     *   <li>Keep track of the maximum number of pound characters for each token type.
-     * </ol>
-     */
+    /// Gathers the following pieces of information about a string:
+    ///
+    /// - What is the maximum number of consecutive pound characters that follow a multiline quote
+    ///   (`"""`)?
+    /// - What is the maximum number of consecutive pound characters that follow a single line quote
+    ///   (`"`)?
+    /// - Are there newline characters in the string?
+    ///
+    /// This is used to assist with rendering custom delimited strings (e.g. `#"..."#`).
+    ///
+    /// Algorithm:
+    ///
+    /// 1. Determine the current token context (backlash, single line quote, multiline quote,
+    ///    other).
+    /// 2. If there is a current token context, count the number of pound characters succeeding that
+    ///    token.
+    /// 3. Keep track of the maximum number of pound characters for each token type.
     static StringFacts gather(final String value) {
       var isMultiline = false;
       var consecutiveQuoteCount = 0;
@@ -311,7 +293,7 @@ public final class ValueFormatter {
           Math.max(poundCountBackslash, poundCountMultilineQuote));
     }
 
-    /** Represents the context in which the pound character ({@code #}) succeeds. */
+    /// Represents the context in which the pound character (`#`) succeeds.
     private enum PoundContext {
       OTHER,
       SINGLELINE_QUOTE,

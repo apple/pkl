@@ -252,38 +252,36 @@ final class Builder {
     return new Nodes(formatGeneric(children, (FormatNode) null));
   }
 
-  /**
-   * Special cases when formatting qualified access:
-   *
-   * <p>Case 1: Dot calls followed by closing method call: wrap after the opening paren.
-   *
-   * <pre>
-   * {@code foo.bar.baz(
-   *   new { qux = 1 }
-   * )}
-   * {@code foo.bar.baz<
-   *   Quux
-   * >(
-   *   new { qux = 1 }
-   * )}
-   * </pre>
-   *
-   * <p>Case 2: Dot calls, then method calls: group the leading access together.
-   *
-   * <pre>
-   * {@code foo.bar
-   *  .baz(new { qux = 1 })
-   *  .baz()}
-   * </pre>
-   *
-   * <p>Case 3: If there are multiple lambdas present, always force a newline.
-   *
-   * <pre>
-   * {@code foo
-   *   .map((it) -> it + 1)
-   *   .filter((it) -> it.isEven)}
-   * </pre>
-   */
+  /// Special cases when formatting qualified access:
+  ///
+  /// Case 1: Dot calls followed by closing method call: wrap after the opening paren.
+  ///
+  /// ```pkl
+  /// foo.bar.baz(
+  ///   new { qux = 1 }
+  /// )
+  /// foo.bar.baz<
+  ///   Quux
+  /// >(
+  ///   new { qux = 1 }
+  /// )
+  /// ```
+  ///
+  /// Case 2: Dot calls, then method calls: group the leading access together.
+  ///
+  /// ```pkl
+  /// foo.bar
+  ///  .baz(new { qux = 1 })
+  ///  .baz()
+  /// ```
+  ///
+  /// Case 3: If there are multiple lambdas present, always force a newline.
+  ///
+  /// ```pkl
+  /// foo
+  ///   .map((it) -> it + 1)
+  ///   .filter((it) -> it.isEven)
+  /// ```
   private FormatNode formatQualifiedAccessExpression(Node node) {
     var lambdaCount = new int[] {0};
     var methodCallCount = new int[] {0};
@@ -356,10 +354,8 @@ final class Builder {
     }
   }
 
-  /**
-   * Split a function call node to extract its identifier into the leading group. For example,
-   * {@code foo.bar(5)} becomes: leading gets {@code foo.bar}, rest gets {@code (5)}.
-   */
+  /// Split a function call node to extract its identifier into the leading group. For example,
+  /// `foo.bar(5)` becomes: leading gets `foo.bar`, rest gets `(5)`.
   @SuppressWarnings("unchecked")
   private List<Node>[] splitFunctionCallNode(List<Node> nodes) {
     assert !nodes.isEmpty();
@@ -714,24 +710,22 @@ final class Builder {
     return node.type == NodeType.RBRACE;
   }
 
-  /**
-   * Tells if an argument list has a trailing lambda, new expr, or amends expr.
-   *
-   * <p>Only considered trailing lambda if and only if:
-   *
-   * <ol>
-   *   <li>There is only one lambda/new expr/amends expr in the list.
-   *       <p>E.g. avoid formatting {@code toMap()} weirdly:
-   *       <pre>{@code
-   * foo.toMap((it) -> makeSomeKey(it), (it) ->
-   *   makeSomevalue(it)
-   * )
-   *
-   * }</pre>
-   *   <li>The lambda does not have leading or trailing line comment.
-   *   <li>The user has not broken 3+ arguments across lines.
-   * </ol>
-   */
+  /// Tells if an argument list has a trailing lambda, new expr, or amends expr.
+  ///
+  /// Only considered trailing lambda if and only if:
+  ///
+  ///   1. There is only one lambda/new expr/amends expr in the list.
+  ///
+  ///     E.g. avoid formatting `toMap()` weirdly:
+  ///
+  /// ```
+  /// foo.toMap((it) -> makeSomeKey(it), (it) ->
+  ///   makeSomevalue(it)
+  /// )
+  /// ```
+  ///   2. The lambda does not have leading or trailing line comment.
+  ///   3. The user has not broken 3+ arguments across lines.
+  ///
   private boolean hasTrailingLambda(Node argList) {
     var elementsNode = firstProperChild(argList);
     if (elementsNode == null) return false;
@@ -1422,7 +1416,7 @@ final class Builder {
     return node.type == NodeType.SEMICOLON;
   }
 
-  /** Groups all non prefixes (comments, doc comments, annotations) of this node together. */
+  /// Groups all non prefixes (comments, doc comments, annotations) of this node together.
   private List<FormatNode> groupNonPrefixes(Node node, Function<List<Node>, FormatNode> groupFn) {
     var children = node.children;
     var index = -1;
@@ -1616,7 +1610,7 @@ final class Builder {
     return new Group(newId(), res);
   }
 
-  /** Flatten binary operators by precedence */
+  /// Flatten binary operators by precedence
   private List<Node> flattenBinaryOperatorExprs(Node node) {
     Node opNode = null;
     for (var child : node.children) {

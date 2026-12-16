@@ -69,12 +69,12 @@ public final class VmDynamic extends VmObject {
     return BaseModule.getDynamicClass();
   }
 
-  /** Returns the number of elements in this object. */
+  /// Returns the number of elements in this object.
   public int getLength() {
     return length;
   }
 
-  /** Tells whether this object has any elements. */
+  /// Tells whether this object has any elements.
   public boolean hasElements() {
     return length != 0;
   }

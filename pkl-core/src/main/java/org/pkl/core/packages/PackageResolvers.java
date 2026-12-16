@@ -82,7 +82,7 @@ final class PackageResolvers {
       cachedDependencyMetadata = EconomicMaps.create();
     }
 
-    /** Retrieves a dependency's metadata file. */
+    /// Retrieves a dependency's metadata file.
     public DependencyMetadata getDependencyMetadata(PackageUri uri, @Nullable Checksums checksums)
         throws IOException, SecurityManagerException {
       checkNotClosed();
@@ -247,11 +247,9 @@ final class PackageResolvers {
     }
   }
 
-  /**
-   * A package resolver that holds entire package contents in memory.
-   *
-   * <p>This gets used when the cache dir is not set.
-   */
+  /// A package resolver that holds entire package contents in memory.
+  ///
+  /// This gets used when the cache dir is not set.
   static final class InMemoryPackageResolver extends AbstractPackageResolver {
     @GuardedBy("lock")
     private final EconomicMap<PackageUri, EconomicMap<String, ByteBuffer>> cachedEntries =
@@ -422,12 +420,9 @@ final class PackageResolvers {
     }
   }
 
-  /**
-   * Resolves packages, caching them to disk.
-   *
-   * <p>Uses the built-in zip file system in {@link jdk.nio.zipfs} for reading files from the zip
-   * archive.
-   */
+  /// Resolves packages, caching them to disk.
+  ///
+  /// Uses the built-in zip file system in [jdk.nio.zipfs] for reading files from the zip archive.
   static final class DiskCachedPackageResolver extends AbstractPackageResolver {
     private final Path cacheDir;
 
@@ -539,7 +534,7 @@ final class PackageResolvers {
       }
     }
 
-    /** Retrieves a dependency's metadata file. */
+    /// Retrieves a dependency's metadata file.
     @Override
     protected DependencyMetadata doGetDependencyMetadata(
         PackageUri packageUri, @Nullable Checksums checksums)
@@ -597,11 +592,9 @@ final class PackageResolvers {
       }
     }
 
-    /**
-     * Returns a file system that backs the zip archive for a package.
-     *
-     * <p>Downloads the package if not available within {@link DiskCachedPackageResolver#cacheDir}.
-     */
+    /// Returns a file system that backs the zip archive for a package.
+    ///
+    /// Downloads the package if not available within [DiskCachedPackageResolver#cacheDir].
     private FileSystem getZipFileSystem(PackageAssetUri uri, @Nullable Checksums checksums)
         throws IOException, SecurityManagerException {
       var packageUri = uri.getPackageUri();
@@ -645,7 +638,7 @@ final class PackageResolvers {
       return super.getDependencyMetadataAndComputeChecksum(packageUri);
     }
 
-    /** Reads the byte contents of the resource within a package. */
+    /// Reads the byte contents of the resource within a package.
     @Override
     public byte[] getBytes(
         PackageAssetUri uri, boolean allowDirectories, @Nullable Checksums checksums)

@@ -57,7 +57,7 @@ import org.pkl.core.runtime.VmExceptionBuilder;
 import org.pkl.core.util.ImportGraphUtils;
 import org.pkl.core.util.IoUtils;
 
-/** Java representation of module {@code pkl.Project}. */
+/// Java representation of module `pkl.Project`.
 public final class Project {
   private final @Nullable Package pkg;
   private final DeclaredDependencies dependencies;
@@ -69,14 +69,11 @@ public final class Project {
   private final Map<String, Project> localProjectDependencies;
   private final List<PObject> annotations;
 
-  /**
-   * Loads Project data from the given {@link Path}.
-   *
-   * <p>Evaluates a module's {@code output.value} to allow for embedding a project within a
-   * template.
-   *
-   * @throws PklException if an error occurred while evaluating the project file.
-   */
+  /// Loads Project data from the given [Path].
+  ///
+  /// Evaluates a module's `output.value` to allow for embedding a project within a template.
+  ///
+  /// @throws PklException if an error occurred while evaluating the project file.
   public static Project loadFromPath(
       Path path,
       SecurityManager securityManager,
@@ -94,16 +91,13 @@ public final class Project {
         IoUtils.getSystemModuleCacheDir());
   }
 
-  /**
-   * Loads Project data from the given {@link Path}.
-   *
-   * <p>Evaluates a module's {@code output.value} to allow for embedding a project within a
-   * template.
-   *
-   * @param moduleCacheDir the directory where packages imported by the project file are cached;
-   *     {@code null} disables caching
-   * @throws PklException if an error occurred while evaluating the project file.
-   */
+  /// Loads Project data from the given [Path].
+  ///
+  /// Evaluates a module's `output.value` to allow for embedding a project within a template.
+  ///
+  /// @param moduleCacheDir the directory where packages imported by the project file are cached;
+  ///   `null` disables caching
+  /// @throws PklException if an error occurred while evaluating the project file.
   public static Project loadFromPath(
       Path path,
       SecurityManager securityManager,
@@ -131,14 +125,11 @@ public final class Project {
     }
   }
 
-  /**
-   * Loads Project data from the given {@link Path}.
-   *
-   * <p>Evaluates a module's {@code output.value} to allow for embedding a project within a
-   * template.
-   *
-   * @throws PklException if an error occurred while evaluating the project file.
-   */
+  /// Loads Project data from the given [Path].
+  ///
+  /// Evaluates a module's `output.value` to allow for embedding a project within a template.
+  ///
+  /// @throws PklException if an error occurred while evaluating the project file.
   public static Project loadFromPath(
       Path path,
       SecurityManager securityManager,
@@ -148,22 +139,20 @@ public final class Project {
     return loadFromPath(path, securityManager, timeout, stackFrameTransformer, envVars, false);
   }
 
-  /** Convenience method to load a project with the default stack frame transformer. */
+  /// Convenience method to load a project with the default stack frame transformer.
   public static Project loadFromPath(
       Path path, SecurityManager securityManager, java.time.@Nullable Duration timeout) {
     return loadFromPath(
         path, securityManager, timeout, StackFrameTransformers.defaultTransformer, System.getenv());
   }
 
-  /**
-   * Convenience method to load a project with the default security manager, no timeout, and the
-   * default stack frame transformer.
-   */
+  /// Convenience method to load a project with the default security manager, no timeout, and the
+  /// default stack frame transformer.
   public static Project loadFromPath(Path path) {
     return loadFromPath(path, SecurityManagers.defaultManager, null);
   }
 
-  /** Loads a project from the given source. */
+  /// Loads a project from the given source.
   public static Project load(ModuleSource moduleSource) {
     try (var evaluator = evaluatorBuilder().build()) {
       return load(evaluator, moduleSource);
@@ -255,12 +244,10 @@ public final class Project {
     var ret = ImportGraphUtils.findImportCycles(importGraph);
     // we only care about cycles in the same scheme as `moduleSource`
     return ret.stream()
-        .filter(
-            (cycle) ->
-                cycle.stream()
-                    .anyMatch(
-                        (uri) ->
-                            uri.getScheme().equalsIgnoreCase(moduleSource.getUri().getScheme())))
+        .filter(cycle ->
+            cycle.stream()
+                .anyMatch(
+                    uri -> uri.getScheme().equalsIgnoreCase(moduleSource.getUri().getScheme())))
         .collect(Collectors.toList());
   }
 
@@ -333,21 +320,19 @@ public final class Project {
     }
     var evaluatorSettings =
         getProperty(
-            module,
-            "evaluatorSettings",
-            (settings) -> PklEvaluatorSettings.parse((Value) settings));
+            module, "evaluatorSettings", settings -> PklEvaluatorSettings.parse((Value) settings));
 
     var resolvedEvaluatorSettings =
         getProperty(
             module,
             "resolvedEvaluatorSettings",
-            (settings) -> PklEvaluatorSettings.parse((Value) settings));
+            settings -> PklEvaluatorSettings.parse((Value) settings));
 
     @SuppressWarnings("unchecked")
     var testPathStrs = (List<String>) getProperty(module, "tests");
     var tests =
         testPathStrs.stream()
-            .map((it) -> projectBaseUri.resolve(it).normalize())
+            .map(it -> projectBaseUri.resolve(it).normalize())
             .collect(Collectors.toList());
     var localProjectDependencies = parseLocalProjectDependencies(module);
     var annotations = parseAnnotations(module);
@@ -472,7 +457,7 @@ public final class Project {
     return pkg;
   }
 
-  /** Use {@link org.pkl.core.project.Project#getEvaluatorSettings()} instead. */
+  /// Use [org.pkl.core.project.Project#getEvaluatorSettings()] instead.
   @Deprecated(forRemoval = true)
   public EvaluatorSettings getSettings() {
     return new EvaluatorSettings(evaluatorSettings);
@@ -482,11 +467,9 @@ public final class Project {
     return evaluatorSettings;
   }
 
-  /**
-   * The evaluator settings whose paths have been resolved against the project dir.
-   *
-   * @since 0.32.0
-   */
+  /// The evaluator settings whose paths have been resolved against the project dir.
+  ///
+  /// @since 0.32.0
   public PklEvaluatorSettings getResolvedEvaluatorSettings() {
     return resolvedEvaluatorSettings;
   }
@@ -497,14 +480,13 @@ public final class Project {
 
   public List<Path> getTests() {
     return tests.stream()
-        .map(
-            (it) -> {
-              try {
-                return Path.of(it);
-              } catch (FileSystemNotFoundException e) {
-                throw new PackageLoadError("invalidUsageOfProjectFromNonFileUri");
-              }
-            })
+        .map(it -> {
+          try {
+            return Path.of(it);
+          } catch (FileSystemNotFoundException e) {
+            throw new PackageLoadError("invalidUsageOfProjectFromNonFileUri");
+          }
+        })
         .collect(Collectors.toList());
   }
 

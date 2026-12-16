@@ -17,7 +17,7 @@ package org.pkl.messaging.externalreader;
 
 import java.net.URI;
 
-/** An external module reader, to be used with {@link ExternalReaderClient}. */
+/// An external module reader, to be used with [ExternalReaderClient].
 public interface ExternalModuleReader extends ExternalReaderBase {
   boolean isLocal();
 

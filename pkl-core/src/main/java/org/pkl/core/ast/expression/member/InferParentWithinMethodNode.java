@@ -25,7 +25,7 @@ import org.pkl.core.ast.member.Method;
 import org.pkl.core.ast.type.TypeNode;
 import org.pkl.core.runtime.*;
 
-/** Infers the parent to amend in `function createPerson(): Person = new { ... }`. */
+/// Infers the parent to amend in `function createPerson(): Person = new { ... }`.
 public abstract class InferParentWithinMethodNode extends AbstractInferParentFromMethodNode {
   private final Identifier methodName;
   @Child private ExpressionNode ownerNode;

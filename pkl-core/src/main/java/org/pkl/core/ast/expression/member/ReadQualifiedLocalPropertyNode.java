@@ -21,7 +21,7 @@ import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmTyped;
 
-/** Reads a local property off of the receiver node. */
+/// Reads a local property off of the receiver node.
 public final class ReadQualifiedLocalPropertyNode extends AbstractReadLocalPropertyNode {
   @Child private ExpressionNode getReceiverNode;
 

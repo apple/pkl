@@ -19,9 +19,9 @@ import java.io.Closeable;
 import org.pkl.core.ProfilerOptions;
 
 public interface CpuProfiler extends Closeable {
-  /** Begin sampling. Throws if already started. */
+  /// Begin sampling. Throws if already started.
   void start(ProfilerOptions.Cpu options);
 
-  /** Stop sampling and write pprof output to the configured file. Idempotent. */
+  /// Stop sampling and write pprof output to the configured file. Idempotent.
   void stop();
 }

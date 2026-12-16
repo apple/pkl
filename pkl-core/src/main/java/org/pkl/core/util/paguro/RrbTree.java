@@ -26,7 +26,6 @@ import org.jspecify.annotations.Nullable;
 import org.organicdesign.fp.collections.BaseList;
 import org.organicdesign.fp.collections.ImList;
 import org.organicdesign.fp.collections.MutList;
-import org.organicdesign.fp.collections.PersistentVector;
 import org.organicdesign.fp.collections.UnmodIterable;
 import org.organicdesign.fp.collections.UnmodSortedIterable;
 import org.organicdesign.fp.collections.UnmodSortedIterator;
@@ -36,47 +35,44 @@ import org.organicdesign.fp.oneOf.Option;
 import org.organicdesign.fp.tuple.Tuple2;
 import org.organicdesign.fp.tuple.Tuple4;
 
-/**
- * An RRB Tree is an immutable List (like Clojure's PersistentVector) that also supports random
- * inserts, deletes, and can be split and joined back together in logarithmic time. This is based on
- * the paper, "RRB-Trees: Efficient Immutable Vectors" by Phil Bagwell and Tiark Rompf, with the
- * following differences:
- *
- * <ul>
- *   <li>The Relaxed nodes can be sized between n/3 and 2n/3 (Bagwell/Rompf specify n and n-1)
- *   <li>The Join operation sticks the shorter tree unaltered into the larger tree (except for very
- *       small trees which just get concatenated).
- * </ul>
- *
- * <p>Details were filled in from the Cormen, Leiserson, Rivest &amp; Stein Algorithms book entry on
- * B-Trees. Also with an awareness of the Clojure PersistentVector by Rich Hickey. All errors are by
- * Glen Peterson.
- *
- * <h4>History (what little I know):</h4>
- *
- * 1972: B-Tree: Rudolf Bayer and Ed McCreight<br>
- * 1998: Purely Functional Data Structures: Chris Okasaki<br>
- * 2007: Clojure's Persistent Vector (and HashMap) implementations: Rich Hickey<br>
- * 2012: RRB-Tree: Phil Bagwell and Tiark Rompf<br>
- *
- * <p>Compared to other collections (timings summary from 2017-06-11):
- *
- * <ul>
- *   <li>append() - {@link ImRrbt} varies between 90% and 100% of the speed of {@link
- *       PersistentVector} (biggest difference above 100K). {@link MutRrbt} varies between 45% and
- *       80% of the speed of {@link PersistentVector.MutVector} (biggest difference from 100 to 1M).
- *   <li>get() - varies between 50% and 150% of the speed of PersistentVector (PV wins above 1K) if
- *       you build RRB using append(). If you build rrb using random inserts (worst case), it goes
- *       from 90% at 10 items down to 15% of the speed of the PV at 1M items.
- *   <li>iterate() - is about the same speed as PersistentVector
- *   <li>insert(0, item) - beats ArrayList above 1K items (worse than ArrayList below 100 items).
- *   <li>insert(random, item) - beats ArrayList above 10K items (worse than ArrayList until then).
- *   <li>O(log n) split(), join(), and remove() (not timed yet).
- * </ul>
- *
- * <p>Latest detailed timing results are <a target="_blank"
- * href="https://docs.google.com/spreadsheets/d/1D0bjfsHpmK7aJzyE2WwArlioI6w69YhZ2f-x0yM6_Z0/edit?usp=sharing">here</a>.
- */
+/// An RRB Tree is an immutable List (like Clojure's PersistentVector) that also supports random
+/// inserts, deletes, and can be split and joined back together in logarithmic time. This is based
+/// on the paper, "RRB-Trees: Efficient Immutable Vectors" by Phil Bagwell and Tiark Rompf, with the
+/// following differences:
+///
+/// - The Relaxed nodes can be sized between n/3 and 2n/3 (Bagwell/Rompf specify n and n-1)
+/// - The Join operation sticks the shorter tree unaltered into the larger tree (except for very
+///   small trees which just get concatenated).
+///
+/// Details were filled in from the Cormen, Leiserson, Rivest & Stein Algorithms book entry on
+/// B-Trees. Also with an awareness of the Clojure PersistentVector by Rich Hickey. All errors are
+/// by Glen Peterson.
+///
+/// #### History (what little I know):
+///
+/// 1972: B-Tree: Rudolf Bayer and Ed McCreight
+///
+/// 1998: Purely Functional Data Structures: Chris Okasaki
+///
+/// 2007: Clojure's Persistent Vector (and HashMap) implementations: Rich Hickey
+///
+/// 2012: RRB-Tree: Phil Bagwell and Tiark Rompf
+///
+/// Compared to other collections (timings summary from 2017-06-11):
+///
+/// - append() - [ImRrbt] varies between 90% and 100% of the speed of [PersistentVector] (biggest
+///   difference above 100K). [MutRrbt] varies between 45% and 80% of the speed of
+///   [PersistentVector.MutVector] (biggest difference from 100 to 1M).
+/// - get() - varies between 50% and 150% of the speed of PersistentVector (PV wins above 1K) if you
+///   build RRB using append(). If you build rrb using random inserts (worst case), it goes from 90%
+///   at 10 items down to 15% of the speed of the PV at 1M items.
+/// - iterate() - is about the same speed as PersistentVector
+/// - insert(0, item) - beats ArrayList above 1K items (worse than ArrayList below 100 items).
+/// - insert(random, item) - beats ArrayList above 10K items (worse than ArrayList until then).
+/// - O(log n) split(), join(), and remove() (not timed yet).
+///
+/// Latest detailed timing results are
+/// [here](https://docs.google.com/spreadsheets/d/1D0bjfsHpmK7aJzyE2WwArlioI6w69YhZ2f-x0yM6_Z0/edit?usp=sharing).
 @SuppressWarnings("WeakerAccess")
 public abstract class RrbTree<E> implements BaseList<E>, Indented {
 
@@ -92,7 +88,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
   // inserts to the same area of a vector to be done in constant time.  Tail only handles appends
   // but this can handle repeated inserts to any area of a vector.
 
-  /** Mutable version of an {@link RrbTree}. Timing information is available there. */
+  /// Mutable version of an [RrbTree]. Timing information is available there.
   public static class MutRrbt<E> extends RrbTree<E> implements MutList<E> {
     private E[] focus;
     private int focusStartIndex;
@@ -113,7 +109,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return new MutRrbt<>(f, fi, fl, r, s);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @SuppressWarnings("unchecked")
     @Override
     public MutRrbt<E> append(E val) {
@@ -141,19 +137,19 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return this;
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public MutRrbt<E> appendSome(Fn0<? extends Option<E>> supplier) {
       return supplier.apply().match(this::append, () -> this);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public MutRrbt<E> concat(@Nullable Iterable<? extends E> es) {
       return (MutRrbt<E>) MutList.super.concat(es);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public MutRrbt<E> precat(@Nullable Iterable<? extends E> es) {
       // We could check if es is sized and has a size >= MIN_NODE_LENGTH
@@ -172,7 +168,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return this;
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public E get(int i) {
       if ((i < 0) || (i > size)) {
@@ -189,13 +185,13 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return root.get(i);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public ImRrbt<E> immutable() {
       return new ImRrbt<>(arrayCopy(focus, focusLength, null), focusStartIndex, root, size);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public String indentedStr(int indent) {
       return "RrbTree(size="
@@ -211,7 +207,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
           + ")";
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public MutRrbt<E> insert(int idx, E element) {
       // If the focus is full, push it into the tree and make a new one with the new element.
@@ -274,13 +270,13 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return this;
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public UnmodSortedIterator<E> iterator() {
       return new Iter(pushFocus());
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     Node<E> pushFocus() {
       return (focusLength == 0)
@@ -288,21 +284,19 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
           : root.pushFocus(focusStartIndex, arrayCopy(focus, focusLength, null));
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public String toString() {
       return UnmodIterable.toString("MutRrbt", this);
     }
 
-    /**
-     * Joins the given tree to the right side of this tree (or this to the left side of that one) in
-     * something like O(log n) time.
-     */
+    /// Joins the given tree to the right side of this tree (or this to the left side of that one)
+    /// in something like O(log n) time.
     public MutRrbt<E> join(RrbTree<E> that) {
       return (MutRrbt<E>) super.join(that);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public MutRrbt<E> replace(int index, E item) {
       if ((index < 0) || (index > size)) {
@@ -321,7 +315,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return this;
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     public MutRrbt<E> without(int index) {
       return (MutRrbt<E>) super.without(index);
     }
@@ -336,14 +330,12 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return emptyMutable();
     }
 
-    /**
-     * Divides this RRB-Tree such that every index less-than the given index ends up in the
-     * left-hand tree and the indexed item and all subsequent ones end up in the right-hand tree.
-     *
-     * @param splitIndex the split point (excluded from the left-tree, included in the right one)
-     * @return two new sub-trees as determined by the split point. If the point is 0 or this.size()
-     *     one tree will be empty (but never null).
-     */
+    /// Divides this RRB-Tree such that every index less-than the given index ends up in the
+    /// left-hand tree and the indexed item and all subsequent ones end up in the right-hand tree.
+    ///
+    /// @param splitIndex the split point (excluded from the left-tree, included in the right one)
+    /// @return two new sub-trees as determined by the split point. If the point is 0 or this.size()
+    ///   one tree will be empty (but never null).
     @SuppressWarnings("unchecked")
     @Override
     public Tuple2<MutRrbt<E>, MutRrbt<E>> split(int splitIndex) {
@@ -351,7 +343,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
     }
   }
 
-  /** Immutable version of an {@link RrbTree}. Timing information is available there. */
+  /// Immutable version of an [RrbTree]. Timing information is available there.
   public static class ImRrbt<E> extends RrbTree<E> implements ImList<E>, Serializable {
     private final E[] focus;
     private final int focusStartIndex;
@@ -430,7 +422,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
 
     // =================================== Instance Methods ===================================
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public ImRrbt<E> append(E val) {
       // If our focus isn't set up for appends or if it's full, insert it into the data
@@ -444,25 +436,25 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
           insertIntoArrayAt(val, focus, focus.length, null), focusStartIndex, root, size + 1);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public ImRrbt<E> appendSome(Fn0<? extends Option<E>> supplier) {
       return supplier.apply().match(this::append, () -> this);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public ImRrbt<E> concat(@Nullable Iterable<? extends E> es) {
       return this.mutable().concat(es).immutable();
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public ImRrbt<E> precat(@Nullable Iterable<? extends E> es) {
       return this.mutable().precat(es).immutable();
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public E get(int i) {
       if ((i < 0) || (i > size)) {
@@ -479,7 +471,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return root.get(i);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public ImRrbt<E> insert(int idx, E element) {
       // If the focus is full, push it into the tree and make a new one with the new element.
@@ -504,7 +496,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return new ImRrbt<>(newFocus, idx, newRoot, size + 1);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public MutRrbt<E> mutable() {
       // TODO: Should we defensively copy the root as well?
@@ -512,27 +504,25 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
           arrayCopy(focus, focus.length, null), focusStartIndex, focus.length, root, size);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public UnmodSortedIterator<E> iterator() {
       return new Iter(pushFocus());
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     Node<E> pushFocus() {
       return (focus.length == 0) ? root : root.pushFocus(focusStartIndex, focus);
     }
 
-    /**
-     * Joins the given tree to the right side of this tree (or this to the left side of that one) in
-     * something like O(log n) time.
-     */
+    /// Joins the given tree to the right side of this tree (or this to the left side of that one)
+    /// in something like O(log n) time.
     public ImRrbt<E> join(RrbTree<E> that) {
       return (ImRrbt<E>) super.join(that);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public ImRrbt<E> replace(int index, E item) {
       if ((index < 0) || (index > size)) {
@@ -550,7 +540,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return new ImRrbt<>(focus, focusStartIndex, root.replace(index, item), size);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     public ImRrbt<E> without(int index) {
       return (ImRrbt<E>) super.without(index);
     }
@@ -565,21 +555,19 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return empty();
     }
 
-    /**
-     * Divides this RRB-Tree such that every index less-than the given index ends up in the
-     * left-hand tree and the indexed item and all subsequent ones end up in the right-hand tree.
-     *
-     * @param splitIndex the split point (excluded from the left-tree, included in the right one)
-     * @return two new sub-trees as determined by the split point. If the point is 0 or this.size()
-     *     one tree will be empty (but never null).
-     */
+    /// Divides this RRB-Tree such that every index less-than the given index ends up in the
+    /// left-hand tree and the indexed item and all subsequent ones end up in the right-hand tree.
+    ///
+    /// @param splitIndex the split point (excluded from the left-tree, included in the right one)
+    /// @return two new sub-trees as determined by the split point. If the point is 0 or this.size()
+    ///   one tree will be empty (but never null).
     @SuppressWarnings("unchecked")
     @Override
     public Tuple2<ImRrbt<E>, ImRrbt<E>> split(int splitIndex) {
       return (Tuple2<ImRrbt<E>, ImRrbt<E>>) super.split(splitIndex);
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public String indentedStr(int indent) {
       return "RrbTree(size="
@@ -595,7 +583,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
           + ")";
     }
 
-    /** {@inheritDoc} */
+    /// {@inheritDoc}
     @Override
     public String toString() {
       return UnmodIterable.toString("ImRrbt", this);
@@ -605,13 +593,13 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
     private static final ImRrbt EMPTY_IM_RRBT = new ImRrbt<>(emptyArray(), 0, emptyLeaf(), 0);
   }
 
-  /** Returns the empty, immutable RRB-Tree (there is only one) */
+  /// Returns the empty, immutable RRB-Tree (there is only one)
   @SuppressWarnings("unchecked")
   public static <T> ImRrbt<T> empty() {
     return (ImRrbt<T>) ImRrbt.EMPTY_IM_RRBT;
   }
 
-  /** Returns the empty, mutable RRB-Tree (there is only one) */
+  /// Returns the empty, mutable RRB-Tree (there is only one)
   @SuppressWarnings("unchecked")
   public static <T> MutRrbt<T> emptyMutable() {
     return (MutRrbt<T>) empty().mutable();
@@ -619,30 +607,28 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
 
   // ===================================== Instance Methods =====================================
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public abstract RrbTree<E> append(E t);
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public abstract RrbTree<E> appendSome(Fn0<? extends Option<E>> supplier);
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public abstract E get(int i);
 
-  /**
-   * Inserts an item in the RRB tree pushing the current element at that index and all subsequent
-   * elements to the right.
-   *
-   * @param idx the insertion point
-   * @param element the item to insert
-   * @return a new RRB-Tree with the item inserted.
-   */
+  /// Inserts an item in the RRB tree pushing the current element at that index and all subsequent
+  /// elements to the right.
+  ///
+  /// @param idx the insertion point
+  /// @param element the item to insert
+  /// @return a new RRB-Tree with the item inserted.
   @SuppressWarnings("WeakerAccess")
   public abstract RrbTree<E> insert(int idx, E element);
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public abstract UnmodSortedIterator<E> iterator();
 
@@ -677,10 +663,8 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
     [1]: https://infoscience.epfl.ch/record/169879/files/RMTrees.pdf
   */
 
-  /**
-   * Joins the given tree to the right side of this tree (or this to the left side of that one) in
-   * something like O(log n) time.
-   */
+  /// Joins the given tree to the right side of this tree (or this to the left side of that one) in
+  /// something like O(log n) time.
   public RrbTree<E> join(RrbTree<E> that) {
     // We don't want to wonder below if we're inserting leaves or branch-nodes.
     // Also, it leaves the tree cleaner to just smash leaves onto the bigger tree.
@@ -818,40 +802,34 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
     return makeNew(emptyArray(), 0, 0, n, n.size());
   }
 
-  /**
-   * Allows removing duplicated code by letting super-class produce new members of subclass types.
-   */
+  /// Allows removing duplicated code by letting super-class produce new members of subclass types.
   protected abstract RrbTree<E> makeNew(E[] f, int fi, int fl, Node<E> r, int s);
 
-  /** Creates a new empty ("M-T") tree of the appropriate (mutable/immutable) type. */
+  /// Creates a new empty ("M-T") tree of the appropriate (mutable/immutable) type.
   protected abstract RrbTree<E> mt();
 
-  /**
-   * {@inheritDoc} Precat is implemented here because it is a very cheap operation on an RRB-Tree.
-   * It's not implemented on PersistentVector because it is very expensive there.
-   */
+  /// {@inheritDoc} Precat is implemented here because it is a very cheap operation on an RRB-Tree.
+  /// It's not implemented on PersistentVector because it is very expensive there.
   @Override
   public abstract RrbTree<E> precat(@Nullable Iterable<? extends E> es);
 
-  /** Internal method - do not use. */
+  /// Internal method - do not use.
   abstract Node<E> pushFocus();
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public abstract RrbTree<E> replace(int index, E item);
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public abstract int size();
 
-  /**
-   * Divides this RRB-Tree such that every index less-than the given index ends up in the left-hand
-   * tree and the indexed item and all subsequent ones end up in the right-hand tree.
-   *
-   * @param splitIndex the split point (excluded from the left-tree, included in the right one)
-   * @return two new sub-trees as determined by the split point. If the point is 0 or this.size()
-   *     one tree will be empty (but never null).
-   */
+  /// Divides this RRB-Tree such that every index less-than the given index ends up in the left-hand
+  /// tree and the indexed item and all subsequent ones end up in the right-hand tree.
+  ///
+  /// @param splitIndex the split point (excluded from the left-tree, included in the right one)
+  /// @return two new sub-trees as determined by the split point. If the point is 0 or this.size()
+  ///   one tree will be empty (but never null).
   public Tuple2<? extends RrbTree<E>, ? extends RrbTree<E>> split(int splitIndex) {
     if (splitIndex < 1) {
       if (splitIndex == 0) {
@@ -887,10 +865,8 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
         makeNew(rFocus, 0, rFocus.length, right, right.size() + rFocus.length));
   }
 
-  /**
-   * Returns a new RrbTree minus the given item (all items to the right are shifted left one) This
-   * is O(log n).
-   */
+  /// Returns a new RrbTree minus the given item (all items to the right are shifted left one) This
+  /// is O(log n).
   public RrbTree<E> without(int index) {
     if ((index > 0) && (index < size() - 1)) {
       Tuple2<? extends RrbTree<E>, ? extends RrbTree<E>> s1 = split(index);
@@ -919,7 +895,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
 
   // ================================== Standard Object Methods ==================================
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @SuppressWarnings("unchecked")
   @Override
   public boolean equals(@Nullable Object other) {
@@ -937,7 +913,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
         && UnmodSortedIterable.equal(this, UnmodSortedIterable.castFromList(that));
   }
 
-  /** This implementation is correct and compatible with java.util.AbstractList, but O(n). */
+  /// This implementation is correct and compatible with java.util.AbstractList, but O(n).
   @Override
   public int hashCode() {
     int ret = 1;
@@ -950,7 +926,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
     return ret;
   }
 
-  /** {@inheritDoc} */
+  /// {@inheritDoc}
   @Override
   public abstract String indentedStr(int indent);
 
@@ -991,40 +967,38 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
   // ================================ Node private inner classes ================================
 
   protected interface Node<T> extends Indented {
-    /** Returns the immediate child node at the given index. */
+    /// Returns the immediate child node at the given index.
     Node<T> child(int childIdx);
 
-    /** Returns the leftMost (first) or right-most (last) child */
+    /// Returns the leftMost (first) or right-most (last) child
     Node<T> endChild(boolean leftMost);
 
-    /** Adds a node as the first/leftmost or last/rightmost child */
+    /// Adds a node as the first/leftmost or last/rightmost child
     Node<T> addEndChild(boolean leftMost, Node<T> shorter);
 
-    /** Adds kids as leftmost or rightmost of current children */
+    /// Adds kids as leftmost or rightmost of current children
     Node<T> addEndChildren(boolean leftMost, Node<T>[] newKids);
 
-    /** Return the item at the given index */
+    /// Return the item at the given index
     T get(int i);
 
-    /** Returns the maximum depth below this node. Leaf nodes are height 1. */
+    /// Returns the maximum depth below this node. Leaf nodes are height 1.
     int height();
 
-    /** Number of items stored in this node */
+    /// Number of items stored in this node
     int size();
 
-    /** Can this node take the specified number of children? */
+    /// Can this node take the specified number of children?
     boolean thisNodeHasRelaxedCapacity(int numItems);
 
-    /**
-     * Can we put focus at the given index without reshuffling nodes?
-     *
-     * @param index the index we want to insert at
-     * @param size the number of items to insert. Must be {@code size < MAX_NODE_LENGTH}
-     * @return true if we can do so without otherwise adjusting the tree.
-     */
+    /// Can we put focus at the given index without reshuffling nodes?
+    ///
+    /// @param index the index we want to insert at
+    /// @param size the number of items to insert. Must be `size < MAX_NODE_LENGTH`
+    /// @return true if we can do so without otherwise adjusting the tree.
     boolean hasRelaxedCapacity(int index, int size);
 
-    /** Returns the number of immediate children of this node, not all descendants. */
+    /// Returns the number of immediate children of this node, not all descendants.
     int numChildren();
 
     // Because we want to append/insert into the focus as much as possible, we will treat
@@ -1037,17 +1011,15 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
     SplitNode<T> splitAt(int splitIndex);
   }
 
-  /** This class is the return type when splitting a node. */
+  /// This class is the return type when splitting a node.
   protected static class SplitNode<T> extends Tuple4<Node<T>, T[], Node<T>, T[]>
       implements Indented {
-    /**
-     * Constructor.
-     *
-     * @param ln Left-hand whole-node
-     * @param lf Left-focus (leftover items from left node)
-     * @param rn Right-hand whole-node
-     * @param rf Right-focus (leftover items from right node)
-     */
+    /// Constructor.
+    ///
+    /// @param ln Left-hand whole-node
+    /// @param lf Left-focus (leftover items from left node)
+    /// @param rn Right-hand whole-node
+    /// @param rf Right-focus (leftover items from right node)
     SplitNode(Node<T> ln, T[] lf, Node<T> rn, T[] rf) {
       super(ln, lf, rn, rf);
     }
@@ -1115,19 +1087,19 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       throw new UnsupportedOperationException("Don't call this on a leaf");
     }
 
-    /** Returns the leftMost (first) or right-most (last) child */
+    /// Returns the leftMost (first) or right-most (last) child
     @Override
     public Node<T> endChild(boolean leftMost) {
       throw new UnsupportedOperationException("Don't call this on a leaf");
     }
 
-    /** Adds a node as the first/leftmost or last/rightmost child */
+    /// Adds a node as the first/leftmost or last/rightmost child
     @Override
     public Node<T> addEndChild(boolean leftMost, Node<T> shorter) {
       throw new UnsupportedOperationException("Don't call this on a leaf");
     }
 
-    /** Adds kids as leftmost or rightmost of current children */
+    /// Adds kids as leftmost or rightmost of current children
     @Override
     public Node<T> addEndChildren(boolean leftMost, Node<T>[] newKids) {
       throw new UnsupportedOperationException("Don't call this on a leaf");
@@ -1261,19 +1233,19 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return nodes[childIdx];
     }
 
-    /** Returns the leftMost (first) or right-most (last) child */
+    /// Returns the leftMost (first) or right-most (last) child
     @Override
     public Node<T> endChild(boolean leftMost) {
       return nodes[leftMost ? 0 : nodes.length - 1];
     }
 
-    /** Adds a node as the first/leftmost or last/rightmost child */
+    /// Adds a node as the first/leftmost or last/rightmost child
     @Override
     public Node<T> addEndChild(boolean leftMost, Node<T> shorter) {
       return insertInRelaxedAt(cumulativeSizes, nodes, shorter, leftMost ? 0 : nodes.length);
     }
 
-    /** Adds kids as leftmost or rightmost of current children */
+    /// Adds kids as leftmost or rightmost of current children
     @Override
     public Node<T> addEndChildren(boolean leftMost, Node<T>[] newKids) {
       @SuppressWarnings("unchecked")
@@ -1293,12 +1265,10 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return cumulativeSizes[cumulativeSizes.length - 1];
     }
 
-    /**
-     * Converts the index of an item into the index of the sub-node containing that item.
-     *
-     * @param treeIndex The index of the item in the tree
-     * @return The index of the immediate child of this node that the desired node resides in.
-     */
+    /// Converts the index of an item into the index of the sub-node containing that item.
+    ///
+    /// @param treeIndex The index of the item in the tree
+    /// @return The index of the immediate child of this node that the desired node resides in.
     private int subNodeIndex(int treeIndex) {
       // treeSize = cumulativeSizes[cumulativeSizes.length - 1]
       // range of sub-node indices: 0 to cumulativeSizes.length - 1
@@ -1374,13 +1344,11 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       }
     }
 
-    /**
-     * Converts the index of an item into the index to pass to the sub-node containing that item.
-     *
-     * @param index The index of the item in the entire tree
-     * @param subNodeIndex the index into this node's array of sub-nodes.
-     * @return The index to pass to the sub-branch the item resides in
-     */
+    /// Converts the index of an item into the index to pass to the sub-node containing that item.
+    ///
+    /// @param index The index of the item in the entire tree
+    /// @param subNodeIndex the index into this node's array of sub-nodes.
+    /// @return The index to pass to the sub-branch the item resides in
     // Better name might be: nextLevelIndex?  subNodeSubIndex?
     private int subNodeAdjustedIndex(int index, int subNodeIndex) {
       return (subNodeIndex == 0) ? index : index - cumulativeSizes[subNodeIndex - 1];
@@ -1691,16 +1659,14 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return indentedStr(0);
     }
 
-    /**
-     * This asks each node what size it is, then puts the cumulative sizes into a new array. In
-     * theory, it might be faster to figure out what side we added/removed nodes and do some
-     * addition/subtraction (in the amount of the added/removed nodes). But I want to optimize other
-     * things first and be sure everything is correct before experimenting with that. After all, it
-     * might not even be faster!
-     *
-     * @param newNodes the nodes to take sizes from.
-     * @return An array of cumulative sizes of each node in the passed array.
-     */
+    /// This asks each node what size it is, then puts the cumulative sizes into a new array. In
+    /// theory, it might be faster to figure out what side we added/removed nodes and do some
+    /// addition/subtraction (in the amount of the added/removed nodes). But I want to optimize
+    /// other things first and be sure everything is correct before experimenting with that. After
+    /// all, it might not even be faster!
+    ///
+    /// @param newNodes the nodes to take sizes from.
+    /// @return An array of cumulative sizes of each node in the passed array.
     private static int[] makeSizeArray(@SuppressWarnings("rawtypes") Node[] newNodes) {
       int[] newCumSizes = new int[newNodes.length];
       int cumulativeSize = 0;
@@ -1712,17 +1678,15 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
     }
 
     // TODO: Search for more opportunities to use this
-    /**
-     * Replace a node in a relaxed node by recalculating the cumulative sizes and copying all sub
-     * nodes.
-     *
-     * @param is original cumulative sizes
-     * @param ns original nodes
-     * @param newNode replacement node
-     * @param subNodeIndex index to replace in this node's immediate children
-     * @param insertSize the difference in size between the original node and the new node.
-     * @return a new immutable Relaxed node with the immediate child node replaced.
-     */
+    /// Replace a node in a relaxed node by recalculating the cumulative sizes and copying all sub
+    /// nodes.
+    ///
+    /// @param is original cumulative sizes
+    /// @param ns original nodes
+    /// @param newNode replacement node
+    /// @param subNodeIndex index to replace in this node's immediate children
+    /// @param insertSize the difference in size between the original node and the new node.
+    /// @return a new immutable Relaxed node with the immediate child node replaced.
     static <T> Relaxed<T> replaceInRelaxedAt(
         int[] is, Node<T>[] ns, Node<T> newNode, int subNodeIndex, int insertSize) {
       @SuppressWarnings("unchecked")
@@ -1738,16 +1702,14 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return new Relaxed<>(newCumSizes, newNodes);
     }
 
-    /**
-     * Insert a node in a relaxed node by recalculating the cumulative sizes and copying all sub
-     * nodes.
-     *
-     * @param oldCumSizes original cumulative sizes
-     * @param ns original nodes
-     * @param newNode replacement node
-     * @param subNodeIndex index to insert in this node's immediate children
-     * @return a new immutable Relaxed node with the immediate child node inserted.
-     */
+    /// Insert a node in a relaxed node by recalculating the cumulative sizes and copying all sub
+    /// nodes.
+    ///
+    /// @param oldCumSizes original cumulative sizes
+    /// @param ns original nodes
+    /// @param newNode replacement node
+    /// @param subNodeIndex index to insert in this node's immediate children
+    /// @return a new immutable Relaxed node with the immediate child node inserted.
     static <T> Relaxed<T> insertInRelaxedAt(
         int[] oldCumSizes, Node<T>[] ns, Node<T> newNode, int subNodeIndex) {
       @SuppressWarnings("unchecked")
@@ -1773,14 +1735,12 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
       return new Relaxed<>(newCumSizes, newNodes);
     }
 
-    /**
-     * Fixes up nodes on the right-hand side of the split. Might want to explain this better...
-     *
-     * @param origNodes the immediate children of the node we're splitting
-     * @param splitRight the pre-split right node
-     * @param subNodeIndex the index to split children at?
-     * @return a copy of this node with only the right-hand side of the split.
-     */
+    /// Fixes up nodes on the right-hand side of the split. Might want to explain this better...
+    ///
+    /// @param origNodes the immediate children of the node we're splitting
+    /// @param splitRight the pre-split right node
+    /// @param subNodeIndex the index to split children at?
+    /// @return a copy of this node with only the right-hand side of the split.
     @SuppressWarnings("unchecked")
     public static <T> Node<T> fixRight(Node<T>[] origNodes, Node<T> splitRight, int subNodeIndex) {
       Node<T> right;
@@ -1825,7 +1785,7 @@ public abstract class RrbTree<E> implements BaseList<E>, Indented {
 
   // =================================== Tree-walking Iterator ==================================
 
-  /** Holds a node and the index of the child node we are currently iterating in. */
+  /// Holds a node and the index of the child node we are currently iterating in.
   private static final class IdxNode<E> {
     int idx = 0;
     final Node<E> node;

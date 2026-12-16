@@ -29,44 +29,18 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.Version;
 import org.pkl.core.util.ErrorMessages;
 
-/**
- * Parser for JSON.
- *
- * <p>JSON types are parsed into the following Java types:
- *
- * <table>
- *   <thead>
- *     <td>JSON type</td>
- *     <td>Java type</td>
- *   </thead>
- *   <tbody>
- *     <tr>
- *       <td>object</td>
- *       <td>{@link JsObject}</td>
- *     </tr>
- *     <tr>
- *       <td>array</td>
- *       <td>{@link JsArray}</td>
- *     </tr>
- *     <tr>
- *       <td>number</td>
- *       <td>{@link Integer} or {@link Double}</td>
- *     </tr>
- *     <tr>
- *       <td>boolean</td>
- *       <td>{@link Boolean}</td>
- *     </tr>
- *     <tr>
- *       <td>null</td>
- *       <td>{@code null}</td>
- *     </tr>
- *     <tr>
- *       <td>string</td>
- *       <td>{@link String}</td>
- *     </tr>
- *   </tbody>
- * </table>
- */
+/// Parser for JSON.
+///
+/// JSON types are parsed into the following Java types:
+///
+/// | JSON type | Java type             |
+/// | --------- | --------------------- |
+/// | object    | [JsObject]            |
+/// | array     | [JsArray]             |
+/// | number    | [Integer] or [Double] |
+/// | boolean   | [Boolean]             |
+/// | null      | `null`                |
+/// | string    | [String]              |
 @SuppressWarnings("unused")
 public final class Json {
   @FunctionalInterface
@@ -74,7 +48,7 @@ public final class Json {
     R apply(Object arg) throws Exception;
   }
 
-  /** Parses {@code input}, expecting it to be a JSON object. */
+  /// Parses `input`, expecting it to be a JSON object.
   public static JsObject parseObject(String input) throws JsonParseException {
     var handler = new Handler();
     var parser = new JsonParser(handler);

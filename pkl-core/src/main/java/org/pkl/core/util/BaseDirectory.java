@@ -24,14 +24,12 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Utility library for accessing files in base directories.
- *
- * <p>On macOS and Linux, follows the XDG base directory specification.
- *
- * <p>On Windows, follows {@code $APPDATA} and {@code $LOCALAPPDATA} conventions, but can be
- * overridden by {@code XDG} style env vars.
- */
+/// Utility library for accessing files in base directories.
+///
+/// On macOS and Linux, follows the XDG base directory specification.
+///
+/// On Windows, follows `$APPDATA` and `$LOCALAPPDATA` conventions, but can be overridden by `XDG`
+/// style env vars.
 class BaseDirectory {
   private final String xdgHomeEnvVar;
   private final @Nullable String xdgDirsEnvVar;
@@ -59,12 +57,12 @@ class BaseDirectory {
     return getHome(System.getenv(), IoUtils.isWindows());
   }
 
-  /** Returns the first file within the search hierarchy that exists. */
+  /// Returns the first file within the search hierarchy that exists.
   @Nullable Path firstMatchingPath(String subpath, Predicate<Path> predicate) {
     return firstMatchingPath(subpath, System.getenv(), IoUtils.isWindows(), predicate);
   }
 
-  /** Returns the subpath within the {@code home} of this base directory type. */
+  /// Returns the subpath within the `home` of this base directory type.
   @Nullable Path resolveHome(String subpath) {
     var homeDir = getHome(System.getenv(), IoUtils.isWindows());
     if (homeDir != null) {

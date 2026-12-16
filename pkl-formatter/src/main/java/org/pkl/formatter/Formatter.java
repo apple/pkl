@@ -25,11 +25,9 @@ import org.pkl.parser.GenericParserError;
 import org.pkl.parser.syntax.generic.Node;
 import org.pkl.parser.util.ErrorMessages;
 
-/**
- * A formatter for Pkl files that applies canonical formatting rules.
- *
- * @see GrammarVersion
- */
+/// A formatter for Pkl files that applies canonical formatting rules.
+///
+/// @see GrammarVersion
 public class Formatter {
 
   private final GrammarVersion grammarVersion;
@@ -42,68 +40,57 @@ public class Formatter {
     this(GrammarVersion.latest());
   }
 
-  /**
-   * Formats a Pkl file from the given file path.
-   *
-   * @param path the path to the Pkl file to format
-   * @param grammarVersion grammar compatibility version
-   * @return the formatted Pkl source code as a string
-   * @throws java.io.IOException if the file cannot be read
-   * @deprecated use {@code format(Files.readString(path))} instead
-   */
+  /// Formats a Pkl file from the given file path.
+  ///
+  /// @param path the path to the Pkl file to format
+  /// @param grammarVersion grammar compatibility version
+  /// @return the formatted Pkl source code as a string
+  /// @throws java.io.IOException if the file cannot be read
+  /// @deprecated use `format(Files.readString(path))` instead
   @Deprecated
   public String format(Path path, GrammarVersion grammarVersion) throws IOException {
     return new Formatter(grammarVersion).format(Files.readString(path));
   }
 
-  /**
-   * Formats a Pkl file from the given file path.
-   *
-   * @param path the path to the Pkl file to format
-   * @return the formatted Pkl source code as a string
-   * @throws java.io.IOException if the file cannot be read
-   * @deprecated use {@code format(Files.readString(path))} instead
-   */
+  /// Formats a Pkl file from the given file path.
+  ///
+  /// @param path the path to the Pkl file to format
+  /// @return the formatted Pkl source code as a string
+  /// @throws java.io.IOException if the file cannot be read
+  /// @deprecated use `format(Files.readString(path))` instead
   @Deprecated
   public String format(Path path) throws IOException {
     return format(path, GrammarVersion.latest());
   }
 
-  /**
-   * Formats the given Pkl source code text.
-   *
-   * @param text the Pkl source code to format
-   * @param grammarVersion grammar compatibility version
-   * @return the formatted Pkl source code as a string
-   * @deprecated use {@code new Formatter(grammarVersion).format(text)} instead
-   */
+  /// Formats the given Pkl source code text.
+  ///
+  /// @param text the Pkl source code to format
+  /// @param grammarVersion grammar compatibility version
+  /// @return the formatted Pkl source code as a string
+  /// @deprecated use `new Formatter(grammarVersion).format(text)` instead
   @Deprecated
   public String format(String text, GrammarVersion grammarVersion) {
     return new Formatter(grammarVersion).format(text);
   }
 
-  /**
-   * Formats the given Pkl source code text.
-   *
-   * @param text the Pkl source code to format
-   * @return the formatted Pkl source code as a string
-   */
+  /// Formats the given Pkl source code text.
+  ///
+  /// @param text the Pkl source code to format
+  /// @return the formatted Pkl source code as a string
   public String format(String text) {
     var sb = new StringBuilder();
     format(text, sb);
     return sb.toString();
   }
 
-  /**
-   * Formats the given Pkl source code text.
-   *
-   * <p>It is the caller's responsibility to close {@code input}, and, if applicable, {@code
-   * output}.
-   *
-   * @param input the Pkl source code to format
-   * @param output the formatted Pkl source code
-   * @throws IOException if an I/O error occurs during reading or writing
-   */
+  /// Formats the given Pkl source code text.
+  ///
+  /// It is the caller's responsibility to close `input`, and, if applicable, `output`.
+  ///
+  /// @param input the Pkl source code to format
+  /// @param output the formatted Pkl source code
+  /// @throws IOException if an I/O error occurs during reading or writing
   public void format(Reader input, Appendable output) throws IOException {
     var sb = new StringBuilder();
     var buf = new char[8192];
@@ -114,33 +101,29 @@ public class Formatter {
     format(sb.toString(), output);
   }
 
-  /**
-   * Format the given Pkl AST as text.
-   *
-   * <p>The AST terminal nodes should have their text property set before calling format, as this
-   * method does not have access to the original source.
-   *
-   * @param ast the Pkl module node to format
-   * @return the formatted Pkl source code
-   */
+  /// Format the given Pkl AST as text.
+  ///
+  /// The AST terminal nodes should have their text property set before calling format, as this
+  /// method does not have access to the original source.
+  ///
+  /// @param ast the Pkl module node to format
+  /// @return the formatted Pkl source code
   public String format(Node ast) {
     var output = new StringBuilder();
     format(ast, output);
     return output.toString();
   }
 
-  /**
-   * Formats the given Pkl AST as text.
-   *
-   * <p>The AST terminal nodes should have their text property set before calling format, as this
-   * method does not have access to the original source.
-   *
-   * <p>It is the caller's responsibility to close {@code output}, if applicable.
-   *
-   * @param ast the Pkl module node to format
-   * @param output the formatted Pkl source code
-   * @throws java.io.UncheckedIOException if an I/O error occurs during writing
-   */
+  /// Formats the given Pkl AST as text.
+  ///
+  /// The AST terminal nodes should have their text property set before calling format, as this
+  /// method does not have access to the original source.
+  ///
+  /// It is the caller's responsibility to close `output`, if applicable.
+  ///
+  /// @param ast the Pkl module node to format
+  /// @param output the formatted Pkl source code
+  /// @throws java.io.UncheckedIOException if an I/O error occurs during writing
   public void format(Node ast, Appendable output) {
     generate(new Builder("", grammarVersion).format(ast), output);
   }

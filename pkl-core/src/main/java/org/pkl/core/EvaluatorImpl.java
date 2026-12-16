@@ -107,48 +107,46 @@ public final class EvaluatorImpl implements Evaluator {
       this.projectFileUri = null;
     }
     polyglotContext =
-        VmUtils.createContext(
-            () -> {
-              VmContext vmContext = VmContext.get(null);
-              vmContext.initialize(
-                  new VmContext.Holder(
-                      transformer,
-                      manager,
-                      httpClient,
-                      moduleResolver,
-                      new ResourceManager(manager, readers),
-                      this.logger,
-                      environmentVariables,
-                      externalProperties,
-                      moduleCacheDir,
-                      outputFormat,
-                      packageResolver,
-                      projectDependencies == null
-                          ? null
-                          : new ProjectDependenciesManager(
-                              projectDependencies, moduleResolver, securityManager),
-                      traceMode,
-                      powerAssertions));
-            });
+        VmUtils.createContext(() -> {
+          VmContext vmContext = VmContext.get(null);
+          vmContext.initialize(
+              new VmContext.Holder(
+                  transformer,
+                  manager,
+                  httpClient,
+                  moduleResolver,
+                  new ResourceManager(manager, readers),
+                  this.logger,
+                  environmentVariables,
+                  externalProperties,
+                  moduleCacheDir,
+                  outputFormat,
+                  packageResolver,
+                  projectDependencies == null
+                      ? null
+                      : new ProjectDependenciesManager(
+                          projectDependencies, moduleResolver, securityManager),
+                  traceMode,
+                  powerAssertions));
+        });
     this.timeout = timeout;
     // NOTE: would probably make sense to share executor between evaluators
     // (blocked on https://github.com/oracle/graal/issues/1230)
     timeoutExecutor =
         timeout == null
             ? null
-            : Executors.newSingleThreadScheduledExecutor(
-                runnable -> {
-                  Thread t = new Thread(runnable, "Pkl Timeout Scheduler");
-                  t.setDaemon(true);
-                  return t;
-                });
+            : Executors.newSingleThreadScheduledExecutor(runnable -> {
+              Thread t = new Thread(runnable, "Pkl Timeout Scheduler");
+              t.setDaemon(true);
+              return t;
+            });
   }
 
   @Override
   public PModule evaluate(ModuleSource moduleSource) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           module.force(false);
           return (PModule) module.export();
         });
@@ -158,7 +156,7 @@ public final class EvaluatorImpl implements Evaluator {
   public String evaluateOutputText(ModuleSource moduleSource) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var output = VmUtils.readModuleOutput(module);
           return VmUtils.readTextProperty(output);
         });
@@ -167,7 +165,7 @@ public final class EvaluatorImpl implements Evaluator {
   public byte[] evaluateOutputBytes(ModuleSource moduleSource) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var output = VmUtils.readModuleOutput(module);
           var vmBytes = VmUtils.readBytesProperty(output);
           return vmBytes.export();
@@ -178,7 +176,7 @@ public final class EvaluatorImpl implements Evaluator {
   public Object evaluateOutputValue(ModuleSource moduleSource) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var output = VmUtils.readModuleOutput(module);
           var value = VmUtils.readMember(output, Identifier.VALUE);
           if (value instanceof VmValue vmValue) {
@@ -193,11 +191,11 @@ public final class EvaluatorImpl implements Evaluator {
   public Map<String, FileOutput> evaluateOutputFiles(ModuleSource moduleSource) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var output = VmUtils.readModuleOutput(module);
           return VmUtils.readFilesProperty(
               output,
-              (fileOutput) -> new FileOutputImpl(this, fileOutput),
+              fileOutput -> new FileOutputImpl(this, fileOutput),
               IndirectCallNode.getUncached());
         });
   }
@@ -213,7 +211,7 @@ public final class EvaluatorImpl implements Evaluator {
       default ->
           doEvaluate(
               moduleSource,
-              (module) -> {
+              module -> {
                 var expressionResult =
                     VmUtils.evaluateExpression(module, expression, securityManager, moduleResolver);
                 if (expressionResult instanceof VmValue value) {
@@ -237,7 +235,7 @@ public final class EvaluatorImpl implements Evaluator {
   public byte[] evaluateExpressionPklBinary(ModuleSource moduleSource, String expression) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var expressionResult =
               switch (expression) {
                 case "module" -> module;
@@ -265,7 +263,7 @@ public final class EvaluatorImpl implements Evaluator {
     }
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var expressionResult =
               VmUtils.evaluateExpression(module, expression, securityManager, moduleResolver);
           var toStringNode =
@@ -278,14 +276,14 @@ public final class EvaluatorImpl implements Evaluator {
 
   @Override
   public ModuleSchema evaluateSchema(ModuleSource moduleSource) {
-    return doEvaluate(moduleSource, (module) -> module.getModuleInfo().getModuleSchema(module));
+    return doEvaluate(moduleSource, module -> module.getModuleInfo().getModuleSchema(module));
   }
 
   @Override
   public TestResults evaluateTest(ModuleSource moduleSource, boolean overwrite) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var testRunner = new TestRunner(logger, frameTransformer, overwrite, color);
           return testRunner.run(module);
         });
@@ -299,7 +297,7 @@ public final class EvaluatorImpl implements Evaluator {
       Consumer<CommandSpec> run) {
     doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var commandRunner =
               new CommandSpecParser(
                   moduleResolver,
@@ -308,7 +306,7 @@ public final class EvaluatorImpl implements Evaluator {
                   color,
                   reservedFlagNames,
                   reservedFlagShortNames,
-                  (fileOutput) -> new FileOutputImpl(this, fileOutput));
+                  fileOutput -> new FileOutputImpl(this, fileOutput));
           run.accept(commandRunner.parse(module));
           return true; // return value is not used; returning null would violate nullness
         });
@@ -319,7 +317,7 @@ public final class EvaluatorImpl implements Evaluator {
   public <T> T evaluateOutputValueAs(ModuleSource moduleSource, PClassInfo<T> classInfo) {
     return doEvaluate(
         moduleSource,
-        (module) -> {
+        module -> {
           var output = VmUtils.readModuleOutput(module);
           var value = VmUtils.readMember(output, Identifier.VALUE);
           var valueClassInfo = VmUtils.getClass(value).getPClassInfo();
@@ -437,7 +435,7 @@ public final class EvaluatorImpl implements Evaluator {
     return evalResult;
   }
 
-  /** Resolve dependency notation URIs (e.g. `@foo/bar.pkl`) to its resolved absolute URI. */
+  /// Resolve dependency notation URIs (e.g. `@foo/bar.pkl`) to its resolved absolute URI.
   private ModuleSource normalizeModuleSource(ModuleSource moduleSource) {
     if (moduleSource.getContents() != null
         || moduleSource.getUri().isAbsolute()
@@ -465,12 +463,11 @@ public final class EvaluatorImpl implements Evaluator {
   }
 
   private <T> T doEvaluate(ModuleSource moduleSource, Function<VmTyped, T> doEvaluate) {
-    return doEvaluate(
-        () -> {
-          var moduleKey = moduleResolver.resolve(normalizeModuleSource(moduleSource));
-          var module = VmLanguage.get(null).loadModule(moduleKey);
-          return doEvaluate.apply(module);
-        });
+    return doEvaluate(() -> {
+      var moduleKey = moduleResolver.resolve(normalizeModuleSource(moduleSource));
+      var module = VmLanguage.get(null).loadModule(moduleKey);
+      return doEvaluate.apply(module);
+    });
   }
 
   private void handleTimeout(@Nullable TimeoutTask timeoutTask) {
@@ -540,7 +537,7 @@ public final class EvaluatorImpl implements Evaluator {
       close();
     }
 
-    /** Returns `true` if this task was successfully cancelled before it had started. */
+    /// Returns `true` if this task was successfully cancelled before it had started.
     public synchronized boolean cancel() {
       if (started) return false;
 

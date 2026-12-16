@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,10 +20,8 @@ import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.VmObjectLike;
 import org.pkl.core.runtime.VmUtils;
 
-/**
- * Delegates to the equally named member of the object stored in extra storage. If no such member
- * exists, delegates to its own parent member.
- */
+/// Delegates to the equally named member of the object stored in extra storage. If no such member
+/// exists, delegates to its own parent member.
 public final class DelegateToExtraStorageObjOrParentNode extends ExpressionNode {
   @Override
   public Object executeGeneric(VirtualFrame frame) {

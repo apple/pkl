@@ -77,12 +77,10 @@ public abstract class ModulesTask extends BasePklTask {
     return getParsedSourceModules().map(it -> it.second);
   }
 
-  /**
-   * Returns the sourceModules property as a list of URIs.
-   *
-   * <p>This method ensures that the order of source modules in the sourceModules property is
-   * preserved all the way to the CLI API invocation.
-   */
+  /// Returns the sourceModules property as a list of URIs.
+  ///
+  /// This method ensures that the order of source modules in the sourceModules property is
+  /// preserved all the way to the CLI API invocation.
   @Internal
   @Override
   protected List<URI> getSourceModulesAsUris() {
@@ -110,12 +108,10 @@ public abstract class ModulesTask extends BasePklTask {
   @Optional
   public abstract Property<Boolean> getNoProject();
 
-  /**
-   * A source module can be either a file or a URI. Files can be tracked, so this method splits a
-   * collection of module notations (which can be strings, URIs, URLs, Files or Paths) into a list
-   * of files (for content-based tracking) and URIs (for simple value-based tracking). These lists
-   * are then exposed as separate read-only properties to make Gradle track them as proper inputs.
-   */
+  /// A source module can be either a file or a URI. Files can be tracked, so this method splits a
+  /// collection of module notations (which can be strings, URIs, URLs, Files or Paths) into a list
+  /// of files (for content-based tracking) and URIs (for simple value-based tracking). These lists
+  /// are then exposed as separate read-only properties to make Gradle track them as proper inputs.
   private Pair<List<File>, List<URI>> splitFilesAndUris(List<Object> modules) {
     var files = new ArrayList<File>();
     var uris = new ArrayList<URI>();

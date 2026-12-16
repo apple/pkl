@@ -23,29 +23,24 @@ import java.util.Map;
 import java.util.function.IntPredicate;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A parser for <a href="https://www.rfc-editor.org/rfc/rfc3986">RFC 3986</a> URI references.
- *
- * <p>Both shapes of {@code URI-reference} (section 4.1) are accepted: a {@code URI}, which states a
- * scheme, and a {@code relative-ref}, which does not.
- *
- * <p>Reference resolution is not part of parsing; see {@link #resolve}.
- *
- * <p>An IPv6 address may carry the zone identifier of <a
- * href="https://www.rfc-editor.org/rfc/rfc6874">RFC 6874</a>, as in {@code [fe80::1%25eth0]}..
- */
+/// A parser for [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) URI references.
+///
+/// Both shapes of `URI-reference` (section 4.1) are accepted: a `URI`, which states a scheme, and a
+/// `relative-ref`, which does not.
+///
+/// Reference resolution is not part of parsing; see [#resolve].
+///
+/// An IPv6 address may carry the zone identifier of [RFC
+/// 6874](https://www.rfc-editor.org/rfc/rfc6874), as in `[fe80::1%25eth0]`..
 @SuppressWarnings("JavadocLinkAsPlainText")
 public final class UrlParser {
   private UrlParser() {}
 
-  /**
-   * The components of a URI reference, each percent-encoded, so that it holds nothing that cannot
-   * appear literally in it.
-   *
-   * <p>{@code scheme} is {@code null} for a relative reference. {@code host} is {@code null} when
-   * the reference has no authority. {@code userInfo} and {@code port} are only ever set alongside a
-   * host.
-   */
+  /// The components of a URI reference, each percent-encoded, so that it holds nothing that cannot
+  /// appear literally in it.
+  ///
+  /// `scheme` is `null` for a relative reference. `host` is `null` when the reference has no
+  /// authority. `userInfo` and `port` are only ever set alongside a host.
   public record Parsed(
       @Nullable String scheme,
       @Nullable String userInfo,
@@ -55,7 +50,7 @@ public final class UrlParser {
       @Nullable String query,
       @Nullable String fragment) {
 
-    /** Serializes these components (section 5.3). */
+    /// Serializes these components (section 5.3).
     @TruffleBoundary
     public String serialize() {
       var sb = new StringBuilder();
@@ -80,7 +75,7 @@ public final class UrlParser {
     }
   }
 
-  /** Serializes an authority (section 3.2) from its percent-encoded components. */
+  /// Serializes an authority (section 3.2) from its percent-encoded components.
   @TruffleBoundary
   static String serializeAuthority(@Nullable String userInfo, String host, @Nullable String port) {
     var sb = new StringBuilder();
@@ -96,7 +91,7 @@ public final class UrlParser {
 
   // Parsing (https://www.rfc-editor.org/rfc/rfc3986#section-3)
 
-  /** The outcome of parsing. */
+  /// The outcome of parsing.
   sealed interface Result {
     record Success(Parsed url) implements Result {}
 
@@ -107,10 +102,8 @@ public final class UrlParser {
     return component == null ? null : PercentEncoder.encode(component, allowed);
   }
 
-  /**
-   * Parses {@code input} as a URI reference, percent-encoding whatever its components cannot hold
-   * literally.
-   */
+  /// Parses `input` as a URI reference, percent-encoding whatever its components cannot hold
+  /// literally.
   static Result parse(String input) {
     return parseAsWritten(input, true);
   }
@@ -224,15 +217,13 @@ public final class UrlParser {
 
   // Reference resolution (https://www.rfc-editor.org/rfc/rfc3986#section-5.2.2)
 
-  /**
-   * Resolves {@code ref} against {@code base}.
-   *
-   * <p>This is the strict form of the transform, which never reinterprets a reference that repeats
-   * the base's scheme as a relative one.
-   *
-   * <p>{@code base} is expected to state a scheme, as section 5.1 requires. Resolving against one
-   * that does not is not defined, and would only produce another relative reference.
-   */
+  /// Resolves `ref` against `base`.
+  ///
+  /// This is the strict form of the transform, which never reinterprets a reference that repeats
+  /// the base's scheme as a relative one.
+  ///
+  /// `base` is expected to state a scheme, as section 5.1 requires. Resolving against one that does
+  /// not is not defined, and would only produce another relative reference.
   public static Parsed resolve(Parsed base, Parsed ref) {
     if (ref.scheme() != null) {
       return new Parsed(
@@ -270,7 +261,7 @@ public final class UrlParser {
         base.scheme(), base.userInfo(), base.host(), base.port(), path, query, ref.fragment());
   }
 
-  /** https://www.rfc-editor.org/rfc/rfc3986#section-5.2.3 */
+  /// https://www.rfc-editor.org/rfc/rfc3986#section-5.2.3
   private static String merge(Parsed base, String path) {
     if (base.host() != null && base.path().isEmpty()) {
       return "/" + path;
@@ -284,7 +275,7 @@ public final class UrlParser {
     return !hasAuthority && result.startsWith("//") ? "/." + result : result;
   }
 
-  /** https://www.rfc-editor.org/rfc/rfc3986#section-5.2.4 */
+  /// https://www.rfc-editor.org/rfc/rfc3986#section-5.2.4
   static String removeDotSegments(String path) {
     var out = new StringBuilder(path.length());
     var length = path.length();
@@ -330,7 +321,7 @@ public final class UrlParser {
 
   // Derived views
 
-  /** The percent-decoded segments of {@code path}. */
+  /// The percent-decoded segments of `path`.
   @TruffleBoundary
   public static List<String> segments(String path) {
     if (path.isEmpty()) {
@@ -349,13 +340,11 @@ public final class UrlParser {
     }
   }
 
-  /**
-   * The percent-decoded parameters of {@code query}, which is read as {@code
-   * application/x-www-form-urlencoded}.
-   *
-   * <p>A name that repeats collects the values of all its occurrences, in the order they are
-   * written. A parameter that states no {@code =} holds no value, and contributes nothing.
-   */
+  /// The percent-decoded parameters of `query`, which is read as
+  /// `application/x-www-form-urlencoded`.
+  ///
+  /// A name that repeats collects the values of all its occurrences, in the order they are written.
+  /// A parameter that states no `=` holds no value, and contributes nothing.
   static Map<String, List<String>> queryParameters(String query) {
     if (query.isEmpty()) {
       return Map.of();
@@ -379,24 +368,20 @@ public final class UrlParser {
     return parameters;
   }
 
-  /**
-   * Whether {@code left} and {@code right} identify the same resource
-   * (https://www.rfc-editor.org/rfc/rfc3986#section-6).
-   *
-   * <p>Both are put through the syntax-based normalization of section 6.2.2 first, so that two ways
-   * of writing the same URL compare equal. A default port is kept.
-   */
+  /// Whether `left` and `right` identify the same resource
+  /// (https://www.rfc-editor.org/rfc/rfc3986#section-6).
+  ///
+  /// Both are put through the syntax-based normalization of section 6.2.2 first, so that two ways
+  /// of writing the same URL compare equal. A default port is kept.
   @TruffleBoundary
   public static boolean isEquivalent(Parsed left, Parsed right) {
     return normalize(left).equals(normalize(right));
   }
 
-  /**
-   * The syntax-based normalization of {@code url}
-   * (https://www.rfc-editor.org/rfc/rfc3986#section-6.2.2).
-   *
-   * <p>Nothing that would take knowing the scheme is normalized, so a default port is kept.
-   */
+  /// The syntax-based normalization of `url`
+  /// (https://www.rfc-editor.org/rfc/rfc3986#section-6.2.2).
+  ///
+  /// Nothing that would take knowing the scheme is normalized, so a default port is kept.
   @TruffleBoundary
   public static Parsed normalize(Parsed url) {
     return new Parsed(
@@ -450,10 +435,8 @@ public final class UrlParser {
     return null;
   }
 
-  /**
-   * Whether {@code input} is already percent-encoded for a component that holds {@code allowed}
-   * literally: it holds nothing else, and every {@code %} begins a percent-encoded octet.
-   */
+  /// Whether `input` is already percent-encoded for a component that holds `allowed` literally: it
+  /// holds nothing else, and every `%` begins a percent-encoded octet.
   private static boolean isEncodedComponent(String input, IntPredicate allowed) {
     return PercentEncoder.isEncoded(input, allowed) && percentEncodingFailure(input) == null;
   }
@@ -461,30 +444,26 @@ public final class UrlParser {
   // The checks below are stricter than parsing, which encodes whatever a component cannot hold
   // literally: each of them only accepts a component that is already encoded.
 
-  /** Whether {@code input} is a percent-encoded {@code userinfo}. */
+  /// Whether `input` is a percent-encoded `userinfo`.
   public static boolean isValidUserInfo(String input) {
     return isEncodedComponent(input, PercentEncoder.USERINFO);
   }
 
-  /** Whether {@code input} is a percent-encoded {@code query} or {@code fragment}. */
+  /// Whether `input` is a percent-encoded `query` or `fragment`.
   public static boolean isValidQueryOrFragment(String input) {
     return isEncodedComponent(input, PercentEncoder.QUERY_OR_FRAGMENT);
   }
 
-  /**
-   * Whether {@code input} is an absolute URL that is already written the way RFC 3986 spells one
-   * out. Backs {@code String.isValidUrl}.
-   *
-   * <p>This is stricter than {@link #parse}, which is lenient in the two ways text taken from the
-   * outside world usually needs it to be:
-   *
-   * <ul>
-   *   <li>a relative reference, such as {@code ./foo}, parses but is not a URL
-   *   <li>nothing is encoded here, so a character that its component cannot hold literally has to
-   *       already be percent-encoded: {@code http://example.com/some path} is not a URL, but {@code
-   *       http://example.com/some%20path} is
-   * </ul>
-   */
+  /// Whether `input` is an absolute URL that is already written the way RFC 3986 spells one out.
+  /// Backs `String.isValidUrl`.
+  ///
+  /// This is stricter than [#parse], which is lenient in the two ways text taken from the outside
+  /// world usually needs it to be:
+  ///
+  /// - a relative reference, such as `./foo`, parses but is not a URL
+  /// - nothing is encoded here, so a character that its component cannot hold literally has to
+  ///   already be percent-encoded: `http://example.com/some path` is not a URL, but
+  ///   `http://example.com/some%20path` is
   public static boolean isValidUrl(String input) {
     if (!(parseAsWritten(input, false) instanceof Result.Success success)) {
       return false;
@@ -498,7 +477,7 @@ public final class UrlParser {
         && (parsed.fragment() == null || isValidQueryOrFragment(parsed.fragment()));
   }
 
-  /** Whether {@code input} is a scheme. Unlike parsing, the trailing {@code :} is not accepted. */
+  /// Whether `input` is a scheme. Unlike parsing, the trailing `:` is not accepted.
   public static boolean isValidScheme(String input) {
     if (input.isEmpty() || !PercentEncoder.isAlpha(input.charAt(0))) {
       return false;
@@ -571,10 +550,8 @@ public final class UrlParser {
     return percentEncodingFailure(host);
   }
 
-  /**
-   * What {@code host} is: {@code "ipv6"} or {@code "ipvFuture"} for an IP literal, {@code "ipv4"}
-   * for an {@code IPv4address}, and {@code "name"} for any other, registered, name (section 3.2.2).
-   */
+  /// What `host` is: `"ipv6"` or `"ipvFuture"` for an IP literal, `"ipv4"` for an `IPv4address`,
+  /// and `"name"` for any other, registered, name (section 3.2.2).
   public static String hostKind(String host) {
     if (isIpLiteral(host)) {
       var c = host.charAt(1);
@@ -583,10 +560,8 @@ public final class UrlParser {
     return isIpv4Address(host) ? "ipv4" : "name";
   }
 
-  /**
-   * The percent-decoded zone identifier of {@code host}, or {@code null} if it is not an IPv6
-   * address that states one.
-   */
+  /// The percent-decoded zone identifier of `host`, or `null` if it is not an IPv6 address that
+  /// states one.
   @TruffleBoundary
   public static @Nullable String zoneId(String host) {
     if (!isIpLiteral(host)) {
@@ -597,17 +572,15 @@ public final class UrlParser {
     return zone < 0 ? null : PercentEncoder.decode(host.substring(zone + 3, host.length() - 1));
   }
 
-  /** Whether {@code host} is a percent-encoded {@code host}. */
+  /// Whether `host` is a percent-encoded `host`.
   public static boolean isValidHost(String host) {
     return hostFailure(host) == null
         && (isIpLiteral(host) || PercentEncoder.isEncoded(host, PercentEncoder.REG_NAME));
   }
 
-  /**
-   * Whether {@code address} is an {@code IPv6address}: eight 16-bit pieces, the last two of which
-   * may be written as an {@code IPv4address}, and a single {@code "::"} that stands for one or more
-   * pieces of zeros (section 3.2.2).
-   */
+  /// Whether `address` is an `IPv6address`: eight 16-bit pieces, the last two of which may be
+  /// written as an `IPv4address`, and a single `"::"` that stands for one or more pieces of zeros
+  /// (section 3.2.2).
   private static boolean isIpv6Address(String address) {
     var elision = address.indexOf("::");
     if (elision < 0) {
@@ -655,7 +628,7 @@ public final class UrlParser {
     return true;
   }
 
-  /** IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet */
+  /// IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet
   @TruffleBoundary
   private static boolean isIpv4Address(String input) {
     var octets = 0;
@@ -674,7 +647,7 @@ public final class UrlParser {
     }
   }
 
-  /** A decimal number between 0 and 255, with no leading zeros. */
+  /// A decimal number between 0 and 255, with no leading zeros.
   private static boolean isDecOctet(String input, int start, int end) {
     var length = end - start;
     if (length < 1 || length > 3 || (length > 1 && input.charAt(start) == '0')) {
@@ -691,7 +664,7 @@ public final class UrlParser {
     return value <= 255;
   }
 
-  /** Whether {@code zoneId} is a {@code ZoneID}: {@code 1*( unreserved / pct-encoded )}. */
+  /// Whether `zoneId` is a `ZoneID`: `1*( unreserved / pct-encoded )`.
   private static boolean isZoneId(String zoneId) {
     if (zoneId.isEmpty()) {
       return false;
@@ -712,7 +685,7 @@ public final class UrlParser {
     return true;
   }
 
-  /** IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" ) */
+  /// IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
   private static boolean isIpvFuture(String address) {
     var dot = address.indexOf('.');
     if (dot < 2 || dot == address.length() - 1) {
@@ -757,10 +730,8 @@ public final class UrlParser {
     return null;
   }
 
-  /**
-   * Whether {@code path} is percent-encoded, and can sit next to a scheme and an authority, or next
-   * to no scheme and no authority, as {@code hasScheme} and {@code hasAuthority} say.
-   */
+  /// Whether `path` is percent-encoded, and can sit next to a scheme and an authority, or next to
+  /// no scheme and no authority, as `hasScheme` and `hasAuthority` say.
   public static boolean isValidPath(String path, boolean hasScheme, boolean hasAuthority) {
     return pathFailure(path, hasScheme, hasAuthority) == null
         && PercentEncoder.isEncoded(path, PercentEncoder.PATH);
@@ -770,7 +741,7 @@ public final class UrlParser {
     return host.startsWith("[") && host.endsWith("]");
   }
 
-  /** Whether the first segment of {@code path} holds a {@code ":"}. */
+  /// Whether the first segment of `path` holds a `":"`.
   private static boolean startsWithColonSegment(String path) {
     var colon = path.indexOf(':');
     if (colon < 0) {
@@ -780,10 +751,8 @@ public final class UrlParser {
     return slash < 0 || colon < slash;
   }
 
-  /**
-   * The index of the {@code ":"} that separates the host from the port in {@code hostAndPort}, or
-   * {@code -1} if it states no port.
-   */
+  /// The index of the `":"` that separates the host from the port in `hostAndPort`, or `-1` if it
+  /// states no port.
   private static int portSeparator(String hostAndPort) {
     if (hostAndPort.startsWith("[")) {
       var close = hostAndPort.indexOf(']');
@@ -797,10 +766,8 @@ public final class UrlParser {
     return hostAndPort.lastIndexOf(':');
   }
 
-  /**
-   * Whether {@code input} is a {@code port}: {@code *DIGIT}, so it may be empty, and its leading
-   * zeros are part of it.
-   */
+  /// Whether `input` is a `port`: `*DIGIT`, so it may be empty, and its leading zeros are part of
+  /// it.
   private static boolean isPort(String input) {
     for (var i = 0; i < input.length(); i++) {
       if (!PercentEncoder.isDigit(input.charAt(i))) {
@@ -818,7 +785,7 @@ public final class UrlParser {
         || c == '.';
   }
 
-  /** The gen-delims that end an authority and start the component after it. */
+  /// The gen-delims that end an authority and start the component after it.
   private static boolean isAuthorityTerminator(int c) {
     return c == '/' || c == '?' || c == '#';
   }
@@ -832,7 +799,7 @@ public final class UrlParser {
     return out.toString();
   }
 
-  /** Lowercases {@code input}, leaving the hex digits of its percent-encoded octets as written. */
+  /// Lowercases `input`, leaving the hex digits of its percent-encoded octets as written.
   private static String toLowerAsciiOutsideOctets(String input) {
     var out = new StringBuilder(input.length());
     for (var i = 0; i < input.length(); i++) {

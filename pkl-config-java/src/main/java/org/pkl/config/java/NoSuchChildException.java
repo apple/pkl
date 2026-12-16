@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,8 @@
  */
 package org.pkl.config.java;
 
-/**
- * Thrown by {@link Config#get} when a child node with the given name does not exist, or when the
- * current config node is a leaf node.
- */
+/// Thrown by [Config#get] when a child node with the given name does not exist, or when the current
+/// config node is a leaf node.
 public class NoSuchChildException extends RuntimeException {
   private final String childName;
 

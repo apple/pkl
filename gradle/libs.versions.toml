@@ -10,7 +10,7 @@ errorProne = "2.50.0"
 errorPronePlugin = "5.1.0"
 geantyref = "2.0.1"
 #noinspection UnusedVersionCatalogEntry
-googleJavaFormat = "1.35.0"
+googleJavaFormat = "2.0.0"
 graalVm = "25.6.5.1"
 graalVmJdkVersion = "25.0.5.1"
 #noinspection UnusedVersionCatalogEntry

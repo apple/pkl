@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ public final class Iterators {
     return EMPTY_TRUFFLE_ITERATOR;
   }
 
-  /** An empty iterator that performs all work behind Truffle boundaries. */
+  /// An empty iterator that performs all work behind Truffle boundaries.
   @SuppressWarnings("rawtypes")
   private static final Iterator EMPTY_TRUFFLE_ITERATOR =
       new Iterator() {
@@ -56,7 +56,7 @@ public final class Iterators {
         }
       };
 
-  /** An iterator for iterables that performs all work behind Truffle boundaries. */
+  /// An iterator for iterables that performs all work behind Truffle boundaries.
   public static final class TruffleIterator<T> implements Iterator<T> {
     private final Iterator<? extends T> delegate;
 
@@ -91,7 +91,7 @@ public final class Iterators {
     }
   }
 
-  /** A reverse iterator for lists that performs all work behind Truffle boundaries. */
+  /// A reverse iterator for lists that performs all work behind Truffle boundaries.
   public static final class ReverseTruffleIterator<T> implements Iterator<T> {
     private final ListIterator<? extends T> delegate;
 
@@ -126,7 +126,7 @@ public final class Iterators {
     }
   }
 
-  /** A reverse iterator for arrays. */
+  /// A reverse iterator for arrays.
   public static final class ReverseArrayIterator implements Iterator<Object> {
     private final Object[] array;
 

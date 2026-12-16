@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
  */
 package org.pkl.core;
 
-/** Information about the Pkl package index. */
+/// Information about the Pkl package index.
 public final class PklInfo {
   private static final String PACKAGE_INDEX_HOMEPAGE = "https://pkl-lang.org/package-docs/";
 
@@ -26,28 +26,26 @@ public final class PklInfo {
     CURRENT = new PklInfo(new PackageIndex(PACKAGE_INDEX_HOMEPAGE));
   }
 
-  /** The current {@link PklInfo}. */
+  /// The current [PklInfo].
   public static PklInfo current() {
     return CURRENT;
   }
 
-  /** Constructs a {@link PklInfo}. */
+  /// Constructs a [PklInfo].
   PklInfo(PackageIndex packageIndex) {
     this.packageIndex = packageIndex;
   }
 
-  /** The Pkl package index. */
+  /// The Pkl package index.
   public PackageIndex getPackageIndex() {
     return packageIndex;
   }
 
-  /**
-   * A Pkl package index.
-   *
-   * @param homepage The homepage of this package index.
-   */
+  /// A Pkl package index.
+  ///
+  /// @param homepage The homepage of this package index.
   public record PackageIndex(String homepage) {
-    /** Returns the homepage of the given package. */
+    /// Returns the homepage of the given package.
     public String getPackagePage(String packageName, String packageVersion) {
       return homepage + packageName + "/" + packageVersion + "/";
     }

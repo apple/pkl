@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,11 +17,11 @@ package org.pkl.config.java.mapper;
 
 import java.util.*;
 
-/** Predefined type mappings that can be registered with {@link ValueMapperBuilder}. */
+/// Predefined type mappings that can be registered with [ValueMapperBuilder].
 public final class TypeMappings {
   private TypeMappings() {}
 
-  /** Type mappings for collection types. */
+  /// Type mappings for collection types.
   public static final Collection<TypeMapping<?, ?>> collections =
       List.of(
           TypeMapping.of(Iterable.class, ArrayList.class),
@@ -34,6 +34,6 @@ public final class TypeMappings {
           TypeMapping.of(Queue.class, ArrayDeque.class),
           TypeMapping.of(Deque.class, ArrayDeque.class));
 
-  /** All type mappings defined in this class. */
+  /// All type mappings defined in this class.
   public static final Collection<TypeMapping<?, ?>> all = collections;
 }

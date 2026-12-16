@@ -23,10 +23,8 @@ import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmUtils;
 
-/**
- * Property body for properties that don't have an explicit body. Returns the default value for the
- * property's type, or throws if the type doesn't have a default value.
- */
+/// Property body for properties that don't have an explicit body. Returns the default value for the
+/// property's type, or throws if the type doesn't have a default value.
 public final class DefaultPropertyBodyNode extends ExpressionNode {
   private final Identifier propertyName;
   private final @Nullable PropertyTypeNode typeNode;

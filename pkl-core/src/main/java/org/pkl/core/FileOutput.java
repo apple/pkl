@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,19 +15,15 @@
  */
 package org.pkl.core;
 
-/** Java representation of {@code pkl.base#FileOutput}. */
+/// Java representation of `pkl.base#FileOutput`.
 public interface FileOutput {
-  /**
-   * Returns the text content of this file.
-   *
-   * @throws PklException if an error occurs during evaluation.
-   */
+  /// Returns the text content of this file.
+  ///
+  /// @throws PklException if an error occurs during evaluation.
   String getText();
 
-  /**
-   * Returns the byte contents of this file.
-   *
-   * @throws PklException if an error occurs during evaluation.
-   */
+  /// Returns the byte contents of this file.
+  ///
+  /// @throws PklException if an error occurs during evaluation.
   byte[] getBytes();
 }

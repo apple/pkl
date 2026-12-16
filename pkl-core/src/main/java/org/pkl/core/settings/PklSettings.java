@@ -29,11 +29,9 @@ import org.pkl.core.runtime.VmExceptionBuilder;
 import org.pkl.core.util.DebugLogger;
 import org.pkl.core.util.IoUtils;
 
-/**
- * Java representation of a Pkl settings file. A Pkl settings file is a Pkl module amending the
- * {@literal pkl.settings} standard library module. To load a settings file, use one of the static
- * {@code load} methods.
- */
+/// Java representation of a Pkl settings file. A Pkl settings file is a Pkl module amending the
+/// `pkl.settings` standard library module. To load a settings file, use one of the static `load`
+/// methods.
 public record PklSettings(Editor editor, PklEvaluatorSettings.@Nullable Http http) {
   // keep in sync with stdlib/settings.pkl
   public static final PklSettings defaultInstance = new PklSettings(Editor.SYSTEM, null);
@@ -44,24 +42,20 @@ public record PklSettings(Editor editor, PklEvaluatorSettings.@Nullable Http htt
   private static final List<Pattern> ALLOWED_RESOURCES =
       List.of(Pattern.compile("env:"), Pattern.compile("file:"));
 
-  /**
-   * Loads the user settings file.
-   *
-   * <p>Prefers XDG_CONFIG_HOME (e.g. {@code ~/.config/pkl/settings.pkl}), falling back to the
-   * legacy {@code ~/.pkl/settings.pkl}.
-   *
-   * <p>If neither file exists, returns default settings defined by module {@code pkl.settings}.
-   */
+  /// Loads the user settings file.
+  ///
+  /// Prefers XDG_CONFIG_HOME (e.g. `~/.config/pkl/settings.pkl`), falling back to the legacy
+  /// `~/.pkl/settings.pkl`.
+  ///
+  /// If neither file exists, returns default settings defined by module `pkl.settings`.
   public static PklSettings loadFromSystem() throws VmEvalException {
     return loadFromSystem(IoUtils.getSystemModuleCacheDir());
   }
 
-  /**
-   * Loads the user settings file, using the given module cache directory.
-   *
-   * @param moduleCacheDir the directory where packages are cached; {@code null} disables caching
-   * @see #loadFromSystem()
-   */
+  /// Loads the user settings file, using the given module cache directory.
+  ///
+  /// @param moduleCacheDir the directory where packages are cached; `null` disables caching
+  /// @see #loadFromSystem()
   public static PklSettings loadFromSystem(@Nullable Path moduleCacheDir) throws VmEvalException {
     var file = IoUtils.getSystemSettingsFile();
     if (Files.exists(file)) {
@@ -71,12 +65,10 @@ public record PklSettings(Editor editor, PklEvaluatorSettings.@Nullable Http htt
     return defaultInstance;
   }
 
-  /**
-   * Loads the user settings file.
-   *
-   * @deprecated As of 0.33.0, use {@link #loadFromSystem()}, which now prefers {@code
-   *     ~/.config/pkl/settings.pkl} over the legacy {@code ~/.pkl/settings.pkl}.
-   */
+  /// Loads the user settings file.
+  ///
+  /// @deprecated As of 0.33.0, use [#loadFromSystem()], which now prefers
+  ///   `~/.config/pkl/settings.pkl` over the legacy `~/.pkl/settings.pkl`.
   @Deprecated(since = "0.33.0", forRemoval = true)
   public static PklSettings loadFromPklHomeDir() throws VmEvalException {
     var candidate = IoUtils.getLegacyPklHomeDir().resolve("settings.pkl");
@@ -86,7 +78,7 @@ public record PklSettings(Editor editor, PklEvaluatorSettings.@Nullable Http htt
     return defaultInstance;
   }
 
-  /** For testing only. */
+  /// For testing only.
   static PklSettings loadFromSettingsDir(Path settingsDir) throws VmEvalException {
     return loadFromSettingsFile(settingsDir.resolve("settings.pkl"));
   }
@@ -97,16 +89,14 @@ public record PklSettings(Editor editor, PklEvaluatorSettings.@Nullable Http htt
         : new PklSettings(Editor.SYSTEM, null);
   }
 
-  /** Loads a settings file from the given path. */
+  /// Loads a settings file from the given path.
   public static PklSettings load(ModuleSource moduleSource) throws VmEvalException {
     return load(moduleSource, IoUtils.getSystemModuleCacheDir());
   }
 
-  /**
-   * Loads a settings file from the given path, using the given module cache directory.
-   *
-   * @param moduleCacheDir the directory where packages are cached; {@code null} disables caching
-   */
+  /// Loads a settings file from the given path, using the given module cache directory.
+  ///
+  /// @param moduleCacheDir the directory where packages are cached; `null` disables caching
   public static PklSettings load(ModuleSource moduleSource, @Nullable Path moduleCacheDir)
       throws VmEvalException {
     try (var evaluator =
@@ -139,45 +129,41 @@ public record PklSettings(Editor editor, PklEvaluatorSettings.@Nullable Http htt
     return new PklSettings(editor, httpSettings);
   }
 
-  /**
-   * Returns the editor for viewing and editing Pkl files.
-   *
-   * <p>This method is deprecated, use {@link #editor()} instead.
-   */
+  /// Returns the editor for viewing and editing Pkl files.
+  ///
+  /// This method is deprecated, use [#editor()] instead.
   @Deprecated(forRemoval = true)
   public Editor getEditor() {
     return editor;
   }
 
-  /** An editor for viewing and editing Pkl files. */
+  /// An editor for viewing and editing Pkl files.
   public record Editor(String urlScheme) {
-    /** The editor associated with {@code file:} URLs ending in {@code .pkl}. */
+    /// The editor associated with `file:` URLs ending in `.pkl`.
     public static final Editor SYSTEM = new Editor("%{url}, line %{line}");
 
-    /** The <a href="https://www.jetbrains.com/idea">IntelliJ IDEA</a> editor. */
+    /// The [IntelliJ IDEA](https://www.jetbrains.com/idea) editor.
     public static final Editor IDEA = new Editor("idea://open?file=%{path}&line=%{line}");
 
-    /** The <a href="https://macromates.com">TextMate</a> editor. */
+    /// The [TextMate](https://macromates.com) editor.
     public static final Editor TEXT_MATE =
         new Editor("txmt://open?url=%{url}&line=%{line}&column=%{column}");
 
-    /** The <a href="https://www.sublimetext.com">Sublime Text</a> editor. */
+    /// The [Sublime Text](https://www.sublimetext.com) editor.
     public static final Editor SUBLIME =
         new Editor("subl://open?url=%{url}&line=%{line}&column=%{column}");
 
-    /** The <a href="https://atom.io">Atom</a> editor. */
+    /// The [Atom](https://atom.io) editor.
     public static final Editor ATOM =
         new Editor("atom://open?url=%{url}&line=%{line}&column=%{column}");
 
-    /** The <a href="https://code.visualstudio.com">Visual Studio Code</a> editor. */
+    /// The [Visual Studio Code](https://code.visualstudio.com) editor.
     public static final Editor VS_CODE = new Editor("vscode://file/%{path}:%{line}:%{column}");
 
-    /**
-     * Returns the URL scheme for opening files in this editor. The following placeholders are
-     * supported: {@code %{url}}, {@code %{path}}, {@code %{line}}, {@code %{column}}.
-     *
-     * <p>This method is deprecated; use {@link #urlScheme()} instead.
-     */
+    /// Returns the URL scheme for opening files in this editor. The following placeholders are
+    /// supported: `%{url}`, `%{path}`, `%{line}`, `%{column}`.
+    ///
+    /// This method is deprecated; use [#urlScheme()] instead.
     @Deprecated(forRemoval = true)
     public String getUrlScheme() {
       return urlScheme;

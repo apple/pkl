@@ -24,7 +24,7 @@ import org.pkl.core.ast.member.ClassMethod;
 import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.VmObjectLike;
 
-/** A non-virtual ("direct") method call. Used only for methods on {@code pkl:base}. */
+/// A non-virtual ("direct") method call. Used only for methods on `pkl:base`.
 public final class InvokeMethodDirectNode extends AbstractInvokeMethodNode {
   private final ClassMethod method;
   private final VmObjectLike owner;

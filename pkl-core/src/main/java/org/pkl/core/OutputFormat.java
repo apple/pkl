@@ -15,7 +15,7 @@
  */
 package org.pkl.core;
 
-/** The output formats that Pkl supports out-of-the-box. */
+/// The output formats that Pkl supports out-of-the-box.
 public enum OutputFormat {
   JSON("json"),
   JSONNET("jsonnet"),
@@ -31,7 +31,7 @@ public enum OutputFormat {
     this.cliArgument = cliArgument;
   }
 
-  /** The argument for CLI option <code>--format</code> that selects this output format. */
+  /// The argument for CLI option `--format` that selects this output format.
   @Override
   public String toString() {
     return cliArgument;

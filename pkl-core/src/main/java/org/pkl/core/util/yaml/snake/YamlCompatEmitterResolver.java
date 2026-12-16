@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,11 +18,9 @@ package org.pkl.core.util.yaml.snake;
 import java.util.regex.Pattern;
 import org.snakeyaml.engine.v2.nodes.Tag;
 
-/**
- * Modification of {@link Yaml11Resolver} tuned for <em>emitting</em> YAML that can be parsed by
- * real-world YAML 1.1 <em>and</em> 1.2 parsers. Modified regular expressions are marked with `(*)`.
- * Performs slightly more quoting than strictly necessary in any single version.
- */
+/// Modification of [Yaml11Resolver] tuned for _emitting_ YAML that can be parsed by real-world YAML
+/// 1.1 _and_ 1.2 parsers. Modified regular expressions are marked with `(*)`. Performs slightly
+/// more quoting than strictly necessary in any single version.
 final class YamlCompatEmitterResolver extends YamlResolver {
   // https://yaml.org/type/int.html
   // https://yaml.org/spec/1.2/#id2804923

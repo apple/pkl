@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import org.snakeyaml.engine.v2.events.ScalarEvent;
 import org.snakeyaml.engine.v2.nodes.Tag;
 import org.snakeyaml.engine.v2.resolver.ScalarResolver;
 
-/** Utilities for parsing YAML. */
+/// Utilities for parsing YAML.
 public final class YamlUtils {
   private static final ScalarResolver YAML_COMPAT_EMITTER_RESOLVER =
       new YamlCompatEmitterResolver();
@@ -48,10 +48,8 @@ public final class YamlUtils {
     return getScalarResolver(mode, YAML_COMPAT_PARSER_RESOLVER);
   }
 
-  /**
-   * Constructs a {@link ScalarEvent} for emitting the given value as a YAML string. Uses the given
-   * resolver to determine whether the string needs to be quoted.
-   */
+  /// Constructs a [ScalarEvent] for emitting the given value as a YAML string. Uses the given
+  /// resolver to determine whether the string needs to be quoted.
   public static ScalarEvent stringScalar(String value, ScalarResolver resolver) {
     var scalarStyle = value.contains("\n") ? ScalarStyle.LITERAL : ScalarStyle.PLAIN;
     var inferredTag = resolver.resolve(value, true);
@@ -59,14 +57,14 @@ public final class YamlUtils {
     return new ScalarEvent(Optional.empty(), STRING_TAG, tuple, value, scalarStyle);
   }
 
-  /** Constructs a {@link ScalarEvent} for emitting the given value as YAML binary. */
+  /// Constructs a [ScalarEvent] for emitting the given value as YAML binary.
   public static ScalarEvent bytesScalar(byte[] value) {
     var encoded = Base64.getEncoder().encodeToString(value);
     return new ScalarEvent(
         Optional.empty(), BINARY_TAG, new ImplicitTuple(false, false), encoded, ScalarStyle.PLAIN);
   }
 
-  /** Constructs a {@link ScalarEvent} for emitting the given value in plain style. */
+  /// Constructs a [ScalarEvent] for emitting the given value in plain style.
   public static ScalarEvent plainScalar(String value, Tag tag) {
     return new ScalarEvent(
         Optional.empty(), Optional.of(tag.toString()), TUPLE, value, ScalarStyle.PLAIN);

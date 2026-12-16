@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,14 +23,12 @@ import org.pkl.core.runtime.VmExceptionBuilder;
 import org.pkl.core.runtime.VmValueConverter;
 
 final class PathSpecParser {
-  /**
-   * Parses the path spec of a path-based Pkl output converter into a reverse array of path parts.
-   * Each part of the returned array is one of the following: - an Identifier (to be matched against
-   * property names) - a String (to be matched against map(ping) keys of type String) - a
-   * VmValueConverter.WILDCARD_PROPERTY (matches all property names) - a
-   * VmValueConverter.WILDCARD_ELEMENT (matches all list(ing)/set/map(ping) keys) - a
-   * VmValueConverter.TOP_LEVEL_VALUE
-   */
+  /// Parses the path spec of a path-based Pkl output converter into a reverse array of path parts.
+  /// Each part of the returned array is one of the following: - an Identifier (to be matched
+  /// against property names) - a String (to be matched against map(ping) keys of type String) - a
+  /// VmValueConverter.WILDCARD_PROPERTY (matches all property names) - a
+  /// VmValueConverter.WILDCARD_ELEMENT (matches all list(ing)/set/map(ping) keys) - a
+  /// VmValueConverter.TOP_LEVEL_VALUE
   Object[] parse(String pathSpec) {
     var result = new ArrayList<>();
 

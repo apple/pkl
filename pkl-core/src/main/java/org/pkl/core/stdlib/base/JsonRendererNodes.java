@@ -83,7 +83,7 @@ public final class JsonRendererNodes {
       visit(value);
     }
 
-    /** Use same escaping strategy as {@link org.pkl.core.util.json.JsonWriter}. */
+    /// Use same escaping strategy as [org.pkl.core.util.json.JsonWriter].
     @Override
     public void visitString(String value) {
       builder.append('"');

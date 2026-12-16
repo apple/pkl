@@ -23,103 +23,83 @@ import org.graalvm.collections.UnmodifiableMapCursor;
 import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.member.ObjectMember;
 
-/**
- * A cursor for iterating over the keys and values of {@link VmObject} members.
- *
- * <p>To obtain a cursor, call one of the following methods:
- *
- * <ul>
- *   <li>{@link VmObjectLike#properties}
- *   <li>{@link VmObjectLike#elements}
- *   <li>{@link VmObjectLike#entries}
- *   <li>{@link VmObjectLike#members}
- * </ul>
- *
- * To customize cursor behavior, the above methods optionally accept a {@link CursorOption}.
- *
- * <p>A typical cursor iteration looks as follows:
- *
- * <pre><code>
- *   for (var cursor = object.properties(); cursor.advance(); ) {
- *     var key = cursor.key();
- *     var value = cursor.value();
- *     ...
- *   }
- * </code></pre>
- *
- * <p>Cursors do not visit {@code local}, {@code external}, and {@code hidden} properties. Only
- * {@link VmTyped#members} visits {@linkplain ObjectMember#isClass() classes} and {@linkplain
- * ObjectMember#isTypeAlias() type aliases} of {@linkplain VmObjectLike#isModuleObject() module
- * objects}.
- */
+/// A cursor for iterating over the keys and values of [VmObject] members.
+///
+/// To obtain a cursor, call one of the following methods:
+///
+/// - [VmObjectLike#properties]
+/// - [VmObjectLike#elements]
+/// - [VmObjectLike#entries]
+/// - [VmObjectLike#members]
+///
+/// To customize cursor behavior, the above methods optionally accept a [CursorOption].
+///
+/// A typical cursor iteration looks as follows:
+///
+/// ```
+///   for (var cursor = object.properties(); cursor.advance(); ) {
+///     var key = cursor.key();
+///     var value = cursor.value();
+///     ...
+///   }
+/// ```
+///
+/// Cursors do not visit `local`, `external`, and `hidden` properties. Only [VmTyped#members] visits
+/// [classes][ObjectMember#isClass()] and [type aliases][ObjectMember#isTypeAlias()] of [module
+/// objects][VmObjectLike#isModuleObject()].
 public abstract class VmObjectCursor {
   protected static final VmTyped objectPrototype = BaseModule.getObjectClass().getPrototype();
 
   public enum CursorOption {
-    /**
-     * Indicates that a cursor may choose any iteration order.
-     *
-     * <p>Specifying this option may increase cursor performance.
-     *
-     * <p>If this option is not specified, members are visited in declaration order. For elements,
-     * declaration order is equivalent to ascending order.
-     */
+    /// Indicates that a cursor may choose any iteration order.
+    ///
+    /// Specifying this option may increase cursor performance.
+    ///
+    /// If this option is not specified, members are visited in declaration order. For elements,
+    /// declaration order is equivalent to ascending order.
     ANY_ORDER,
-    /**
-     * Indicates that the caller will request every value of this cursor unless it encounters an
-     * unexpected error.
-     *
-     * <p>Specifying this option may increase cursor performance.
-     */
+    /// Indicates that the caller will request every value of this cursor unless it encounters an
+    /// unexpected error.
+    ///
+    /// Specifying this option may increase cursor performance.
     ALL_VALUES,
-    /**
-     * Indicates that a cursor must not evaluate any member before its value is requested. This
-     * option should only be specified if a lazyness guarantee is required for correctness.
-     */
+    /// Indicates that a cursor must not evaluate any member before its value is requested. This
+    /// option should only be specified if a lazyness guarantee is required for correctness.
     LAZY_REQUIRED
   }
 
-  /**
-   * Advances this cursor to the next object member.
-   *
-   * @return {@code true} if a next member exists, {@code false} otherwise
-   */
+  /// Advances this cursor to the next object member.
+  ///
+  /// @return `true` if a next member exists, `false` otherwise
   public abstract boolean advance();
 
-  /**
-   * Returns the key of the current object member.
-   *
-   * <p>The returned key has one of the following types:
-   *
-   * <ul>
-   *   <li>{@link Identifier} for a property
-   *   <li>{@link Long} for an element
-   *   <li>{@link Boolean}, {@link Long}, {@link Double}, {@link String} or {@link VmValue} for an
-   *       entry
-   * </ul>
-   *
-   * @throws RuntimeException if this method is called before the first call to {@link #advance()}
-   *     or after {@link #advance()} returned {@code false}
-   */
+  /// Returns the key of the current object member.
+  ///
+  /// The returned key has one of the following types:
+  ///
+  /// - [Identifier] for a property
+  /// - [Long] for an element
+  /// - [Boolean], [Long], [Double], [String] or [VmValue] for an entry
+  ///
+  /// @throws RuntimeException if this method is called before the first call to [#advance()] or
+  ///   after [#advance()] returned `false`
   public abstract Object key();
 
-  /**
-   * Returns the value of the current object member.
-   *
-   * <p>If the member's value is not already cached, the member is evaluated.
-   *
-   * <p>If calling from a node, use {@link org.pkl.core.ast.internal.ReadCursorValueNode} instead of
-   * calling this directly.
-   *
-   * @throws RuntimeException if this method is called before the first call to {@link #advance()}
-   *     or after {@link #advance()} returned {@code false}
-   */
+  /// Returns the value of the current object member.
+  ///
+  /// If the member's value is not already cached, the member is evaluated.
+  ///
+  /// If calling from a node, use [org.pkl.core.ast.internal.ReadCursorValueNode] instead of calling
+  /// this directly.
+  ///
+  /// @throws RuntimeException if this method is called before the first call to [#advance()] or
+  ///   after [#advance()] returned `false`
   public abstract Object value(IndirectCallNode callNode);
 
-  /** Returns the cached value for this member, or {@code null} if it does not exist. */
+  /// Returns the cached value for this member, or `null` if it does not exist.
   public abstract @Nullable Object cachedValueOrNull();
 
-  /** Returns the cached value for this member, asserting that it exists. */
+  /// Returns the cached value for this member, asserting that it exists.
   public final Object cachedValue() {
     var value = cachedValueOrNull();
     assert value != null;
@@ -140,20 +120,16 @@ public abstract class VmObjectCursor {
 
   protected abstract VmObject iteratee();
 
-  /**
-   * Returns the current member.
-   *
-   * <p>If a member is overridden in the prototype chain, this method returns the original
-   * definition, whereas {@link #value(IndirectCallNode)} returns the value corresponding to the
-   * overriding definition. As a consequence, {@code member().isElement()} will correctly identify
-   * elements overridden with entry syntax.
-   *
-   * <p>This method is supported by the following cursors:
-   *
-   * <ul>
-   *   <li>{@link VmObjectLike#members}
-   * </ul>
-   */
+  /// Returns the current member.
+  ///
+  /// If a member is overridden in the prototype chain, this method returns the original definition,
+  /// whereas [#value(IndirectCallNode)] returns the value corresponding to the overriding
+  /// definition. As a consequence, `member().isElement()` will correctly identify elements
+  /// overridden with entry syntax.
+  ///
+  /// This method is supported by the following cursors:
+  ///
+  /// - [VmObjectLike#members]
   public final ObjectMember member() {
     var key = key();
     var iteratee = iteratee();
@@ -167,11 +143,9 @@ public abstract class VmObjectCursor {
     return key().toString();
   }
 
-  /**
-   * The length of the members to be iterated.
-   *
-   * <p>Returns {@code -1} if the length is not statically known (requires evaluation to compute).
-   */
+  /// The length of the members to be iterated.
+  ///
+  /// Returns `-1` if the length is not statically known (requires evaluation to compute).
   public abstract int getLength();
 
   static final class EmptyCursor extends VmObjectCursor {

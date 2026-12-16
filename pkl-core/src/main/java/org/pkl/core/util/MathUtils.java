@@ -26,7 +26,7 @@ public final class MathUtils {
   // Double#doubleToRawLongBits(double)} spec.
   private static final long SIGNIFICAND_MASK = 0x000fffffffffffffL;
 
-  /** The implicit 1 bit that is omitted in significands of normal doubles. */
+  /// The implicit 1 bit that is omitted in significands of normal doubles.
   private static final long IMPLICIT_BIT = SIGNIFICAND_MASK + 1;
 
   private static final double MIN_LONG_AS_DOUBLE = -0x1p63;
@@ -55,31 +55,21 @@ public final class MathUtils {
                 <= StrictMath.getExponent(x));
   }
 
-  /**
-   * Returns {@code true} if {@code x} is a mathematical integer that can be represented exactly as
-   * a {@code long}.
-   */
+  /// Returns `true` if `x` is a mathematical integer that can be represented exactly as a `long`.
   @TruffleBoundary
   public static boolean isMathematicalIntegerFittingLong(double x) {
     return isMathematicalInteger(x) && MIN_LONG_AS_DOUBLE <= x && x < MAX_LONG_AS_DOUBLE_PLUS_ONE;
   }
 
-  /**
-   * Returns {@code true} if {@code x} represents a power of two.
-   *
-   * <p>
-   *
-   * <p>This differs from {@code Long.bitCount(x) == 1}, because {@code
-   * Long.bitCount(Long.MIN_VALUE) == 1}, but {@link Long#MIN_VALUE} is not a power of two.
-   */
+  /// Returns `true` if `x` represents a power of two.
+  ///
+  /// This differs from `Long.bitCount(x) == 1`, because `Long.bitCount(Long.MIN_VALUE) == 1`, but
+  /// [Long#MIN_VALUE] is not a power of two.
   public static boolean isPowerOfTwo(long x) {
     return x > 0 && (x & (x - 1)) == 0;
   }
 
-  /**
-   * Returns {@code true} if {@code x} is exactly equal to {@code 2^k} for some finite integer
-   * {@code k}.
-   */
+  /// Returns `true` if `x` is exactly equal to `2^k` for some finite integer `k`.
   @TruffleBoundary
   public static boolean isPowerOfTwo(double x) {
     if (x > 0.0 && isFinite(x)) {
@@ -89,12 +79,9 @@ public final class MathUtils {
     return false;
   }
 
-  /**
-   * Returns the {@code b} to the {@code k}th power, provided it does not overflow.
-   *
-   * @throws ArithmeticException if {@code b} to the {@code k}th power overflows in signed {@code
-   *     long} arithmetic
-   */
+  /// Returns the `b` to the `k`th power, provided it does not overflow.
+  ///
+  /// @throws ArithmeticException if `b` to the `k`th power overflows in signed `long` arithmetic
   @TruffleBoundary
   public static long checkedPow(long b, int k) {
     checkNonNegative("exponent", k);
@@ -137,12 +124,9 @@ public final class MathUtils {
     }
   }
 
-  /**
-   * Returns the greatest common divisor of {@code a, b}. Returns {@code 0} if {@code a == 0 && b ==
-   * 0}.
-   *
-   * @throws IllegalArgumentException if {@code a < 0} or {@code b < 0}
-   */
+  /// Returns the greatest common divisor of `a, b`. Returns `0` if `a == 0 && b == 0`.
+  ///
+  /// @throws IllegalArgumentException if `a < 0` or `b < 0`
   @TruffleBoundary
   public static long gcd(long a, long b) {
     /*
@@ -189,11 +173,9 @@ public final class MathUtils {
     return a << Math.min(aTwos, bTwos);
   }
 
-  /**
-   * Returns the product of {@code a} and {@code b}, provided it does not overflow.
-   *
-   * @throws ArithmeticException if {@code a * b} overflows in signed {@code long} arithmetic
-   */
+  /// Returns the product of `a` and `b`, provided it does not overflow.
+  ///
+  /// @throws ArithmeticException if `a * b` overflows in signed `long` arithmetic
   @TruffleBoundary
   public static long checkedMultiply(long a, long b) {
     // Hacker's Delight, Section 2-12

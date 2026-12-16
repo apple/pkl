@@ -18,9 +18,7 @@ package org.pkl.executor;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Indicates an {@link Executor} error. {@link #getMessage()} returns a user-facing error message.
- */
+/// Indicates an [Executor] error. [#getMessage()] returns a user-facing error message.
 public final class ExecutorException extends RuntimeException {
   private final @Nullable String pklVersion;
 
@@ -40,11 +38,9 @@ public final class ExecutorException extends RuntimeException {
     pklVersion = Objects.requireNonNull(version);
   }
 
-  /**
-   * The selected Pkl version used to evaluate the module.
-   *
-   * <p>Returns {@code null} if this exception does not originate from an underlying Pkl evaluator.
-   */
+  /// The selected Pkl version used to evaluate the module.
+  ///
+  /// Returns `null` if this exception does not originate from an underlying Pkl evaluator.
   public @Nullable String getPklVersion() {
     return pklVersion;
   }

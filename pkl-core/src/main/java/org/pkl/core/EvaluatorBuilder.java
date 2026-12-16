@@ -35,7 +35,7 @@ import org.pkl.core.util.IoUtils;
 import org.pkl.messaging.externalreader.ExternalReader;
 import org.pkl.messaging.externalreader.ExternalReaderProcess;
 
-/** A builder for an {@link Evaluator}. Can be reused to build multiple evaluators. */
+/// A builder for an [Evaluator]. Can be reused to build multiple evaluators.
 @SuppressWarnings({"UnusedReturnValue", "unused"})
 public final class EvaluatorBuilder {
   private final StandardBuilder securityManagerBuilder = SecurityManagers.standardBuilder();
@@ -74,32 +74,28 @@ public final class EvaluatorBuilder {
 
   private EvaluatorBuilder() {}
 
-  /**
-   * Creates a builder preconfigured with:
-   *
-   * <ul>
-   *   <li>{@link SecurityManagers#defaultAllowedModules}
-   *   <li>{@link SecurityManagers#defaultAllowedResources}
-   *   <li>{@link Loggers#noop()}
-   *   <li>{@link ModuleKeyFactories#standardLibrary}
-   *   <li>{@link ModuleKeyFactories#classPath}
-   *   <li>{@link ModuleKeyFactories#fromServiceProviders}
-   *   <li>{@link ModuleKeyFactories#file}
-   *   <li>{@link ModuleKeyFactories#pkg}
-   *   <li>{@link ModuleKeyFactories#projectpackage}
-   *   <li>{@link ModuleKeyFactories#genericUrl}
-   *   <li>{@link ResourceReaders#environmentVariable}
-   *   <li>{@link ResourceReaders#externalProperty}
-   *   <li>{@link ResourceReaders#classPath}
-   *   <li>{@link ResourceReaders#file}
-   *   <li>{@link ResourceReaders#http}
-   *   <li>{@link ResourceReaders#https}
-   *   <li>{@link ResourceReaders#pkg}
-   *   <li>{@link ResourceReaders#projectpackage}
-   *   <li>{@link ResourceReaders#fromServiceProviders}
-   *   <li>{@link System#getProperties}
-   * </ul>
-   */
+  /// Creates a builder preconfigured with:
+  ///
+  /// - [SecurityManagers#defaultAllowedModules]
+  /// - [SecurityManagers#defaultAllowedResources]
+  /// - [Loggers#noop()]
+  /// - [ModuleKeyFactories#standardLibrary]
+  /// - [ModuleKeyFactories#classPath]
+  /// - [ModuleKeyFactories#fromServiceProviders]
+  /// - [ModuleKeyFactories#file]
+  /// - [ModuleKeyFactories#pkg]
+  /// - [ModuleKeyFactories#projectpackage]
+  /// - [ModuleKeyFactories#genericUrl]
+  /// - [ResourceReaders#environmentVariable]
+  /// - [ResourceReaders#externalProperty]
+  /// - [ResourceReaders#classPath]
+  /// - [ResourceReaders#file]
+  /// - [ResourceReaders#http]
+  /// - [ResourceReaders#https]
+  /// - [ResourceReaders#pkg]
+  /// - [ResourceReaders#projectpackage]
+  /// - [ResourceReaders#fromServiceProviders]
+  /// - [System#getProperties]
   public static EvaluatorBuilder preconfigured() {
     EvaluatorBuilder builder = new EvaluatorBuilder();
 
@@ -145,37 +141,35 @@ public final class EvaluatorBuilder {
     builder.addExternalProperties((Map) System.getProperties());
   }
 
-  /**
-   * Creates a builder that is unconfigured. At a minimum, a security manager will need to be set
-   * before building an instance.
-   */
+  /// Creates a builder that is unconfigured. At a minimum, a security manager will need to be set
+  /// before building an instance.
   public static EvaluatorBuilder unconfigured() {
     return new EvaluatorBuilder();
   }
 
-  /** Sets the option to render errors in ANSI color. */
+  /// Sets the option to render errors in ANSI color.
   public EvaluatorBuilder setColor(boolean color) {
     this.color = color;
     return this;
   }
 
-  /** Returns the current setting of the option to render errors in ANSI color. */
+  /// Returns the current setting of the option to render errors in ANSI color.
   public boolean getColor() {
     return color;
   }
 
-  /** Sets the given stack frame transformer, replacing any previously set transformer. */
+  /// Sets the given stack frame transformer, replacing any previously set transformer.
   public EvaluatorBuilder setStackFrameTransformer(StackFrameTransformer stackFrameTransformer) {
     this.stackFrameTransformer = stackFrameTransformer;
     return this;
   }
 
-  /** Returns the currently set stack frame transformer. */
+  /// Returns the currently set stack frame transformer.
   public @Nullable StackFrameTransformer getStackFrameTransformer() {
     return stackFrameTransformer;
   }
 
-  /** Sets the given security manager, replacing any previously set security manager. */
+  /// Sets the given security manager, replacing any previously set security manager.
   public EvaluatorBuilder setSecurityManager(@Nullable SecurityManager manager) {
     this.securityManager = manager;
     return this;
@@ -186,16 +180,14 @@ public final class EvaluatorBuilder {
     return this;
   }
 
-  /** Returns the currently set security manager. */
+  /// Returns the currently set security manager.
   public @Nullable SecurityManager getSecurityManager() {
     return securityManager;
   }
 
-  /**
-   * Sets the set of URI patterns to be allowed when importing modules.
-   *
-   * @throws IllegalStateException if {@link #setSecurityManager(SecurityManager)} was also called.
-   */
+  /// Sets the set of URI patterns to be allowed when importing modules.
+  ///
+  /// @throws IllegalStateException if [#setSecurityManager(SecurityManager)] was also called.
   public EvaluatorBuilder setAllowedModules(Collection<Pattern> patterns) {
     if (securityManager != null) {
       throw new IllegalStateException(
@@ -205,16 +197,14 @@ public final class EvaluatorBuilder {
     return this;
   }
 
-  /** Returns the set of patterns to be allowed when importing modules. */
+  /// Returns the set of patterns to be allowed when importing modules.
   public List<Pattern> getAllowedModules() {
     return securityManagerBuilder.getAllowedModules();
   }
 
-  /**
-   * Sets the set of URI patterns to be allowed when reading resources.
-   *
-   * @throws IllegalStateException if {@link #setSecurityManager(SecurityManager)} was also called.
-   */
+  /// Sets the set of URI patterns to be allowed when reading resources.
+  ///
+  /// @throws IllegalStateException if [#setSecurityManager(SecurityManager)] was also called.
   public EvaluatorBuilder setAllowedResources(Collection<Pattern> patterns) {
     if (securityManager != null) {
       throw new IllegalStateException(
@@ -224,76 +214,68 @@ public final class EvaluatorBuilder {
     return this;
   }
 
-  /** Returns the set of patterns to be allowed when reading resources. */
+  /// Returns the set of patterns to be allowed when reading resources.
   public List<Pattern> getAllowedResources() {
     return securityManagerBuilder.getAllowedResources();
   }
 
-  /**
-   * Sets the root directory, which restricts access to file-based modules and resources located
-   * under this directory.
-   */
+  /// Sets the root directory, which restricts access to file-based modules and resources located
+  /// under this directory.
   public EvaluatorBuilder setRootDir(@Nullable Path rootDir) {
     securityManagerBuilder.setRootDir(rootDir);
     return this;
   }
 
-  /** Returns the currently set root directory, if set. */
+  /// Returns the currently set root directory, if set.
   public @Nullable Path getRootDir() {
     return securityManagerBuilder.getRootDir();
   }
 
-  /** Sets the given logger, replacing any previously set logger. */
+  /// Sets the given logger, replacing any previously set logger.
   public EvaluatorBuilder setLogger(Logger logger) {
     this.logger = logger;
     return this;
   }
 
-  /** Returns the currently set logger. */
+  /// Returns the currently set logger.
   public Logger getLogger() {
     return logger;
   }
 
-  /**
-   * Sets the HTTP client to be used.
-   *
-   * <p>Defaults to {@code HttpClient.builder().buildLazily()}.
-   */
+  /// Sets the HTTP client to be used.
+  ///
+  /// Defaults to `HttpClient.builder().buildLazily()`.
   public EvaluatorBuilder setHttpClient(HttpClient httpClient) {
     this.httpClient = httpClient;
     return this;
   }
 
-  /** Returns the currently set HTTP client. */
+  /// Returns the currently set HTTP client.
   public HttpClient getHttpClient() {
     return httpClient;
   }
 
-  /**
-   * Adds the given module key factory. Factories will be asked to resolve module keys in the order
-   * they have been added to this builder.
-   */
+  /// Adds the given module key factory. Factories will be asked to resolve module keys in the order
+  /// they have been added to this builder.
   public EvaluatorBuilder addModuleKeyFactory(ModuleKeyFactory factory) {
     moduleKeyFactories.add(factory);
     return this;
   }
 
-  /**
-   * Adds the given module key factories. Factories will be asked to resolve module keys in the
-   * order they have been added to this builder.
-   */
+  /// Adds the given module key factories. Factories will be asked to resolve module keys in the
+  /// order they have been added to this builder.
   public EvaluatorBuilder addModuleKeyFactories(Collection<ModuleKeyFactory> factories) {
     moduleKeyFactories.addAll(factories);
     return this;
   }
 
-  /** Removes any existing module key factories, then adds the given factories. */
+  /// Removes any existing module key factories, then adds the given factories.
   public EvaluatorBuilder setModuleKeyFactories(Collection<ModuleKeyFactory> factories) {
     moduleKeyFactories.clear();
     return addModuleKeyFactories(factories);
   }
 
-  /** Returns the currently set module key factories. */
+  /// Returns the currently set module key factories.
   public List<ModuleKeyFactory> getModuleKeyFactories() {
     return moduleKeyFactories;
   }
@@ -313,143 +295,125 @@ public final class EvaluatorBuilder {
     return addResourceReaders(readers);
   }
 
-  /** Returns the currently set resource readers. */
+  /// Returns the currently set resource readers.
   public List<ResourceReader> getResourceReaders() {
     return resourceReaders;
   }
 
-  /**
-   * Adds the given environment variable, overriding any environment variable previously added under
-   * the same name.
-   *
-   * <p>Pkl code can read environment variables with {@code read("env:<NAME>")}.
-   */
+  /// Adds the given environment variable, overriding any environment variable previously added
+  /// under the same name.
+  ///
+  /// Pkl code can read environment variables with `read("env:<NAME>")`.
   public EvaluatorBuilder addEnvironmentVariable(String name, String value) {
     environmentVariables.put(name, value);
     return this;
   }
 
-  /**
-   * Adds the given environment variables, overriding any environment variables previously added
-   * under the same name.
-   *
-   * <p>Pkl code can read environment variables with {@code read("env:<NAME>")}.
-   */
+  /// Adds the given environment variables, overriding any environment variables previously added
+  /// under the same name.
+  ///
+  /// Pkl code can read environment variables with `read("env:<NAME>")`.
   public EvaluatorBuilder addEnvironmentVariables(Map<String, String> envVars) {
     environmentVariables.putAll(envVars);
     return this;
   }
 
-  /** Removes any existing environment variables, then adds the given environment variables. */
+  /// Removes any existing environment variables, then adds the given environment variables.
   public EvaluatorBuilder setEnvironmentVariables(Map<String, String> envVars) {
     environmentVariables.clear();
     return addEnvironmentVariables(envVars);
   }
 
-  /** Returns the currently set environment variables. */
+  /// Returns the currently set environment variables.
   public Map<String, String> getEnvironmentVariables() {
     return environmentVariables;
   }
 
-  /**
-   * Adds the given external property, overriding any property previously set under the same name.
-   *
-   * <p>Pkl code can read external properties with {@code read("prop:<name>")}.
-   */
+  /// Adds the given external property, overriding any property previously set under the same name.
+  ///
+  /// Pkl code can read external properties with `read("prop:<name>")`.
   public EvaluatorBuilder addExternalProperty(String name, String value) {
     externalProperties.put(name, value);
     return this;
   }
 
-  /**
-   * Adds the given external properties, overriding any properties previously set under the same
-   * name.
-   *
-   * <p>Pkl code can read external properties with {@code read("prop:<name>")}.
-   */
+  /// Adds the given external properties, overriding any properties previously set under the same
+  /// name.
+  ///
+  /// Pkl code can read external properties with `read("prop:<name>")`.
   public EvaluatorBuilder addExternalProperties(Map<String, String> properties) {
     externalProperties.putAll(properties);
     return this;
   }
 
-  /** Removes any existing external properties, then adds the given properties. */
+  /// Removes any existing external properties, then adds the given properties.
   public EvaluatorBuilder setExternalProperties(Map<String, String> properties) {
     externalProperties.clear();
     return addExternalProperties(properties);
   }
 
-  /** Returns the currently set external properties. */
+  /// Returns the currently set external properties.
   public Map<String, String> getExternalProperties() {
     return externalProperties;
   }
 
-  /**
-   * Sets an evaluation timeout to be enforced by the {@link Evaluator}'s {@code evaluate} methods.
-   */
+  /// Sets an evaluation timeout to be enforced by the [Evaluator]'s `evaluate` methods.
   public EvaluatorBuilder setTimeout(java.time.@Nullable Duration timeout) {
     this.timeout = timeout;
     return this;
   }
 
-  /** Returns the currently set evaluation timeout. */
+  /// Returns the currently set evaluation timeout.
   public java.time.@Nullable Duration getTimeout() {
     return timeout;
   }
 
-  /**
-   * Sets the directory where `package:` modules are cached.
-   *
-   * <p>If {@code null}, the module cache is disabled.
-   */
+  /// Sets the directory where `package:` modules are cached.
+  ///
+  /// If `null`, the module cache is disabled.
   public EvaluatorBuilder setModuleCacheDir(@Nullable Path moduleCacheDir) {
     this.moduleCacheDir = moduleCacheDir;
     return this;
   }
 
-  /**
-   * Returns the directory where `package:` modules are cached. If {@code null}, the module cache is
-   * disabled.
-   */
+  /// Returns the directory where `package:` modules are cached. If `null`, the module cache is
+  /// disabled.
   public @Nullable Path getModuleCacheDir() {
     return moduleCacheDir;
   }
 
-  /**
-   * Sets the desired output format, if any.
-   *
-   * <p>By default, modules support the formats described by {@link OutputFormat}. and fall back to
-   * {@link OutputFormat#PCF} if no format is specified.
-   *
-   * <p>Modules that override {@code output.renderer} in their source code may ignore this option or
-   * may support formats other than those described by {@link OutputFormat}. In particular, most
-   * templates ignore this option and always render the same format.
-   */
+  /// Sets the desired output format, if any.
+  ///
+  /// By default, modules support the formats described by [OutputFormat]. and fall back to
+  /// [OutputFormat#PCF] if no format is specified.
+  ///
+  /// Modules that override `output.renderer` in their source code may ignore this option or may
+  /// support formats other than those described by [OutputFormat]. In particular, most templates
+  /// ignore this option and always render the same format.
   public EvaluatorBuilder setOutputFormat(@Nullable String outputFormat) {
     this.outputFormat = outputFormat;
     return this;
   }
 
-  /**
-   * Sets the desired output format, if any.
-   *
-   * <p>By default, modules support the formats described by {@link OutputFormat}. and fall back to
-   * {@link OutputFormat#PCF} if no format is specified.
-   *
-   * <p>Modules that override {@code output.renderer} in their source code may ignore this option or
-   * may support formats other than those described by {@link OutputFormat}. In particular, most
-   * templates ignore this option and always render the same format.
-   */
+  /// Sets the desired output format, if any.
+  ///
+  /// By default, modules support the formats described by [OutputFormat]. and fall back to
+  /// [OutputFormat#PCF] if no format is specified.
+  ///
+  /// Modules that override `output.renderer` in their source code may ignore this option or may
+  /// support formats other than those described by [OutputFormat]. In particular, most templates
+  /// ignore this option and always render the same format.
   public EvaluatorBuilder setOutputFormat(@Nullable OutputFormat outputFormat) {
     this.outputFormat = outputFormat == null ? null : outputFormat.toString();
     return this;
   }
 
-  /** Returns the currently set output format, if any. */
+  /// Returns the currently set output format, if any.
   public @Nullable String getOutputFormat() {
     return outputFormat;
   }
 
-  /** Sets the project dependencies for the evaluator. */
+  /// Sets the project dependencies for the evaluator.
   public EvaluatorBuilder setProjectDependencies(DeclaredDependencies dependencies) {
     this.dependencies = dependencies;
     return this;
@@ -459,33 +423,31 @@ public final class EvaluatorBuilder {
     return this.dependencies;
   }
 
-  /** Sets whether calls to trace() produce indented, multi-line output. */
+  /// Sets whether calls to trace() produce indented, multi-line output.
   public EvaluatorBuilder setTraceMode(TraceMode traceMode) {
     this.traceMode = traceMode;
     return this;
   }
 
-  /** Returns whether calls to trace() produce indented, multi-line output. */
+  /// Returns whether calls to trace() produce indented, multi-line output.
   public TraceMode getTraceMode() {
     return this.traceMode;
   }
 
-  /** Sets whether power assertions are enabled. */
+  /// Sets whether power assertions are enabled.
   public EvaluatorBuilder setPowerAssertionsEnabled(boolean powerAssertions) {
     this.powerAssertionsEnabled = powerAssertions;
     return this;
   }
 
-  /** Returns whether power assertions are enabled. */
+  /// Returns whether power assertions are enabled.
   public boolean getPowerAssertionsEnabled() {
     return powerAssertionsEnabled;
   }
 
-  /**
-   * Given a project, sets its dependencies, and also applies any evaluator settings if set.
-   *
-   * @throws IllegalStateException if {@link #setSecurityManager(SecurityManager)} was also called.
-   */
+  /// Given a project, sets its dependencies, and also applies any evaluator settings if set.
+  ///
+  /// @throws IllegalStateException if [#setSecurityManager(SecurityManager)] was also called.
   public EvaluatorBuilder applyFromProject(Project project) {
     this.dependencies = project.getDependencies();
     var settings = project.getResolvedEvaluatorSettings();

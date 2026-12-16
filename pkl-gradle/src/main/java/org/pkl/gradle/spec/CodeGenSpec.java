@@ -20,7 +20,7 @@ import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.SourceSet;
 
-/** Configuration options shared between code generators. Documented in user manual. */
+/// Configuration options shared between code generators. Documented in user manual.
 public interface CodeGenSpec extends ModulesSpec {
   DirectoryProperty getOutputDir();
 

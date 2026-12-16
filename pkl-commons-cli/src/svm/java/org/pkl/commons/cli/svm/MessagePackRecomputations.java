@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,12 +19,10 @@ import com.oracle.svm.core.annotate.Alias;
 import com.oracle.svm.core.annotate.RecomputeFieldValue;
 import com.oracle.svm.core.annotate.TargetClass;
 
-/**
- * native-image can't determine how calls to {@link sun.misc.Unsafe#arrayBaseOffset(Class)} affect
- * static fields in msgpack's {@code MessageBuffer}.
- *
- * <p>This informs the compiler which field to re-compute.
- */
+/// native-image can't determine how calls to [sun.misc.Unsafe#arrayBaseOffset(Class)] affect static
+/// fields in msgpack's `MessageBuffer`.
+///
+/// This informs the compiler which field to re-compute.
 @SuppressWarnings("unused")
 @TargetClass(className = "org.msgpack.core.buffer.MessageBuffer")
 final class MessagePackRecomputations {

@@ -35,11 +35,9 @@ import java.util.Set;
 import org.graalvm.collections.EconomicMap;
 import org.pkl.core.util.EconomicMaps;
 
-/**
- * Manages file systems, potentially across multiple evaluator instances.
- *
- * <p>File systems are only closed when the last usage of it closes.
- */
+/// Manages file systems, potentially across multiple evaluator instances.
+///
+/// File systems are only closed when the last usage of it closes.
 public final class FileSystemManager {
   private FileSystemManager() {}
 
@@ -75,10 +73,8 @@ public final class FileSystemManager {
     }
   }
 
-  /**
-   * Possibly close this file system. Will not close if the file system was initialized externally
-   * to Pkl.
-   */
+  /// Possibly close this file system. Will not close if the file system was initialized externally
+  /// to Pkl.
   private static synchronized void close(Handle fs) throws IOException {
     var count = counts.get(fs);
     assert count != null;

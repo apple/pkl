@@ -42,13 +42,11 @@ public abstract class YamlEmitter {
     };
   }
 
-  /**
-   * Tells if {@code ch} has to go through {@link YamlEscaper} instead of being emitted literally.
-   *
-   * <p>0x7F, the C1 block, U+FFFE and U+FFFF are outside {@code c-printable} (YAML 1.2 spec 5.1),
-   * and NEL, LS and PS are line breaks in YAML 1.1. Note that 0x0A is handled by its own {@code
-   * case} in {@link #emit(String, StringBuilder, boolean)} and never reaches here.
-   */
+  /// Tells if `ch` has to go through [YamlEscaper] instead of being emitted literally.
+  ///
+  /// 0x7F, the C1 block, U+FFFE and U+FFFF are outside `c-printable` (YAML 1.2 spec 5.1), and NEL,
+  /// LS and PS are line breaks in YAML 1.1. Note that 0x0A is handled by its own `case` in
+  /// [#emit(String, StringBuilder, boolean)] and never reaches here.
   private static boolean getNeedsEscaping(char ch) {
     return ch < 0x20 || ch >= 0x7F && ch <= 0x9F || ch == 0x2028 || ch == 0x2029 || ch >= 0xFFFE;
   }
@@ -232,7 +230,7 @@ public abstract class YamlEmitter {
     builder.append("null");
   }
 
-  /** `Inf` and `NaN` are already taken care of by {@link #isReservedWord(String)}. */
+  /// `Inf` and `NaN` are already taken care of by [#isReservedWord(String)].
   protected abstract boolean isNumber(String str, int colonIndex);
 
   public final String getResult() {

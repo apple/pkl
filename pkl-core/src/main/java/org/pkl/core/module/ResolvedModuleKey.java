@@ -17,29 +17,24 @@ package org.pkl.core.module;
 
 import java.io.IOException;
 import java.net.URI;
-import org.pkl.core.SecurityManager;
 
-/** SPI for identifying a resolved module and loading its source code. */
+/// SPI for identifying a resolved module and loading its source code.
 public interface ResolvedModuleKey {
-  /** Returns the unresolved module key from which this key was resolved. */
+  /// Returns the unresolved module key from which this key was resolved.
   ModuleKey getOriginal();
 
-  /**
-   * Returns the URI of the resolved module. This URI identifies the location that the module's
-   * source code will be loaded from. If {@link ModuleKey#isCached()} is {@code true}, this URI will
-   * also be used as a cache key for the module.
-   */
+  /// Returns the URI of the resolved module. This URI identifies the location that the module's
+  /// source code will be loaded from. If [ModuleKey#isCached()] is `true`, this URI will also be
+  /// used as a cache key for the module.
   URI getUri();
 
-  /**
-   * Loads module(s) from {@link #getUri()}. All necessary {@link SecurityManager} checks have
-   * already been performed before invoking this method.
-   *
-   * <p>In some cases, a module's source code is already loaded as part of resolving the module,
-   * typically for performance reasons. In such a case, this method will not need to perform any
-   * additional I/O.
-   *
-   * @throws IOException if an I/O error occurs while loading the source code
-   */
+  /// Loads module(s) from [#getUri()]. All necessary [SecurityManager] checks have already been
+  /// performed before invoking this method.
+  ///
+  /// In some cases, a module's source code is already loaded as part of resolving the module,
+  /// typically for performance reasons. In such a case, this method will not need to perform any
+  /// additional I/O.
+  ///
+  /// @throws IOException if an I/O error occurs while loading the source code
   String loadSource() throws IOException;
 }

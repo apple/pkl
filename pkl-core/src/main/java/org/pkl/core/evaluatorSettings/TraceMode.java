@@ -1,5 +1,5 @@
 /*
- * Copyright © 2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2025-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,10 @@
  */
 package org.pkl.core.evaluatorSettings;
 
-/** Dictates the rendering of calls to the trace() method within Pkl. */
+/// Dictates the rendering of calls to the trace() method within Pkl.
 public enum TraceMode {
-  /** All structures passed to trace() will be emitted on a single line. */
+  /// All structures passed to trace() will be emitted on a single line.
   COMPACT,
-  /** All structures passed to trace() will be indented and emitted across multiple lines. */
+  /// All structures passed to trace() will be indented and emitted across multiple lines.
   PRETTY
 }

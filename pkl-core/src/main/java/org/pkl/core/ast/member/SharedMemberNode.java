@@ -23,7 +23,7 @@ import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.ast.MemberNode;
 import org.pkl.core.runtime.VmLanguage;
 
-/** A {@code MemberNode} that is shared between multiple {@linkplain Member members}. */
+/// A `MemberNode` that is shared between multiple [members][Member].
 public class SharedMemberNode extends MemberNode {
   private final SourceSection sourceSection;
   private final SourceSection headerSection;

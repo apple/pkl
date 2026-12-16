@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,17 +37,17 @@ public final class StringUtils {
 
   private StringUtils() {}
 
-  /** Tells if the given Unicode character has Unicode property "White_Space". */
+  /// Tells if the given Unicode character has Unicode property "White_Space".
   public static boolean isWhitespace(int codePoint) {
     return Character.isBmpCodePoint(codePoint) && isWhitespace((char) codePoint);
   }
 
-  /** Tells if the given Java character has Unicode property "White_Space". */
+  /// Tells if the given Java character has Unicode property "White_Space".
   public static boolean isWhitespace(char ch) {
     return TABLE.charAt((MULTIPLIER * ch) >>> SHIFT) == ch;
   }
 
-  /** Tells if all characters of the given string have Unicode property "White_Space". */
+  /// Tells if all characters of the given string have Unicode property "White_Space".
   public static boolean isBlank(String str) {
     for (var i = 0; i < str.length(); i++) {
       if (!isWhitespace(str.charAt(i))) return false;
@@ -55,7 +55,7 @@ public final class StringUtils {
     return true;
   }
 
-  /** Removes any leading and trailing characters with Unicode property "White_Space". */
+  /// Removes any leading and trailing characters with Unicode property "White_Space".
   public static String trim(String str) {
     var index = indexOfNonWhitespace(str);
     if (index == str.length()) return "";
@@ -64,12 +64,12 @@ public final class StringUtils {
     return str.substring(index, lastIndex);
   }
 
-  /** Removes any leading characters with Unicode property "White_Space". */
+  /// Removes any leading characters with Unicode property "White_Space".
   public static String trimStart(String str) {
     return str.substring(indexOfNonWhitespace(str));
   }
 
-  /** Removes any trailing characters with Unicode property "White_Space". */
+  /// Removes any trailing characters with Unicode property "White_Space".
   public static String trimEnd(String str) {
     return str.substring(0, lastIndexOfNonWhitespace(str));
   }

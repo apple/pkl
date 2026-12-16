@@ -48,29 +48,29 @@ import org.pkl.core.util.MutableBoolean;
 
 public abstract class AbstractRenderer implements VmValueVisitor {
 
-  /** The name of this renderer. */
+  /// The name of this renderer.
   protected final String name;
 
   protected final PklConverter converter;
 
-  /** Whether to skip visiting properties with null value (after conversion). */
+  /// Whether to skip visiting properties with null value (after conversion).
   private final boolean skipNullProperties;
 
-  /** Whether to skip visiting entries with null value (after conversion). */
+  /// Whether to skip visiting entries with null value (after conversion).
   private final boolean skipNullEntries;
 
   @LateInit protected Deque<Object> currPath;
 
-  /** The value passed to either {@link #renderDocument(Object)} or {@link #renderValue(Object)}. */
+  /// The value passed to either [#renderDocument(Object)] or [#renderValue(Object)].
   @LateInit private Object topLevelValue;
 
-  /** The value directly enclosing the currently visited value, if any. */
+  /// The value directly enclosing the currently visited value, if any.
   protected @Nullable VmValue enclosingValue;
 
-  /** The (closest) {@link SourceSection} of the value being visited, for better error messages. */
+  /// The (closest) [SourceSection] of the value being visited, for better error messages.
   protected @Nullable SourceSection currSourceSection = null;
 
-  /** Whether we are visiting an entry key or not. */
+  /// Whether we are visiting an entry key or not.
   private boolean isVisitingEntryKey;
 
   protected AbstractRenderer(
@@ -135,9 +135,7 @@ public abstract class AbstractRenderer implements VmValueVisitor {
 
   protected abstract void visitTopLevelValue(Object value);
 
-  /**
-   * Perform logic for rendering a render directive. Render directives should be rendered verbatim.
-   */
+  /// Perform logic for rendering a render directive. Render directives should be rendered verbatim.
   protected abstract void visitRenderDirective(VmTyped value);
 
   protected abstract void startDynamic(VmDynamic value);
@@ -154,18 +152,16 @@ public abstract class AbstractRenderer implements VmValueVisitor {
 
   protected abstract void startMap(VmMap value);
 
-  /**
-   * Visits an element of a {@link VmDynamic}, {@link VmListing}, {@link VmList}, or {@link VmSet}.
-   */
+  /// Visits an element of a [VmDynamic], [VmListing], [VmList], or [VmSet].
   protected abstract void visitElement(long index, Object value, boolean isFirst);
 
-  /** Visits an entry key of a {@link VmDynamic}, {@link VmMapping}, or {@link VmMap}. */
+  /// Visits an entry key of a [VmDynamic], [VmMapping], or [VmMap].
   protected abstract void visitEntryKey(Object key, boolean isFirst);
 
-  /** Visits an entry value of a {@link VmDynamic}, {@link VmMapping}, or {@link VmMap}. */
+  /// Visits an entry value of a [VmDynamic], [VmMapping], or [VmMap].
   protected abstract void visitEntryValue(Object value);
 
-  /** Visits a property of a {@link VmDynamic} or {@link VmTyped}. */
+  /// Visits a property of a [VmDynamic] or [VmTyped].
   protected abstract void visitProperty(Identifier name, Object value, boolean isFirst);
 
   protected abstract void endDynamic(VmDynamic value, boolean isEmpty);

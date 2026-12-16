@@ -18,33 +18,29 @@ package org.pkl.core;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** A container of properties. */
+/// A container of properties.
 public interface Composite extends Value {
-  /** Shorthand for {@code getProperties.containsKey(name)}. */
+  /// Shorthand for `getProperties.containsKey(name)`.
   default boolean hasProperty(String name) {
     return getProperties().containsKey(name);
   }
 
-  /**
-   * Returns the value of the property with the given name, or throws {@link
-   * NoSuchPropertyException} if no such property exists.
-   */
+  /// Returns the value of the property with the given name, or throws [NoSuchPropertyException] if
+  /// no such property exists.
   Object getProperty(String name);
 
-  /** Shorthand for {@code getProperties().get(name)}; */
+  /// Shorthand for `getProperties().get(name)`;
   default @Nullable Object getPropertyOrNull(String name) {
     return getProperties().get(name);
   }
 
-  /**
-   * Same as {@link #getProperty} except that this method returns {@code null} instead of {@link
-   * PNull} for Pkl value {@code null}.
-   */
+  /// Same as [#getProperty] except that this method returns `null` instead of [PNull] for Pkl value
+  /// `null`.
   default @Nullable Object get(String name) {
     var result = getProperty(name);
     return result instanceof PNull ? null : result;
   }
 
-  /** Returns the properties of this composite. */
+  /// Returns the properties of this composite.
   Map<String, Object> getProperties();
 }

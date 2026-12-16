@@ -24,17 +24,17 @@ public final class AnsiStringBuilder {
   private final StringBuilder builder = new StringBuilder();
   private final boolean usingColor;
 
-  /** The set of ansi codes currently applied. */
+  /// The set of ansi codes currently applied.
   private Set<AnsiCode> currentCodes = EnumSet.noneOf(AnsiCode.class);
 
-  /** The set of ansi codes intended to be applied the next time text is written. */
+  /// The set of ansi codes intended to be applied the next time text is written.
   private Set<AnsiCode> declaredCodes = EnumSet.noneOf(AnsiCode.class);
 
   public AnsiStringBuilder(boolean usingColor) {
     this.usingColor = usingColor;
   }
 
-  /** Append {@code value} to the string, ensuring it is formatted with {@code codes}. */
+  /// Append `value` to the string, ensuring it is formatted with `codes`.
   public AnsiStringBuilder append(Set<AnsiCode> codes, String value) {
     if (!usingColor) {
       builder.append(value);
@@ -48,7 +48,7 @@ public final class AnsiStringBuilder {
     return this;
   }
 
-  /** Append {@code value} to the string, ensuring it is formatted with {@code codes}. */
+  /// Append `value` to the string, ensuring it is formatted with `codes`.
   public AnsiStringBuilder append(AnsiCode code, int value) {
     if (!usingColor) {
       builder.append(value);
@@ -62,7 +62,7 @@ public final class AnsiStringBuilder {
     return this;
   }
 
-  /** Append {@code value} to the string, ensuring it is formatted with {@code codes}. */
+  /// Append `value` to the string, ensuring it is formatted with `codes`.
   public AnsiStringBuilder append(AnsiCode code, String value) {
     if (!usingColor) {
       builder.append(value);
@@ -76,25 +76,21 @@ public final class AnsiStringBuilder {
     return this;
   }
 
-  /**
-   * Apply {@code code} to every appended element within {@code runnable}.
-   *
-   * <p>This is a helper method. With this:
-   *
-   * <ul>
-   *   <li>There is no need to repeat the same style for multiple appends in a row.
-   *   <li>The parent style is added to any styles added applied in the children.
-   *       <p>For example, in the following snippet, {@code "hello"} is formatted in both bold and
-   *       red:
-   *       <pre>{@code
-   * var sb = new AnsiCodingStringBuilder(true);
-   * sb.append(AnsiCode.RED, () -> {
-   *   sb.append(AnsiCode.BOLD, "hello");
-   * });
-   *
-   * }</pre>
-   * </ul>
-   */
+  /// Apply `code` to every appended element within `runnable`.
+  ///
+  /// This is a helper method. With this:
+  ///
+  /// - There is no need to repeat the same style for multiple appends in a row.
+  /// - The parent style is added to any styles added applied in the children.
+  ///
+  ///   For example, in the following snippet, `"hello"` is formatted in both bold and red:
+  ///
+  /// ```
+  /// var sb = new AnsiCodingStringBuilder(true);
+  /// sb.append(AnsiCode.RED, () -> {
+  ///   sb.append(AnsiCode.BOLD, "hello");
+  /// });
+  /// ```
   public AnsiStringBuilder append(AnsiCode code, Runnable runnable) {
     if (!usingColor) {
       runnable.run();
@@ -121,7 +117,7 @@ public final class AnsiStringBuilder {
     return this;
   }
 
-  /** Provides a runnable where anything appended is not affected by the existing context. */
+  /// Provides a runnable where anything appended is not affected by the existing context.
   public AnsiStringBuilder appendSandboxed(Runnable runnable) {
     if (!usingColor) {
       runnable.run();
@@ -140,11 +136,9 @@ public final class AnsiStringBuilder {
     return this;
   }
 
-  /**
-   * Append a string whose contents are unknown, and might contain ANSI color codes.
-   *
-   * <p>Always add a reset and re-apply all colors after appending the string.
-   */
+  /// Append a string whose contents are unknown, and might contain ANSI color codes.
+  ///
+  /// Always add a reset and re-apply all colors after appending the string.
   public AnsiStringBuilder appendUntrusted(String value) {
     appendCodes();
     builder.append(value);
@@ -155,55 +149,43 @@ public final class AnsiStringBuilder {
     return this;
   }
 
-  /**
-   * Append {@code value} to the string.
-   *
-   * <p>If called within {@link #append(AnsiCode, Runnable)}, applies any styles in the current
-   * context.
-   */
+  /// Append `value` to the string.
+  ///
+  /// If called within [#append(AnsiCode, Runnable)], applies any styles in the current context.
   public AnsiStringBuilder append(String value) {
     appendCodes();
     builder.append(value);
     return this;
   }
 
-  /**
-   * Append the string representation of {@code value} to the string.
-   *
-   * <p>If called within {@link #append(AnsiCode, Runnable)}, applies any styles in the current
-   * context.
-   */
+  /// Append the string representation of `value` to the string.
+  ///
+  /// If called within [#append(AnsiCode, Runnable)], applies any styles in the current context.
   public AnsiStringBuilder append(char value) {
     appendCodes();
     builder.append(value);
     return this;
   }
 
-  /**
-   * Append the string representation of {@code value} to the string.
-   *
-   * <p>If called within {@link #append(AnsiCode, Runnable)}, applies any styles in the current
-   * context.
-   */
+  /// Append the string representation of `value` to the string.
+  ///
+  /// If called within [#append(AnsiCode, Runnable)], applies any styles in the current context.
   public AnsiStringBuilder append(int value) {
     appendCodes();
     builder.append(value);
     return this;
   }
 
-  /**
-   * Append the string representation of {@code value} to the string.
-   *
-   * <p>If called within {@link #append(AnsiCode, Runnable)}, applies any styles in the current
-   * context.
-   */
+  /// Append the string representation of `value` to the string.
+  ///
+  /// If called within [#append(AnsiCode, Runnable)], applies any styles in the current context.
   public AnsiStringBuilder append(Object value) {
     appendCodes();
     builder.append(value);
     return this;
   }
 
-  /** Returns a fresh instance of this string builder. */
+  /// Returns a fresh instance of this string builder.
   public AnsiStringBuilder newInstance() {
     return new AnsiStringBuilder(usingColor);
   }
@@ -220,7 +202,7 @@ public final class AnsiStringBuilder {
     builder.setLength(length);
   }
 
-  /** Builds the data represented by this builder into a {@link String}. */
+  /// Builds the data represented by this builder into a [String].
   public String toString() {
     // be a good citizen and unset any ansi escape codes currently set.
     reset();

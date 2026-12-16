@@ -38,7 +38,7 @@ import org.pkl.core.runtime.VmException;
 import org.pkl.core.runtime.VmImportAnalyzer;
 import org.pkl.core.runtime.VmUtils;
 
-/** Utility library for static analysis of Pkl programs. */
+/// Utility library for static analysis of Pkl programs.
 public class Analyzer {
   private final StackFrameTransformer transformer;
   private final boolean color;
@@ -68,11 +68,9 @@ public class Analyzer {
     this.traceMode = traceMode;
   }
 
-  /**
-   * Builds a graph of imports from the provided source modules.
-   *
-   * <p>For details, see {@link ImportGraph}.
-   */
+  /// Builds a graph of imports from the provided source modules.
+  ///
+  /// For details, see [ImportGraph].
   public ImportGraph importGraph(URI... sources) {
     var context = createContext();
     try {
@@ -97,28 +95,27 @@ public class Analyzer {
     var packageResolver =
         PackageResolver.getInstance(
             securityManager, HttpClient.builder().buildLazily(), moduleCacheDir);
-    return VmUtils.createContext(
-        () -> {
-          VmContext vmContext = VmContext.get(null);
-          vmContext.initialize(
-              new VmContext.Holder(
-                  transformer,
-                  securityManager,
-                  httpClient,
-                  moduleResolver,
-                  new ResourceManager(securityManager, List.of()),
-                  Loggers.stdErr(),
-                  Map.of(),
-                  Map.of(),
-                  moduleCacheDir,
-                  null,
-                  packageResolver,
-                  projectDependencies == null
-                      ? null
-                      : new ProjectDependenciesManager(
-                          projectDependencies, moduleResolver, securityManager),
-                  traceMode,
-                  false));
-        });
+    return VmUtils.createContext(() -> {
+      VmContext vmContext = VmContext.get(null);
+      vmContext.initialize(
+          new VmContext.Holder(
+              transformer,
+              securityManager,
+              httpClient,
+              moduleResolver,
+              new ResourceManager(securityManager, List.of()),
+              Loggers.stdErr(),
+              Map.of(),
+              Map.of(),
+              moduleCacheDir,
+              null,
+              packageResolver,
+              projectDependencies == null
+                  ? null
+                  : new ProjectDependenciesManager(
+                      projectDependencies, moduleResolver, securityManager),
+              traceMode,
+              false));
+    });
   }
 }

@@ -72,7 +72,7 @@ import org.pkl.parser.syntax.ImportClause;
 import org.pkl.parser.syntax.ModuleDecl;
 
 public final class VmUtils {
-  /** See {@link VmUtils#shouldRunTypeCheck(VirtualFrame)}. */
+  /// See [VmUtils#shouldRunTypeCheck(VirtualFrame)].
   public static final Object SKIP_TYPECHECK_MARKER = new Object();
 
   public static final String REPL_TEXT = "repl:text";
@@ -155,12 +155,12 @@ public final class VmUtils {
     return text.lines().map(line -> indent + line).collect(Collectors.joining("\n"));
   }
 
-  /** Returns the receiver of the message that was dispatched to the currently executing code. */
+  /// Returns the receiver of the message that was dispatched to the currently executing code.
   public static @Nullable Object getReceiverOrNull(Frame frame) {
     return frame.getArguments()[0];
   }
 
-  /** Returns the receiver of the message that was dispatched to the currently executing code. */
+  /// Returns the receiver of the message that was dispatched to the currently executing code.
   public static Object getReceiver(Frame frame) {
     var result = getReceiverOrNull(frame);
     assert result != null;
@@ -179,7 +179,7 @@ public final class VmUtils {
     return (VmTyped) getReceiver(frame);
   }
 
-  /** Returns the type arguments of the currently executing code. */
+  /// Returns the type arguments of the currently executing code.
   public static @Nullable VmTypeArgument getTypeArgumentOrNull(Frame frame, int slot) {
     if (slot < 0) return null;
     return (VmTypeArgument) frame.getObject(slot);
@@ -194,12 +194,12 @@ public final class VmUtils {
     return getTypeArgumentOrNull(getEnclosingFrame(getOwner(frame), levelsUp), slot);
   }
 
-  /** Returns the owner of the currently executing code. */
+  /// Returns the owner of the currently executing code.
   public static @Nullable VmObjectLike getOwnerOrNull(Frame frame) {
     return (VmObjectLike) frame.getArguments()[1];
   }
 
-  /** Returns the owner of the currently executing code. */
+  /// Returns the owner of the currently executing code.
   public static VmObjectLike getOwner(Frame frame) {
     var result = getOwnerOrNull(frame);
     assert result != null;
@@ -256,7 +256,7 @@ public final class VmUtils {
     return frame;
   }
 
-  /** Returns a `ObjectMember`'s key while executing the corresponding `MemberNode`. */
+  /// Returns a `ObjectMember`'s key while executing the corresponding `MemberNode`.
   public static Object getMemberKey(Frame frame) {
     return frame.getArguments()[2];
   }
@@ -351,10 +351,8 @@ public final class VmUtils {
     return readMemberOrNull(receiver, memberKey, true, IndirectCallNode.getUncached());
   }
 
-  /**
-   * Before calling this method, always try `VmObject.getCachedValue()`. (This method writes to the
-   * cache, but doesn't read from it.)
-   */
+  /// Before calling this method, always try `VmObject.getCachedValue()`. (This method writes to the
+  /// cache, but doesn't read from it.)
   public static Object doReadMember(
       VmObjectLike receiver, VmObjectLike owner, Object memberKey, ObjectMember member) {
     return doReadMember(receiver, owner, memberKey, member, true, IndirectCallNode.getUncached());
@@ -389,11 +387,9 @@ public final class VmUtils {
     return null;
   }
 
-  /**
-   * Before calling this method, always try `VmObject.getCachedValue()`. (This method writes to the
-   * cache, but doesn't read from it. When {@code checkType} is {@code false}, the computed value is
-   * not cached because it might not have been type checked.)
-   */
+  /// Before calling this method, always try `VmObject.getCachedValue()`. (This method writes to the
+  /// cache, but doesn't read from it. When `checkType` is `false`, the computed value is not cached
+  /// because it might not have been type checked.)
   public static Object doReadMember(
       VmObjectLike receiver,
       VmObjectLike owner,
@@ -473,10 +469,7 @@ public final class VmUtils {
     return result;
   }
 
-  /**
-   * Copies the slots specified by {@code slotsToCopy} locals from {@code sourceFrame} into {@code
-   * targetFrame}.
-   */
+  /// Copies the slots specified by `slotsToCopy` locals from `sourceFrame` into `targetFrame`.
   public static void copyLocals(
       VirtualFrame sourceFrame, VirtualFrame targetFrame, int[] slotsToCopy) {
     if (slotsToCopy.length == 0) return;
@@ -787,7 +780,7 @@ public final class VmUtils {
     return format;
   }
 
-  /** Creates a constant object property that has no corresponding definition in Pkl code. */
+  /// Creates a constant object property that has no corresponding definition in Pkl code.
   public static ObjectMember createSyntheticObjectProperty(
       @Nullable Identifier identifier, String qualifiedName, Object constantValue) {
     var member =
@@ -801,7 +794,7 @@ public final class VmUtils {
     return member;
   }
 
-  /** Creates a constant object entry that has no corresponding definition in Pkl code. */
+  /// Creates a constant object entry that has no corresponding definition in Pkl code.
   public static ObjectMember createSyntheticObjectEntry(
       String qualifiedName, Object constantValue) {
     var member =
@@ -815,7 +808,7 @@ public final class VmUtils {
     return member;
   }
 
-  /** Creates a constant object element that has no corresponding definition in Pkl code. */
+  /// Creates a constant object element that has no corresponding definition in Pkl code.
   public static ObjectMember createSyntheticObjectElement(
       String qualifiedName, Object constantValue) {
     var member =
@@ -1026,15 +1019,13 @@ public final class VmUtils {
     }
   }
 
-  /**
-   * Create a fake module that declares all the local properties that exist in {@code module}, so
-   * that AstBuilder can correctly resolve variables.
-   *
-   * <p>Additionally, return a {@link org.pkl.parser.syntax.Node} with its span calculated in terms
-   * of this fake module.
-   *
-   * <p>This created module is never executed.
-   */
+  /// Create a fake module that declares all the local properties that exist in `module`, so that
+  /// AstBuilder can correctly resolve variables.
+  ///
+  /// Additionally, return a [org.pkl.parser.syntax.Node] with its span calculated in terms of this
+  /// fake module.
+  ///
+  /// This created module is never executed.
   public static Pair<String, org.pkl.parser.syntax.Node> buildSyntheticModuleText(
       org.pkl.parser.syntax.Node syntaxNode, VmTyped module, String srcText) {
     if (syntaxNode instanceof ModuleDecl) {
@@ -1139,14 +1130,12 @@ public final class VmUtils {
     return map.get(key);
   }
 
-  /**
-   * If true, the value computed by this node is not the final value exposed to user code but will
-   * still be amended.
-   *
-   * <p>Used to disable type check for to-be-amended properties. See {@link
-   * org.pkl.core.runtime.VmUtils#SKIP_TYPECHECK_MARKER}. IDEA: might be more appropriate to only
-   * skip constraints check
-   */
+  /// If true, the value computed by this node is not the final value exposed to user code but will
+  /// still be amended.
+  ///
+  /// Used to disable type check for to-be-amended properties. See
+  /// [org.pkl.core.runtime.VmUtils#SKIP_TYPECHECK_MARKER]. IDEA: might be more appropriate to only
+  /// skip constraints check
   public static boolean shouldRunTypeCheck(VirtualFrame frame) {
     return frame.getArguments().length != 4
         || frame.getArguments()[3] != VmUtils.SKIP_TYPECHECK_MARKER;
@@ -1157,7 +1146,7 @@ public final class VmUtils {
     return str1 + str2;
   }
 
-  /** Check that a value is a VmTyped and that it inherits from the given class */
+  /// Check that a value is a VmTyped and that it inherits from the given class
   public static VmTyped checkAmends(Object value, VmClass clazz) {
     if (!(value instanceof VmTyped typed)) {
       throw new VmExceptionBuilder().typeMismatch(value, clazz).build();
@@ -1165,7 +1154,7 @@ public final class VmUtils {
     return checkAmends(typed, clazz);
   }
 
-  /** Check that a typed value inherits from the given class */
+  /// Check that a typed value inherits from the given class
   public static VmTyped checkAmends(VmTyped value, VmClass clazz) {
     if (!value.getVmClass().isSubclassOf(clazz)) {
       throw new VmExceptionBuilder().typeMismatch(value.getVmClass(), clazz).build();
@@ -1194,7 +1183,7 @@ public final class VmUtils {
     return truffleStackTraceElements != null && truffleStackTraceElements.size() < 100;
   }
 
-  /** Removes `_` from numbers to be parsed. Returns the string unmodified if it's invalid. */
+  /// Removes `_` from numbers to be parsed. Returns the string unmodified if it's invalid.
   public static String removeUnderscoresFromNumber(String number, boolean allowExponents) {
     if (number.indexOf('_') < 0) return number;
 

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-/** An element of a Pkl stack trace. */
+/// An element of a Pkl stack trace.
 // better name would be `StackTraceElement`
 public final class StackFrame {
   private final String moduleUri;
@@ -58,46 +58,44 @@ public final class StackFrame {
     this.endColumn = endColumn;
   }
 
-  /** Returns the module URI to display for this frame. May not be a syntactically valid URI. */
+  /// Returns the module URI to display for this frame. May not be a syntactically valid URI.
   public String getModuleUri() {
     return moduleUri;
   }
 
-  /** Returns a copy of this frame with the given module URI. */
+  /// Returns a copy of this frame with the given module URI.
   public StackFrame withModuleUri(String moduleUri) {
     return new StackFrame(
         moduleUri, memberName, sourceLines, startLine, startColumn, endLine, endColumn);
   }
 
-  /** Returns the qualified name of the property or function corresponding to this frame, if any. */
+  /// Returns the qualified name of the property or function corresponding to this frame, if any.
   public @Nullable String getMemberName() {
     return memberName;
   }
 
-  /**
-   * Returns the lines of source code corresponding to this frame. The first line has line number
-   * {@link #getStartLine}. The last line has line number {@link #getEndLine()}.
-   */
+  /// Returns the lines of source code corresponding to this frame. The first line has line number
+  /// [#getStartLine]. The last line has line number [#getEndLine()].
   public List<String> getSourceLines() {
     return sourceLines;
   }
 
-  /** Returns the start line number (1-based) corresponding to this frame. */
+  /// Returns the start line number (1-based) corresponding to this frame.
   public int getStartLine() {
     return startLine;
   }
 
-  /** Returns the start column number (1-based) corresponding to this frame. */
+  /// Returns the start column number (1-based) corresponding to this frame.
   public int getStartColumn() {
     return startColumn;
   }
 
-  /** Returns the end line number (1-based) corresponding to this frame. */
+  /// Returns the end line number (1-based) corresponding to this frame.
   public int getEndLine() {
     return endLine;
   }
 
-  /** Returns the end column number (1-based) corresponding to this frame. */
+  /// Returns the end column number (1-based) corresponding to this frame.
   public int getEndColumn() {
     return endColumn;
   }

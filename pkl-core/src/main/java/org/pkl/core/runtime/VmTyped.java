@@ -46,7 +46,7 @@ public final class VmTyped extends VmObject {
     this.clazz = clazz;
   }
 
-  /** Constructs a VmTyped whose clazz will be initialized using lateInitVmClass() later. */
+  /// Constructs a VmTyped whose clazz will be initialized using lateInitVmClass() later.
   public VmTyped(
       MaterializedFrame enclosingFrame,
       @Nullable VmTyped parent,

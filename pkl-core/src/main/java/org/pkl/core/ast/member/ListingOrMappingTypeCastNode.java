@@ -23,7 +23,7 @@ import org.pkl.core.ast.PklRootNode;
 import org.pkl.core.ast.type.TypeNode;
 import org.pkl.core.runtime.VmLanguage;
 
-/** Performs a typecast on a Mapping entry value, or a Listing element. */
+/// Performs a typecast on a Mapping entry value, or a Listing element.
 public final class ListingOrMappingTypeCastNode extends PklRootNode {
 
   @Child private TypeNode typeNode;

@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.PklRootNode;
 import org.pkl.core.runtime.VmLanguage;
 
-/** Root node for a mixin used as default value for type `Mixin<Foo>`. */
+/// Root node for a mixin used as default value for type `Mixin<foo>`.
 public final class IdentityMixinNode extends PklRootNode {
   private final SourceSection sourceSection;
   private final String qualifiedName;

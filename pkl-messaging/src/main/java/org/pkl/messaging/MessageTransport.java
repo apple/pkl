@@ -17,7 +17,7 @@ package org.pkl.messaging;
 
 import java.io.IOException;
 
-/** A bidirectional transport for sending and receiving messages. */
+/// A bidirectional transport for sending and receiving messages.
 public interface MessageTransport extends AutoCloseable {
   interface OneWayHandler {
     void handleOneWay(Message.OneWay msg) throws ProtocolException;

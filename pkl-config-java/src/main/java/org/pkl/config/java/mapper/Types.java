@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,10 +22,8 @@ import java.lang.reflect.Type;
 import java.util.*;
 import org.pkl.core.Pair;
 
-/**
- * A factory for parameterized type literals such as {@code List<String>} or {@code MyClass<Foo,
- * Bar>}. Used to express the desired target type in {@link ValueMapper#map(Object, Type)}.
- */
+/// A factory for parameterized type literals such as `List<String>` or `MyClass<Foo, Bar>`. Used to
+/// express the desired target type in [ValueMapper#map(Object, Type)].
 public final class Types {
   private Types() {}
 

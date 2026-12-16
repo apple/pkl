@@ -28,7 +28,7 @@ import org.pkl.core.ast.member.ObjectMember;
 import org.pkl.core.util.CollectionUtils;
 import org.pkl.core.util.EconomicMaps;
 
-/** Corresponds to `pkl.base#Object`. */
+/// Corresponds to `pkl.base#Object`.
 public abstract class VmObject extends VmObjectLike {
   private static final byte START_SHALLOW_FORCE_FLAG = 0x1;
   private static final byte START_DEEP_FORCE_FLAG = 0x2;
@@ -149,7 +149,7 @@ public abstract class VmObject extends VmObjectLike {
     return (flags & (START_SHALLOW_FORCE_FLAG | START_DEEP_FORCE_FLAG)) != 0;
   }
 
-  /** Evaluates this object's members. Skips local, hidden, and external members. */
+  /// Evaluates this object's members. Skips local, hidden, and external members.
   @Override
   public final void force(boolean allowUndefinedValues, boolean recurse) {
     var oldFlags = flags;
@@ -217,12 +217,10 @@ public abstract class VmObject extends VmObjectLike {
     return VmValueRenderer.singleLine(Integer.MAX_VALUE).render(this);
   }
 
-  /**
-   * Exports this object's members. Skips local members, hidden members, class definitions, and type
-   * aliases.
-   *
-   * <p>Assumes that this object has already been forced.
-   */
+  /// Exports this object's members. Skips local members, hidden members, class definitions, and
+  /// type aliases.
+  ///
+  /// Assumes that this object has already been forced.
   @TruffleBoundary
   protected final Map<String, Object> exportMembers() {
     assert isDeepForced() : "Value was not forced prior to export";

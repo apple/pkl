@@ -26,7 +26,7 @@ import org.pkl.messaging.Message.OneWay;
 import org.pkl.messaging.Message.Response;
 import org.pkl.messaging.util.ErrorMessages;
 
-/** Factory methods for creating [MessageTransport]s. */
+/// Factory methods for creating [MessageTransport]s.
 public final class MessageTransports {
   private MessageTransports() {}
 
@@ -37,13 +37,13 @@ public final class MessageTransports {
     void log(String msg);
   }
 
-  /** Creates a message transport that reads from [inputStream] and writes to [outputStream]. */
+  /// Creates a message transport that reads from [inputStream] and writes to [outputStream].
   public static MessageTransport stream(
       MessageDecoder decoder, MessageEncoder encoder, Logger logger) {
     return new EncodingMessageTransport(decoder, encoder, logger);
   }
 
-  /** Creates "client" and "server" transports that are directly connected to each other. */
+  /// Creates "client" and "server" transports that are directly connected to each other.
   public static DirectTransports direct(Logger logger) {
     var transport1 = new DirectMessageTransport(logger);
     var transport2 = new DirectMessageTransport(logger);
@@ -129,11 +129,11 @@ public final class MessageTransports {
 
     private final Logger logger;
     private OneWayHandler oneWayHandler =
-        (msg) -> {
+        msg -> {
           throw new ProtocolException("Cannot receive one-way messages before transport start.");
         };
     private RequestHandler requestHandler =
-        (msg) -> {
+        msg -> {
           throw new ProtocolException("Cannot receive request messages before transport start.");
         };
     private final Map<Long, ResponseHandler> responseHandlers = new ConcurrentHashMap<>();

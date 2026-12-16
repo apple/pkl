@@ -28,10 +28,8 @@ import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.*;
 import org.pkl.core.util.EconomicMaps;
 
-/**
- * Object literal that contains elements (and possibly properties) but not entries. Example: `new
- * foo { "pigeon" }`
- */
+/// Object literal that contains elements (and possibly properties) but not entries. Example: `new
+/// foo { "pigeon" }`
 @ImportStatic({BaseModule.class, VmUtils.class})
 public abstract class ElementsLiteralNode extends SpecializedObjectLiteralNode {
   private final ObjectMember[] elements;

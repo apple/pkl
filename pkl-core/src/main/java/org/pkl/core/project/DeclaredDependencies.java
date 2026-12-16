@@ -26,33 +26,25 @@ public record DeclaredDependencies(
     Map<String, DeclaredDependencies> localDependencies,
     URI projectFileUri,
     @Nullable PackageUri myPackageUri) {
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #localDependencies()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#localDependencies()].
   @Deprecated(forRemoval = true)
   public Map<String, DeclaredDependencies> getLocalDependencies() {
     return localDependencies;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #remoteDependencies()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#remoteDependencies()].
   @Deprecated(forRemoval = true)
   public Map<String, RemoteDependency> getRemoteDependencies() {
     return remoteDependencies;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #projectFileUri()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#projectFileUri()].
   @Deprecated(forRemoval = true)
   public URI getProjectFileUri() {
     return projectFileUri;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #myPackageUri()}.
-   */
+  /// @deprecated As of 0.28.0, replaced by [#myPackageUri()].
   @Deprecated(forRemoval = true)
   public @Nullable PackageUri getMyPackageUri() {
     return myPackageUri;

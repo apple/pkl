@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmMap;
 import org.pkl.core.runtime.VmUtils;
 
-/** Delegates to the equally named key of the map stored in extra storage. */
+/// Delegates to the equally named key of the map stored in extra storage.
 public final class DelegateToExtraStorageMapOrParentNode extends ExpressionNode {
   @Override
   public Object executeGeneric(VirtualFrame frame) {

@@ -71,10 +71,10 @@ public class PklPlugin implements Plugin<Project> {
 
   private static final String MIN_GRADLE_VERSION = "8.2";
 
-  /** Gradle task group for code generation tasks. */
+  /// Gradle task group for code generation tasks.
   public static final String CODEGEN_GROUP = "codegen";
 
-  /** Gradle task group for documentation tasks. */
+  /// Gradle task group for documentation tasks.
   public static final String DOCUMENTATION_GROUP = "documentation";
 
   @Override
@@ -102,220 +102,196 @@ public class PklPlugin implements Plugin<Project> {
 
   private void configureProjectPackageTasks(
       Project project, NamedDomainObjectContainer<ProjectPackageSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
-          spec.getOutputPath()
-              .convention(project.getLayout().getBuildDirectory().dir("generated/pkl/packages"));
-          spec.getOverwrite().convention(false);
-          var packageTask = createTask(project, ProjectPackageTask.class, spec);
-          packageTask.configure(
-              task -> {
-                task.getProjectDirectories().from(spec.getProjectDirectories());
-                task.getOutputPath().set(spec.getOutputPath());
-                task.getSkipPublishCheck().set(spec.getSkipPublishCheck());
-                task.getInstall().set(spec.getInstall());
-                task.getJunitReportsDir().set(spec.getJunitReportsDir());
-                task.getOverwrite().set(spec.getOverwrite());
-                task.getTestReporter().set(spec.getTestReporter());
-              });
-          project
-              .getPluginManager()
-              .withPlugin(
-                  "base",
-                  appliedPlugin ->
-                      project
-                          .getTasks()
-                          .named(
-                              LifecycleBasePlugin.BUILD_TASK_NAME,
-                              it -> it.dependsOn(packageTask)));
-        });
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
+      spec.getOutputPath()
+          .convention(project.getLayout().getBuildDirectory().dir("generated/pkl/packages"));
+      spec.getOverwrite().convention(false);
+      var packageTask = createTask(project, ProjectPackageTask.class, spec);
+      packageTask.configure(task -> {
+        task.getProjectDirectories().from(spec.getProjectDirectories());
+        task.getOutputPath().set(spec.getOutputPath());
+        task.getSkipPublishCheck().set(spec.getSkipPublishCheck());
+        task.getInstall().set(spec.getInstall());
+        task.getJunitReportsDir().set(spec.getJunitReportsDir());
+        task.getOverwrite().set(spec.getOverwrite());
+        task.getTestReporter().set(spec.getTestReporter());
+      });
+      project
+          .getPluginManager()
+          .withPlugin(
+              "base",
+              appliedPlugin ->
+                  project
+                      .getTasks()
+                      .named(LifecycleBasePlugin.BUILD_TASK_NAME, it -> it.dependsOn(packageTask)));
+    });
   }
 
   private void configureProjectResolveTasks(
       Project project, NamedDomainObjectContainer<ProjectResolveSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
-          var resolveTask = createTask(project, ProjectResolveTask.class, spec);
-          resolveTask.configure(
-              task -> task.getProjectDirectories().from(spec.getProjectDirectories()));
-        });
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
+      var resolveTask = createTask(project, ProjectResolveTask.class, spec);
+      resolveTask.configure(
+          task -> task.getProjectDirectories().from(spec.getProjectDirectories()));
+    });
   }
 
   private void configureAnalyzeImportsTasks(
       Project project, NamedDomainObjectContainer<AnalyzeImportsSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
-          spec.getOutputFormat().convention(OutputFormat.PCF.toString());
-          var analyzeImportsTask = createTask(project, AnalyzeImportsTask.class, spec);
-          var layout = project.getLayout();
-          var providers = project.getProviders();
-          analyzeImportsTask.configure(
-              task -> {
-                task.getOutputFormat().set(spec.getOutputFormat());
-                task.getOutputFile().set(spec.getOutputFile());
-                configureModulesTask(layout, providers, task, spec, null, null);
-              });
-        });
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
+      spec.getOutputFormat().convention(OutputFormat.PCF.toString());
+      var analyzeImportsTask = createTask(project, AnalyzeImportsTask.class, spec);
+      var layout = project.getLayout();
+      var providers = project.getProviders();
+      analyzeImportsTask.configure(task -> {
+        task.getOutputFormat().set(spec.getOutputFormat());
+        task.getOutputFile().set(spec.getOutputFile());
+        configureModulesTask(layout, providers, task, spec, null, null);
+      });
+    });
   }
 
   private void configureEvalTasks(Project project, NamedDomainObjectContainer<EvalSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
-          spec.getOutputFile()
-              .convention(
-                  project
-                      .getLayout()
-                      .getProjectDirectory()
-                      // %{moduleDir} is resolved relatively to the working directory,
-                      // and the working directory is set to the project directory,
-                      // so this path works correctly.
-                      .file("%{moduleDir}/%{moduleName}.%{outputFormat}"));
-          spec.getOutputFormat().convention(OutputFormat.PCF.toString());
-          spec.getModuleOutputSeparator()
-              .convention(CliEvaluatorOptions.Companion.getDefaults().getModuleOutputSeparator());
-          spec.getExpression()
-              .convention(CliEvaluatorOptions.Companion.getDefaults().getExpression());
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
+      spec.getOutputFile()
+          .convention(
+              project
+                  .getLayout()
+                  .getProjectDirectory()
+                  // %{moduleDir} is resolved relatively to the working directory,
+                  // and the working directory is set to the project directory,
+                  // so this path works correctly.
+                  .file("%{moduleDir}/%{moduleName}.%{outputFormat}"));
+      spec.getOutputFormat().convention(OutputFormat.PCF.toString());
+      spec.getModuleOutputSeparator()
+          .convention(CliEvaluatorOptions.Companion.getDefaults().getModuleOutputSeparator());
+      spec.getExpression().convention(CliEvaluatorOptions.Companion.getDefaults().getExpression());
 
-          createModulesTask(project, EvalTask.class, spec)
-              .configure(
-                  task -> {
-                    task.getOutputFile().set(spec.getOutputFile());
-                    task.getOutputFormat().set(spec.getOutputFormat());
-                    task.getModuleOutputSeparator().set(spec.getModuleOutputSeparator());
-                    task.getMultipleFileOutputDir().set(spec.getMultipleFileOutputDir());
-                    task.getExpression().set(spec.getExpression());
-                  });
-        });
+      createModulesTask(project, EvalTask.class, spec)
+          .configure(task -> {
+            task.getOutputFile().set(spec.getOutputFile());
+            task.getOutputFormat().set(spec.getOutputFormat());
+            task.getModuleOutputSeparator().set(spec.getModuleOutputSeparator());
+            task.getMultipleFileOutputDir().set(spec.getMultipleFileOutputDir());
+            task.getExpression().set(spec.getExpression());
+          });
+    });
   }
 
   private void configureJavaCodeGenTasks(
       Project project, NamedDomainObjectContainer<JavaCodeGenSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
-          configureCodeGenSpec(project, spec);
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
+      configureCodeGenSpec(project, spec);
 
-          spec.getGenerateGetters().convention(false);
-          spec.getGenerateJavadoc().convention(false);
-          // Not using `convention()` so that users can disable generation of
-          // constructor parameters annotations by setting this property to `null`.
-          spec.getParamsAnnotation()
-              .set(
-                  project.provider(
-                      () ->
-                          spec.getGenerateSpringBootConfig().get()
-                              ? null
-                              : "org.pkl.config.java.mapper.Named"));
+      spec.getGenerateGetters().convention(false);
+      spec.getGenerateJavadoc().convention(false);
+      // Not using `convention()` so that users can disable generation of
+      // constructor parameters annotations by setting this property to `null`.
+      spec.getParamsAnnotation()
+          .set(
+              project.provider(() ->
+                  spec.getGenerateSpringBootConfig().get()
+                      ? null
+                      : "org.pkl.config.java.mapper.Named"));
 
-          createModulesTask(project, JavaCodeGenTask.class, spec)
-              .configure(
-                  task -> {
-                    task.setDescription("Generates Java code from Pkl modules.");
-                    task.setGroup(CODEGEN_GROUP);
-                    configureCodeGenTask(task, spec);
-                    task.getGenerateGetters().set(spec.getGenerateGetters());
-                    task.getGenerateJavadoc().set(spec.getGenerateJavadoc());
-                    task.getParamsAnnotation().set(spec.getParamsAnnotation());
-                    task.getNonNullAnnotation().set(spec.getNonNullAnnotation());
-                  });
-        });
+      createModulesTask(project, JavaCodeGenTask.class, spec)
+          .configure(task -> {
+            task.setDescription("Generates Java code from Pkl modules.");
+            task.setGroup(CODEGEN_GROUP);
+            configureCodeGenTask(task, spec);
+            task.getGenerateGetters().set(spec.getGenerateGetters());
+            task.getGenerateJavadoc().set(spec.getGenerateJavadoc());
+            task.getParamsAnnotation().set(spec.getParamsAnnotation());
+            task.getNonNullAnnotation().set(spec.getNonNullAnnotation());
+          });
+    });
 
-    project.afterEvaluate(
-        prj ->
-            specs.all(
-                spec -> {
-                  configureIdeaModule(prj, spec);
-                  configureCodeGenSpecSourceDirectories(
-                      prj, spec, "java", s -> Optional.of(s.getJava()));
-                }));
+    project.afterEvaluate(prj ->
+        specs.all(spec -> {
+          configureIdeaModule(prj, spec);
+          configureCodeGenSpecSourceDirectories(prj, spec, "java", s -> Optional.of(s.getJava()));
+        }));
   }
 
   private void configureKotlinCodeGenTasks(
       Project project, NamedDomainObjectContainer<KotlinCodeGenSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
-          configureCodeGenSpec(project, spec);
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
+      configureCodeGenSpec(project, spec);
 
-          spec.getGenerateKdoc().convention(false);
+      spec.getGenerateKdoc().convention(false);
 
-          createModulesTask(project, KotlinCodeGenTask.class, spec)
-              .configure(
-                  task -> {
-                    task.setDescription("Generates Kotlin code from Pkl modules.");
-                    task.setGroup(CODEGEN_GROUP);
-                    configureCodeGenTask(task, spec);
-                    task.getGenerateKdoc().set(spec.getGenerateKdoc());
-                  });
-        });
+      createModulesTask(project, KotlinCodeGenTask.class, spec)
+          .configure(task -> {
+            task.setDescription("Generates Kotlin code from Pkl modules.");
+            task.setGroup(CODEGEN_GROUP);
+            configureCodeGenTask(task, spec);
+            task.getGenerateKdoc().set(spec.getGenerateKdoc());
+          });
+    });
 
-    project.afterEvaluate(
-        prj ->
-            specs.all(
-                spec -> {
-                  configureIdeaModule(project, spec);
-                  configureCodeGenSpecSourceDirectories(
-                      project, spec, "kotlin", this::getKotlinSourceDirectorySet);
-                }));
+    project.afterEvaluate(prj ->
+        specs.all(spec -> {
+          configureIdeaModule(project, spec);
+          configureCodeGenSpecSourceDirectories(
+              project, spec, "kotlin", this::getKotlinSourceDirectorySet);
+        }));
   }
 
   private void configurePkldocTasks(Project project, NamedDomainObjectContainer<PkldocSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
 
-          spec.getOutputDir()
-              .convention(
-                  project
-                      .getLayout()
-                      .getBuildDirectory()
-                      .map(it -> it.dir("pkldoc").dir(spec.getName())));
+      spec.getOutputDir()
+          .convention(
+              project
+                  .getLayout()
+                  .getBuildDirectory()
+                  .map(it -> it.dir("pkldoc").dir(spec.getName())));
 
-          spec.getNoSymlinks().convention(false);
+      spec.getNoSymlinks().convention(false);
 
-          createModulesTask(project, PkldocTask.class, spec)
-              .configure(
-                  task -> {
-                    task.setDescription("Generates Pkldoc documentation from Pkl modules.");
-                    task.setGroup(DOCUMENTATION_GROUP);
-                    task.getOutputDir().set(spec.getOutputDir());
-                    task.getNoSymlinks().set(spec.getNoSymlinks());
-                  });
-        });
+      createModulesTask(project, PkldocTask.class, spec)
+          .configure(task -> {
+            task.setDescription("Generates Pkldoc documentation from Pkl modules.");
+            task.setGroup(DOCUMENTATION_GROUP);
+            task.getOutputDir().set(spec.getOutputDir());
+            task.getNoSymlinks().set(spec.getNoSymlinks());
+          });
+    });
   }
 
   private void configureTestTasks(Project project, NamedDomainObjectContainer<TestSpec> specs) {
-    specs.all(
-        spec -> {
-          configureBaseSpec(project, spec);
+    specs.all(spec -> {
+      configureBaseSpec(project, spec);
 
-          spec.getOverwrite().convention(false);
+      spec.getOverwrite().convention(false);
 
-          var testTask = createModulesTask(project, TestTask.class, spec);
-          testTask.configure(
-              task -> {
-                task.setDescription("Runs Pkl tests.");
-                task.setGroup(LifecycleBasePlugin.VERIFICATION_GROUP);
-                task.getJunitReportsDir().set(spec.getJunitReportsDir());
-                task.getOverwrite().set(spec.getOverwrite());
-                task.getTestReporter().set(spec.getTestReporter());
-              });
+      var testTask = createModulesTask(project, TestTask.class, spec);
+      testTask.configure(task -> {
+        task.setDescription("Runs Pkl tests.");
+        task.setGroup(LifecycleBasePlugin.VERIFICATION_GROUP);
+        task.getJunitReportsDir().set(spec.getJunitReportsDir());
+        task.getOverwrite().set(spec.getOverwrite());
+        task.getTestReporter().set(spec.getTestReporter());
+      });
 
-          project
-              .getPluginManager()
-              .withPlugin(
-                  "base",
-                  appliedPlugin ->
-                      project
-                          .getTasks()
-                          .named(
-                              LifecycleBasePlugin.CHECK_TASK_NAME,
-                              checkTask -> checkTask.dependsOn(testTask)));
-        });
+      project
+          .getPluginManager()
+          .withPlugin(
+              "base",
+              appliedPlugin ->
+                  project
+                      .getTasks()
+                      .named(
+                          LifecycleBasePlugin.CHECK_TASK_NAME,
+                          checkTask -> checkTask.dependsOn(testTask)));
+    });
   }
 
   private void configureBaseSpec(Project project, BasePklSpec spec) {
@@ -369,14 +345,13 @@ public class PklPlugin implements Plugin<Project> {
         .convention(
             project
                 .getProviders()
-                .provider(
-                    () -> {
-                      var sourceSets = project.getExtensions().findByType(SourceSetContainer.class);
-                      if (sourceSets == null) {
-                        return null;
-                      }
-                      return sourceSets.findByName(SourceSet.MAIN_SOURCE_SET_NAME);
-                    }));
+                .provider(() -> {
+                  var sourceSets = project.getExtensions().findByType(SourceSetContainer.class);
+                  if (sourceSets == null) {
+                    return null;
+                  }
+                  return sourceSets.findByName(SourceSet.MAIN_SOURCE_SET_NAME);
+                }));
 
     spec.getIndent().convention("  ");
 
@@ -424,20 +399,16 @@ public class PklPlugin implements Plugin<Project> {
     // Additionally, we must exclude our own output, to avoid creating circular dependencies
     // at runtime which invalidate task execution cache.
     return spec.getSourceSet()
-        .flatMap(
-            sourceSet ->
-                spec.getOutputDir()
-                    .map(
-                        specOutputDir ->
-                            sourceSet
-                                .getResources()
-                                .getSourceDirectories()
-                                .filter(
-                                    f ->
-                                        !f.getAbsolutePath()
-                                            .startsWith(
-                                                specOutputDir.getAsFile().getAbsolutePath()))
-                                .getFiles()));
+        .flatMap(sourceSet ->
+            spec.getOutputDir()
+                .map(specOutputDir ->
+                    sourceSet
+                        .getResources()
+                        .getSourceDirectories()
+                        .filter(f ->
+                            !f.getAbsolutePath()
+                                .startsWith(specOutputDir.getAsFile().getAbsolutePath()))
+                        .getFiles()));
   }
 
   private void configureCodeGenSpecSourceDirectories(
@@ -576,16 +547,15 @@ public class PklPlugin implements Plugin<Project> {
                   task,
                   spec,
                   null,
-                  (modules) ->
+                  modules ->
                       // only need to analyze imports of file-based modules; it's unlikely that a
                       // non-file-based module will import a file-based module due to security
                       // manager trust levels (see
                       // org.pkl.core.SecurityManagers.getDefaultTrustLevel).
                       modules.stream()
                           .map(PluginUtils::parseModuleNotationToUri)
-                          .filter(
-                              (it) ->
-                                  it.getScheme() == null || it.getScheme().equalsIgnoreCase("file"))
+                          .filter(it ->
+                              it.getScheme() == null || it.getScheme().equalsIgnoreCase("file"))
                           .toList());
               task.setDescription(
                   "Compute the set of imports declared by input modules of "
@@ -598,16 +568,14 @@ public class PklPlugin implements Plugin<Project> {
             });
   }
 
-  /**
-   * Implicitly also create a task of type {@link AnalyzeImportsTask}, postfixing the spec name with
-   * {@code "GatherImports"}.
-   *
-   * <p>The resulting task depends on the analyze task, and configures its own input files based on
-   * the result of analysis.
-   *
-   * <p>The end result is that the task automatically has correct up-to-date checks without users
-   * needing to manually provide transitive modules.
-   */
+  /// Implicitly also create a task of type [AnalyzeImportsTask], postfixing the spec name with
+  /// `"GatherImports"`.
+  ///
+  /// The resulting task depends on the analyze task, and configures its own input files based on
+  /// the result of analysis.
+  ///
+  /// The end result is that the task automatically has correct up-to-date checks without users
+  /// needing to manually provide transitive modules.
   private <T extends ModulesTask> TaskProvider<T> createModulesTask(
       Project project, Class<T> taskClass, ModulesSpec spec) {
     var gatherImportsTask = createGatherImportsTask(project, spec);

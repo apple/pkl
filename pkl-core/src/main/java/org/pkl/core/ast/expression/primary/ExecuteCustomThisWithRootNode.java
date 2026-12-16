@@ -25,17 +25,12 @@ import org.pkl.core.ast.SimpleRootNode;
 import org.pkl.core.runtime.VmLanguage;
 import org.pkl.core.runtime.VmUtils;
 
-/**
- * A node that executes {@code expressionNode} within its own root node, with the custom this value
- * set.
- *
- * <p>This is required, for example, when let expressions are used inside type constraints, because:
- *
- * <ul>
- *   <li>let expressions write to frame slots.
- *   <li>type nodes don't add slots to the enclosing frame.
- * </ul>
- */
+/// A node that executes `expressionNode` within its own root node, with the custom this value set.
+///
+/// This is required, for example, when let expressions are used inside type constraints, because:
+///
+/// - let expressions write to frame slots.
+/// - type nodes don't add slots to the enclosing frame.
 public final class ExecuteCustomThisWithRootNode extends ExpressionNode {
   private @Child ExpressionNode customThisNode =
       new CustomThisNode(VmUtils.unavailableSourceSection());

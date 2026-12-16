@@ -31,12 +31,10 @@ import org.pkl.core.runtime.VmException.ProgramValue;
 import org.pkl.core.util.AnsiStringBuilder;
 import org.pkl.core.util.ErrorMessages;
 
-/**
- * Indicates that a type check failed. [TypeNode]s use this exception instead of [VmException] to
- * make type checking of union types efficient. Note that any [TruffleBoundary] between throw and
- * catch location of this exception must set `transferToInterpreterOnException = false`. (Currently
- * there aren't any.)
- */
+/// Indicates that a type check failed. [TypeNode]s use this exception instead of [VmException] to
+/// make type checking of union types efficient. Note that any [TruffleBoundary] between throw and
+/// catch location of this exception must set `transferToInterpreterOnException = false`. (Currently
+/// there aren't any.)
 public abstract class VmTypeMismatchException extends ControlFlowException {
 
   protected final SourceSection sourceSection;
@@ -116,7 +114,7 @@ public abstract class VmTypeMismatchException extends ControlFlowException {
         var stringLiterals = (List<String>) expectedType;
         renderedType =
             stringLiterals.stream()
-                .map((l) -> valueFormatter.formatStringValue(l, ""))
+                .map(l -> valueFormatter.formatStringValue(l, ""))
                 .collect(Collectors.joining("|"));
       } else {
         renderedType = VmUtils.toPklString(expectedType);

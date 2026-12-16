@@ -21,29 +21,24 @@ import java.net.URISyntaxException;
 import java.util.Optional;
 import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 
-/** A factory for {@link ModuleKey}s. */
+/// A factory for [ModuleKey]s.
 public interface ModuleKeyFactory extends AutoCloseable {
-  /**
-   * Returns a {@link ModuleKey} for the given absolute normalized URI, or {@code Optional.empty()}
-   * if this factory cannot handle the given URI.
-   *
-   * <p>Implementations must not perform any I/O related to the given URI. For example, they must
-   * not check if the module represented by the given URI exists. {@link
-   * org.pkl.core.SecurityManager} checks for the returned module will be performed by clients of
-   * this method.
-   *
-   * <p>Throws {@link URISyntaxException} if the given URI has invalid syntax.
-   *
-   * @param uri an absolute normalized URI
-   * @return a module key for the given URI
-   */
+  /// Returns a [ModuleKey] for the given absolute normalized URI, or `Optional.empty()` if this
+  /// factory cannot handle the given URI.
+  ///
+  /// Implementations must not perform any I/O related to the given URI. For example, they must not
+  /// check if the module represented by the given URI exists. [org.pkl.core.SecurityManager] checks
+  /// for the returned module will be performed by clients of this method.
+  ///
+  /// Throws [URISyntaxException] if the given URI has invalid syntax.
+  ///
+  /// @param uri an absolute normalized URI
+  /// @return a module key for the given URI
   Optional<ModuleKey> create(URI uri)
       throws URISyntaxException, ExternalReaderProcessException, IOException;
 
-  /**
-   * Closes this factory, releasing any resources held. See the documentation of factory methods in
-   * {@link ModuleKeyFactories} for which factories need to be closed.
-   */
+  /// Closes this factory, releasing any resources held. See the documentation of factory methods in
+  /// [ModuleKeyFactories] for which factories need to be closed.
   @Override
   default void close() {}
 }

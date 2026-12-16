@@ -34,10 +34,8 @@ public abstract class ToStringNode extends UnaryExpressionNode {
     super(sourceSection);
   }
 
-  /**
-   * When only using this execute method, pass `null` for `operandNode` to {@link
-   * ToStringNodeGen#create}.
-   */
+  /// When only using this execute method, pass `null` for `operandNode` to
+  /// [ToStringNodeGen#create].
   public abstract String executeWith(VirtualFrame frame, Object value);
 
   @Specialization

@@ -28,14 +28,12 @@ import java.util.*;
 import java.util.regex.*;
 import org.pkl.core.*;
 
-/** Predefined conversions for scalar types. */
+/// Predefined conversions for scalar types.
 public final class Conversions {
   private Conversions() {}
 
-  /**
-   * Conversion from {@code pkl.base#Int} to {@link Byte}. Throws {@link ConversionException} if the
-   * value is too large.
-   */
+  /// Conversion from `pkl.base#Int` to [Byte]. Throws [ConversionException] if the value is too
+  /// large.
   public static final Conversion<Long, Byte> pIntToByte =
       Conversion.of(
           PClassInfo.Int,
@@ -50,10 +48,8 @@ public final class Conversions {
             return value.byteValue();
           });
 
-  /**
-   * Conversion from {@code pkl.base#Int} to {@link Short}. Throws {@link ConversionException} if
-   * the value is too large.
-   */
+  /// Conversion from `pkl.base#Int` to [Short]. Throws [ConversionException] if the value is too
+  /// large.
   public static final Conversion<Long, Short> pIntToShort =
       Conversion.of(
           PClassInfo.Int,
@@ -68,10 +64,8 @@ public final class Conversions {
             return value.shortValue();
           });
 
-  /**
-   * Conversion from {@code pkl.base#Int} to {@link Integer}. Throws {@link ConversionException} if
-   * the value is too large.
-   */
+  /// Conversion from `pkl.base#Int` to [Integer]. Throws [ConversionException] if the value is too
+  /// large.
   public static final Conversion<Long, Integer> pIntToInteger =
       Conversion.of(
           PClassInfo.Int,
@@ -86,35 +80,33 @@ public final class Conversions {
             return value.intValue();
           });
 
-  /** Conversion from {@code pkl.base#Int} to {@link Float}. May lose precision. */
+  /// Conversion from `pkl.base#Int` to [Float]. May lose precision.
   public static final Conversion<Long, Float> pIntToFloat =
       Conversion.of(PClassInfo.Int, float.class, (value, mapper) -> value.floatValue());
 
-  /** Conversion from {@code pkl.base#Int} to {@link Double}. May lose precision. */
+  /// Conversion from `pkl.base#Int` to [Double]. May lose precision.
   public static final Conversion<Long, Double> pIntToDouble =
       Conversion.of(PClassInfo.Int, double.class, (value, mapper) -> value.doubleValue());
 
-  /** Conversion from {@code pkl.base#Int} to {@link BigInteger}. */
+  /// Conversion from `pkl.base#Int` to [BigInteger].
   public static final Conversion<Long, BigInteger> pIntToBigInteger =
       Conversion.of(PClassInfo.Int, BigInteger.class, (value, mapper) -> BigInteger.valueOf(value));
 
-  /** Conversion from {@code pkl.base#Int} to {@link BigDecimal}. */
+  /// Conversion from `pkl.base#Int` to [BigDecimal].
   public static final Conversion<Long, BigDecimal> pIntToBigDecimal =
       Conversion.of(PClassInfo.Int, BigDecimal.class, (value, mapper) -> BigDecimal.valueOf(value));
 
-  /** Conversion from {@code pkl.base#Float} to {@link Float}. May lose precision. */
+  /// Conversion from `pkl.base#Float` to [Float]. May lose precision.
   public static final Conversion<Double, Float> pFloatToFloat =
       Conversion.of(PClassInfo.Float, float.class, (value, mapper) -> value.floatValue());
 
-  /** Conversion from {@code pkl.base#Float} to {@link BigDecimal}. */
+  /// Conversion from `pkl.base#Float` to [BigDecimal].
   public static final Conversion<Double, BigDecimal> pFloatToBigDecimal =
       Conversion.of(
           PClassInfo.Float, BigDecimal.class, (value, mapper) -> BigDecimal.valueOf(value));
 
-  /**
-   * Conversion from {@code pkl.base#String} to {@link Character}. Throws {@link
-   * ConversionException} if the String value is not of length one.
-   */
+  /// Conversion from `pkl.base#String` to [Character]. Throws [ConversionException] if the String
+  /// value is not of length one.
   public static final Conversion<String, Character> pStringToCharacter =
       Conversion.of(
           PClassInfo.String,
@@ -129,10 +121,8 @@ public final class Conversions {
             return value.charAt(0);
           });
 
-  /**
-   * Conversion from {@code pkl.base#String} to {@link URI}. Throws {@link ConversionException} if
-   * the String value is not a syntactically valid URI.
-   */
+  /// Conversion from `pkl.base#String` to [URI]. Throws [ConversionException] if the String value
+  /// is not a syntactically valid URI.
   public static final Conversion<String, URI> pStringToURI =
       Conversion.of(
           PClassInfo.String,
@@ -146,10 +136,8 @@ public final class Conversions {
             }
           });
 
-  /**
-   * Conversion from {@code pkl.base#String} to {@link URL}. Throws {@link ConversionException} if
-   * the String value is not a syntactically valid URL.
-   */
+  /// Conversion from `pkl.base#String` to [URL]. Throws [ConversionException] if the String value
+  /// is not a syntactically valid URL.
   public static final Conversion<String, URL> pStringToURL =
       Conversion.of(
           PClassInfo.String,
@@ -163,14 +151,12 @@ public final class Conversions {
             }
           });
 
-  /** Conversion from {@code pkl.base#String} to {@link File}. */
+  /// Conversion from `pkl.base#String` to [File].
   public static final Conversion<String, File> pStringToFile =
       Conversion.of(PClassInfo.String, File.class, (value, mapper) -> new File(value));
 
-  /**
-   * Conversion from {@code pkl.base#String} to {@link Path}. Throws {@link ConversionException} if
-   * the String value is not a syntactically valid path.
-   */
+  /// Conversion from `pkl.base#String` to [Path]. Throws [ConversionException] if the String value
+  /// is not a syntactically valid path.
   public static final Conversion<String, Path> pStringToPath =
       Conversion.of(
           PClassInfo.String,
@@ -184,7 +170,7 @@ public final class Conversions {
             }
           });
 
-  /** Conversion from {@code pkl.base#String} to {@link Pattern}. */
+  /// Conversion from `pkl.base#String` to [Pattern].
   public static final Conversion<String, Pattern> pStringToPattern =
       Conversion.of(
           PClassInfo.String,
@@ -198,16 +184,16 @@ public final class Conversions {
             }
           });
 
-  /** Conversion from {@code pkl.base#Regex} to {@link String}. */
+  /// Conversion from `pkl.base#Regex` to [String].
   public static final Conversion<Pattern, String> pRegexToString =
       Conversion.of(PClassInfo.Regex, String.class, (value, mapper) -> value.pattern());
 
-  /** Conversion from {@code pkl.base#Duration} to {@link java.time.Duration}. */
+  /// Conversion from `pkl.base#Duration` to [java.time.Duration].
   public static final Conversion<Duration, java.time.Duration> pDurationToDuration =
       Conversion.of(
           PClassInfo.Duration, java.time.Duration.class, (value, mapper) -> value.toJavaDuration());
 
-  /** Conversion from {@code pkl.semver#Version} to {@link Version}. */
+  /// Conversion from `pkl.semver#Version` to [Version].
   // Cannot leave this to `ConverterFactories.pObjectToDataObject`
   // because `Version` is part of pkl-core and thus cannot be annotated with `@Named`.
   public static final Conversion<PObject, Version> pVersionToVersion =
@@ -265,18 +251,12 @@ public final class Conversions {
             }
           });
 
-  /**
-   * Conversion from {@code pkl.net#Url} to {@link String}. Gives the same result as {@code
-   * Url.toString()}.
-   */
+  /// Conversion from `pkl.net#Url` to [String]. Gives the same result as `Url.toString()`.
   public static final Conversion<PObject, String> pUrlToString =
       Conversion.of(PClassInfo.Url, String.class, (value, mapper) -> serializeUrl(value));
 
-  /**
-   * Conversion from {@code pkl.net#Url} to {@link URI}. Throws {@link ConversionException} if the
-   * URL cannot be represented as a {@link URI}, which is the case for a host that is an IPvFuture
-   * address.
-   */
+  /// Conversion from `pkl.net#Url` to [URI]. Throws [ConversionException] if the URL cannot be
+  /// represented as a [URI], which is the case for a host that is an IPvFuture address.
   public static final Conversion<PObject, URI> pUrlToURI =
       Conversion.of(
           PClassInfo.Url,
@@ -295,10 +275,8 @@ public final class Conversions {
     return (String) url.getProperty("stringValue");
   }
 
-  /**
-   * Identity conversions used when the Java representation of the Pkl type matches the target type
-   * or when the target type is {@link Object}.
-   */
+  /// Identity conversions used when the Java representation of the Pkl type matches the target type
+  /// or when the target type is [Object].
   public static final Collection<Conversion<?, ?>> identities =
       List.of(
           Conversion.of(PClassInfo.Boolean, boolean.class, Converter.identity()),
@@ -327,7 +305,7 @@ public final class Conversions {
           // PNull.getInstance())
           );
 
-  /** Numeric conversions. Does not include identity conversions. */
+  /// Numeric conversions. Does not include identity conversions.
   public static final Collection<Conversion<?, ?>> numeric =
       List.of(
           pIntToByte,
@@ -340,7 +318,7 @@ public final class Conversions {
           pFloatToFloat,
           pFloatToBigDecimal);
 
-  /** Conversions that don't fit any other category. */
+  /// Conversions that don't fit any other category.
   public static final Collection<Conversion<?, ?>> misc =
       List.of(
           pStringToCharacter,
@@ -357,7 +335,7 @@ public final class Conversions {
           pUrlToString,
           pUrlToURI);
 
-  /** All conversions defined in this class. */
+  /// All conversions defined in this class.
   public static final Collection<Conversion<?, ?>> all = collectAll();
 
   private static Collection<Conversion<?, ?>> collectAll() {

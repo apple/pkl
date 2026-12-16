@@ -25,58 +25,48 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import org.pkl.core.util.IoUtils;
 
-/** Utilities for obtaining and using resolved module keys. */
+/// Utilities for obtaining and using resolved module keys.
 public final class ResolvedModuleKeys {
   private ResolvedModuleKeys() {}
 
-  /**
-   * Creates a resolved module key backed by the given file path. The resulting module will be
-   * loaded from that file path and cached using the given URI as cache key.
-   *
-   * @param nofollow if true, the file will be opened with {@link LinkOption#NOFOLLOW_LINKS}.
-   * @return a resolved module key backed by {@code path}
-   */
+  /// Creates a resolved module key backed by the given file path. The resulting module will be
+  /// loaded from that file path and cached using the given URI as cache key.
+  ///
+  /// @param nofollow if true, the file will be opened with [LinkOption#NOFOLLOW_LINKS].
+  /// @return a resolved module key backed by `path`
   public static ResolvedModuleKey file(ModuleKey original, URI uri, Path path, boolean nofollow) {
     return new FileKey(original, uri, path, nofollow);
   }
 
-  /**
-   * Creates a resolved module key backed by the given file path. The resulting module will be
-   * loaded from that file path and cached using the given URI as cache key.
-   *
-   * @return a resolved module key backed by {@code path}
-   */
+  /// Creates a resolved module key backed by the given file path. The resulting module will be
+  /// loaded from that file path and cached using the given URI as cache key.
+  ///
+  /// @return a resolved module key backed by `path`
   public static ResolvedModuleKey file(ModuleKey original, URI uri, Path path) {
     return new FileKey(original, uri, path, false);
   }
 
-  /**
-   * Creates a resolved module key backed by the given URL. The resulting module will be loaded from
-   * that URL and cached using the given URI as cache key.
-   *
-   * @return a resolved module key backed by {@code url}
-   */
+  /// Creates a resolved module key backed by the given URL. The resulting module will be loaded
+  /// from that URL and cached using the given URI as cache key.
+  ///
+  /// @return a resolved module key backed by `url`
   public static ResolvedModuleKey url(ModuleKey original, URI uri, URL url) {
     return new Url(original, uri, url);
   }
 
-  /**
-   * Creates a resolved module key backed by the given source code. If {@code cached} is {@code
-   * true}, the resulting module will be cached using the given URI as cache key.
-   *
-   * @return a resolved module key backed by {@code sourceText}
-   */
+  /// Creates a resolved module key backed by the given source code. If `cached` is `true`, the
+  /// resulting module will be cached using the given URI as cache key.
+  ///
+  /// @return a resolved module key backed by `sourceText`
   public static ResolvedModuleKey virtual(
       ModuleKey original, URI uri, String sourceText, boolean cached) {
     return new Virtual(original, uri, sourceText, cached);
   }
 
-  /**
-   * Creates a resolved module key that behaves like {@code delegate}, except with {@code original}
-   * as its original module key.
-   *
-   * @return a resolved module key backed by {@code delegate}
-   */
+  /// Creates a resolved module key that behaves like `delegate`, except with `original` as its
+  /// original module key.
+  ///
+  /// @return a resolved module key backed by `delegate`
   public static ResolvedModuleKey delegated(ResolvedModuleKey delegate, ModuleKey original) {
     return new Delegated(delegate, original);
   }

@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,13 +27,11 @@ final class FileOutputImpl implements FileOutput {
     this.fileOutput = fileOutput;
   }
 
-  /**
-   * Evaluates the text output of this file.
-   *
-   * <p>Will throw {@link PklException} if a normal evaluator error occurs.
-   *
-   * <p>If the evaluator that produced this {@link FileOutput} is closed, an error will be thrown.
-   */
+  /// Evaluates the text output of this file.
+  ///
+  /// Will throw [PklException] if a normal evaluator error occurs.
+  ///
+  /// If the evaluator that produced this [FileOutput] is closed, an error will be thrown.
   public String getText() {
     try {
       return evaluator.evaluateOutputText(fileOutput);

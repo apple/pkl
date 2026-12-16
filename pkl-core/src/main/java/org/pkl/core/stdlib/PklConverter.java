@@ -287,12 +287,10 @@ public final class PklConverter implements VmValueConverter<Object> {
     return null;
   }
 
-  /**
-   * Finds a type converter for the given class (if one exists).
-   *
-   * <p>Type converters are covariant, so an Animal converter will accept a Dog or a Cat. This
-   * method will return the most specific converter for a type.
-   */
+  /// Finds a type converter for the given class (if one exists).
+  ///
+  /// Type converters are covariant, so an Animal converter will accept a Dog or a Cat. This method
+  /// will return the most specific converter for a type.
   private @Nullable VmFunction findTypeConverter(VmClass clazz) {
     return findConverterByType(typeConverters, clazz);
   }

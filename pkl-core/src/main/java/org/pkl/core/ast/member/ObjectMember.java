@@ -63,26 +63,22 @@ public final class ObjectMember extends Member {
     node.getCallTarget();
   }
 
-  /**
-   * Tells if this member is a property.
-   *
-   * <p>Not named `isProperty()` to work around <a
-   * href="https://bugs.openjdk.java.net/browse/JDK-8185424">JDK-8185424</a> (which is apparently
-   * triggered by `-Xdoclint:none`).
-   */
+  /// Tells if this member is a property.
+  ///
+  /// Not named `isProperty()` to work around
+  /// [JDK-8185424](https://bugs.openjdk.java.net/browse/JDK-8185424) (which is apparently triggered
+  /// by `-Xdoclint:none`).
   public boolean isProp() {
     return name != null;
   }
 
-  /** Tells if this member is an element. */
+  /// Tells if this member is an element.
   public boolean isElement() {
     return VmModifier.isElement(modifiers);
   }
 
-  /**
-   * Tells if this member is an entry. Note that this returns true if an existing element is
-   * overridden with entry syntax (e.g., `[3] = ...`).
-   */
+  /// Tells if this member is an entry. Note that this returns true if an existing element is
+  /// overridden with entry syntax (e.g., `[3] = ...`).
   public boolean isEntry() {
     return VmModifier.isEntry(modifiers);
   }

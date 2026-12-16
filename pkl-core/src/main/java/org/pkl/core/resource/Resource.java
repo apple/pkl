@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,30 +19,26 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import org.pkl.core.util.ByteArrayUtils;
 
-/** An external (file, HTTP, etc.) resource. */
+/// An external (file, HTTP, etc.) resource.
 public record Resource(URI uri, byte[] bytes) {
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #uri()}
-   */
+  /// @deprecated As of 0.28.0, replaced by [#uri()]
   @Deprecated(forRemoval = true)
   public URI getUri() {
     return uri;
   }
 
-  /**
-   * @deprecated As of 0.28.0, replaced by {@link #bytes()}
-   */
+  /// @deprecated As of 0.28.0, replaced by [#bytes()]
   @Deprecated(forRemoval = true)
   public byte[] getBytes() {
     return bytes;
   }
 
-  /** Returns the text content of this resource. */
+  /// Returns the text content of this resource.
   public String getText() {
     return new String(bytes, StandardCharsets.UTF_8);
   }
 
-  /** Returns the content of this resource in Base64. */
+  /// Returns the content of this resource in Base64.
   public String getBase64() {
     return ByteArrayUtils.base64(bytes);
   }

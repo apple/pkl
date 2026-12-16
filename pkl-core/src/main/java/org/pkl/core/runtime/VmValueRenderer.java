@@ -21,13 +21,11 @@ import org.pkl.core.ValueFormatter;
 import org.pkl.core.runtime.VmObjectCursor.CursorOption;
 import org.pkl.parser.Lexer;
 
-/**
- * Renders values for use in REPL and error messages. Does not force values to avoid consecutive
- * errors and keep output succinct. (Alternatively it could force and recover from errors.)
- *
- * <p>Currently prints fully qualified class name for outermost object (if rendered value is an
- * object) and omits class names otherwise.
- */
+/// Renders values for use in REPL and error messages. Does not force values to avoid consecutive
+/// errors and keep output succinct. (Alternatively it could force and recover from errors.)
+///
+/// Currently prints fully qualified class name for outermost object (if rendered value is an
+/// object) and omits class names otherwise.
 public final class VmValueRenderer {
   private final int lengthLimit;
   private final String leadingOrTrailingNewline;

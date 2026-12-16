@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,15 +15,13 @@
  */
 package org.pkl.core;
 
-/**
- * SPI for log messages emitted by the Pkl evaluator. Use {@link EvaluatorBuilder#setLogger} to set
- * a logger. See {@link Loggers} for predefined loggers.
- */
+/// SPI for log messages emitted by the Pkl evaluator. Use [EvaluatorBuilder#setLogger] to set a
+/// logger. See [Loggers] for predefined loggers.
 @SuppressWarnings("unused")
 public interface Logger {
-  /** Logs the given message on level TRACE. */
+  /// Logs the given message on level TRACE.
   default void trace(String message, StackFrame frame) {}
 
-  /** Logs the given message on level WARN. */
+  /// Logs the given message on level WARN.
   default void warn(String message, StackFrame frame) {}
 }

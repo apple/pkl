@@ -49,65 +49,61 @@ import org.pkl.core.util.json.Json.JsonParseException;
 import org.pkl.core.util.json.Json.MissingFieldException;
 import org.pkl.core.util.json.JsonWriter;
 
-/**
- * Java representation of a package's dependency metadata.
- *
- * <p>Sample metadata:
- *
- * <pre>
- *   <code>
- *     {
- *       "name": "my-proj-name",
- *       "packageUri": "package://example.com/my-proj-name@0.5.3",
- *       "version": "0.5.3",
- *       "packageZipChecksums": {
- *         "sha256": "abc123",
- *       }
- *       "packageZipUrl": "https://example.com/foo/bar@0.5.3.zip",
- *       "sourceCodeUrlScheme": "https://github.com/foo/bar/blob/v0.5.3/%{path}#L%{line}-L%{endLine}",
- *       "documentation": "https://my/docs",
- *       "description": "The description for my package",
- *       "issueTracker": "https://example.com/my/issues",
- *       "sourceCode": "https://github.com/foo/bar",
- *       "license": "Apache-2",
- *       "dependencies": {
- *         "foo": {
- *           "uri": "package://example.com/foo@0.5.3",
- *           "checksums": {
- *             "sha256": "abc123"
- *           }
- *         }
- *       },
- *       "annotations": [
- *         {
- *           "moduleName": "pkl.base",
- *           "class": "Unlisted",
- *           "moduleUri": "pkl:base",
- *           "properties": {}
- *         },
- *         {
- *           "moduleName": "pkl.base",
- *           "class": "Deprecated",
- *           "moduleUri": "pkl:base",
- *           "properties": {
- *             "since": "0.26.1",
- *             "message": "don't use",
- *             "replaceWith": null
- *           }
- *         }
- *       ]
- *     }
- *   </code>
- * </pre>
- */
+/// Java representation of a package's dependency metadata.
+///
+/// Sample metadata:
+///
+/// ```json
+/// {
+///   "name": "my-proj-name",
+///   "packageUri": "package://example.com/my-proj-name@0.5.3",
+///   "version": "0.5.3",
+///   "packageZipChecksums": {
+///     "sha256": "abc123",
+///   }
+///   "packageZipUrl": "https://example.com/foo/bar@0.5.3.zip",
+///   "sourceCodeUrlScheme": "https://github.com/foo/bar/blob/v0.5.3/%{path}#L%{line}-L%{endLine}",
+///   "documentation": "https://my/docs",
+///   "description": "The description for my package",
+///   "issueTracker": "https://example.com/my/issues",
+///   "sourceCode": "https://github.com/foo/bar",
+///   "license": "Apache-2",
+///   "dependencies": {
+///     "foo": {
+///       "uri": "package://example.com/foo@0.5.3",
+///       "checksums": {
+///         "sha256": "abc123"
+///       }
+///     }
+///   },
+///   "annotations": [
+///     {
+///       "moduleName": "pkl.base",
+///       "class": "Unlisted",
+///       "moduleUri": "pkl:base",
+///       "properties": {}
+///     },
+///     {
+///       "moduleName": "pkl.base",
+///       "class": "Deprecated",
+///       "moduleUri": "pkl:base",
+///       "properties": {
+///         "since": "0.26.1",
+///         "message": "don't use",
+///         "replaceWith": null
+///       }
+///     }
+///   ]
+/// }
+/// ```
 @SuppressWarnings({"JavadocLinkAsPlainText", "unused"})
-// incorrectly thinks link within sample metadata is a JavaDoc link
+// incorrectly thinks link within sample metadata is a Javadoc link
 public final class DependencyMetadata {
 
   public static DependencyMetadata parse(String input) throws JsonParseException {
     var parsed = Json.parseObject(input);
     var name = parsed.getString("name");
-    var packageUri = parsed.get("packageUri", (it) -> new PackageUri((String) it));
+    var packageUri = parsed.get("packageUri", it -> new PackageUri((String) it));
     var version = parsed.getVersion("version");
     var packageZipUrl = parsed.getURI("packageZipUrl");
     var packageZipChecksums = parsed.get("packageZipChecksums", DependencyMetadata::parseChecksums);
@@ -150,7 +146,7 @@ public final class DependencyMetadata {
       var remoteDependency =
           dependencies.get(
               key,
-              (dep) -> {
+              dep -> {
                 if (!(dep instanceof JsObject obj)) {
                   throw new FormatException("object", dep.getClass());
                 }
@@ -409,7 +405,7 @@ public final class DependencyMetadata {
     return annotations;
   }
 
-  /** Serializes project dependencies to JSON, and writes it to the provided output stream. */
+  /// Serializes project dependencies to JSON, and writes it to the provided output stream.
   public void writeTo(OutputStream out) throws IOException {
     new DependencyMetadataWriter(out, this).write();
   }

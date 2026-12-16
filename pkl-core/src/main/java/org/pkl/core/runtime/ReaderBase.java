@@ -20,52 +20,43 @@ import java.net.URI;
 import java.util.List;
 import org.pkl.core.SecurityManager;
 import org.pkl.core.SecurityManagerException;
-import org.pkl.core.module.ModuleKey;
 import org.pkl.core.module.PathElement;
 import org.pkl.core.util.IoUtils;
 import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 
 public interface ReaderBase {
-  /**
-   * Tells if the URIs represented by this module key or resource reader should be interpreted as <a
-   * href="https://www.rfc-editor.org/rfc/rfc3986#section-1.2.3">hierarchical</a>.
-   */
+  /// Tells if the URIs represented by this module key or resource reader should be interpreted as
+  /// [hierarchical](https://www.rfc-editor.org/rfc/rfc3986#section-1.2.3).
   boolean hasHierarchicalUris() throws ExternalReaderProcessException, IOException;
 
-  /** Tells if this module key or resource reader supports globbing. */
+  /// Tells if this module key or resource reader supports globbing.
   boolean isGlobbable() throws ExternalReaderProcessException, IOException;
 
-  /**
-   * Tells if relative paths of this URI should be resolved from {@link URI#getFragment()}, rather
-   * than {@link URI#getPath()}.
-   */
+  /// Tells if relative paths of this URI should be resolved from [URI#getFragment()], rather than
+  /// [URI#getPath()].
   default boolean hasFragmentPaths() {
     return false;
   }
 
-  /**
-   * Tells if this module key or resource reader has an element at {@code elementUri}.
-   *
-   * <p>This method only needs to be implemented if {@link #hasHierarchicalUris()} returns true, and
-   * if either {@link #isGlobbable()} or {@link ModuleKey#isLocal()} returns true.
-   */
+  /// Tells if this module key or resource reader has an element at `elementUri`.
+  ///
+  /// This method only needs to be implemented if [#hasHierarchicalUris()] returns true, and if
+  /// either [#isGlobbable()] or [ModuleKey#isLocal()] returns true.
   default boolean hasElement(SecurityManager securityManager, URI elementUri)
       throws IOException, SecurityManagerException, ExternalReaderProcessException {
     throw new UnsupportedOperationException();
   }
 
-  /**
-   * List elements within a base URI.
-   *
-   * <p>This method is called by the {@link org.pkl.core.util.GlobResolver} when resolving glob
-   * expressions if {@link #isGlobbable()} returns true.
-   *
-   * <p>This method does not need to be implemented if {@link #isGlobbable()} returns false.
-   *
-   * <p>If {@link #hasHierarchicalUris()} returns false, {@code URI} is effectively an empty URI and
-   * should be ignored. In this case, this method is expected to list all elements represented by
-   * this reader.
-   */
+  /// List elements within a base URI.
+  ///
+  /// This method is called by the [org.pkl.core.util.GlobResolver] when resolving glob expressions
+  /// if [#isGlobbable()] returns true.
+  ///
+  /// This method does not need to be implemented if [#isGlobbable()] returns false.
+  ///
+  /// If [#hasHierarchicalUris()] returns false, `URI` is effectively an empty URI and should be
+  /// ignored. In this case, this method is expected to list all elements represented by this
+  /// reader.
   default List<PathElement> listElements(SecurityManager securityManager, URI baseUri)
       throws IOException, SecurityManagerException, ExternalReaderProcessException {
     throw new UnsupportedOperationException();

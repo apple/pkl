@@ -40,18 +40,14 @@ import org.pkl.parser.syntax.ExtendsOrAmendsClause.Type;
 import org.pkl.parser.syntax.ImportClause;
 import org.pkl.parser.syntax.StringPart.StringChars;
 
-/**
- * Collects module uris and resource uris imported within a module.
- *
- * <p>Gathers the following:
- *
- * <ul>
- *   <li>amends/extends URI's
- *   <li>import declarations
- *   <li>import expressions
- *   <li>read expressions
- * </ul>
- */
+/// Collects module uris and resource uris imported within a module.
+///
+/// Gathers the following:
+///
+/// - amends/extends URI's
+/// - import declarations
+/// - import expressions
+/// - read expressions
 public class ImportsAndReadsParser extends AbstractAstBuilder<List<Entry>> {
 
   public record Entry(
@@ -62,7 +58,7 @@ public class ImportsAndReadsParser extends AbstractAstBuilder<List<Entry>> {
       String stringValue,
       SourceSection sourceSection) {}
 
-  /** Parses a module, and collects all imports and reads. */
+  /// Parses a module, and collects all imports and reads.
   public static List<Entry> parse(ModuleKey moduleKey, ResolvedModuleKey resolvedModuleKey)
       throws IOException {
     var parser = new Parser();

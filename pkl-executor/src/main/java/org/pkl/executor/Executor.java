@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,16 +17,12 @@ package org.pkl.executor;
 
 import java.nio.file.Path;
 
-/**
- * Evaluates Pkl modules in a sandbox. The modules to be evaluated must have an `amends`, `extends`,
- * or `module` clause annotated with {@code @ModuleInfo { minPklVersion = "x.y.z" }}. To avoid
- * resource leaks, an executor must be {@link #close() closed} after use.
- */
+/// Evaluates Pkl modules in a sandbox. The modules to be evaluated must have an `amends`,
+/// `extends`, or `module` clause annotated with `@ModuleInfo { minPklVersion = "x.y.z" }`. To avoid
+/// resource leaks, an executor must be [`closed`][#close()] after use.
 public interface Executor extends AutoCloseable {
-  /**
-   * Evaluates the given module with the given options, returning the module's output.
-   *
-   * <p>If evaluation fails, throws {@link ExecutorException} with a descriptive message.
-   */
+  /// Evaluates the given module with the given options, returning the module's output.
+  ///
+  /// If evaluation fails, throws [ExecutorException] with a descriptive message.
   String evaluatePath(Path modulePath, ExecutorOptions options);
 }

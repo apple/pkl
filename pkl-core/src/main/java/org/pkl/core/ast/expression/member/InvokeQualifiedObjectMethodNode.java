@@ -25,7 +25,7 @@ import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmObjectLike;
 
-/** A non-virtual call of an object method, invoked off of an explicit receiver. */
+/// A non-virtual call of an object method, invoked off of an explicit receiver.
 public final class InvokeQualifiedObjectMethodNode extends AbstractInvokeQualifiedMethodNode {
   public InvokeQualifiedObjectMethodNode(
       SourceSection sourceSection,

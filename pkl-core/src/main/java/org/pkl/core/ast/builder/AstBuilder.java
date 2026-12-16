@@ -546,32 +546,31 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   public UnresolvedTypeNode visitConstrainedType(ConstrainedType type) {
     var childNode = visitType(type.getType());
 
-    return symbolTable.enterCustomThisScope(
-        scope -> {
-          var exprs = type.getExprs();
-          var constraints = new TypeConstraintNode[exprs.size()];
-          for (var i = 0; i < constraints.length; i++) {
-            var initialState = scope.frameDescriptorBuilder.state();
-            var expr = visitExpr(exprs.get(i));
-            var needsFrameSlots = scope.frameDescriptorBuilder.state() > initialState;
-            // If a constraint expression writes to frame slots, create a new root node and execute
-            // the constraint within this root node.
-            //
-            // This can happen if the constraint contains a let expression, or if it contains a
-            // method call argument with an inferred `new {}`, e.g.
-            //
-            //   * String(let (x = this) x.length > 5)
-            //   * String(isFoo(new {}))
-            //
-            // We only need to do this if we are in a typealias because they get inlined into their
-            // usage site (they don't influence the frame descriptor of where they are inlined).
-            if (needsFrameSlots && symbolTable.isInTypeAliasScope) {
-              expr = getExprWithinCustomThis(scope, expr);
-            }
-            constraints[i] = TypeConstraintNodeGen.create(expr.getSourceSection(), expr);
-          }
-          return new Constrained(createSourceSection(type), language, childNode, constraints);
-        });
+    return symbolTable.enterCustomThisScope(scope -> {
+      var exprs = type.getExprs();
+      var constraints = new TypeConstraintNode[exprs.size()];
+      for (var i = 0; i < constraints.length; i++) {
+        var initialState = scope.frameDescriptorBuilder.state();
+        var expr = visitExpr(exprs.get(i));
+        var needsFrameSlots = scope.frameDescriptorBuilder.state() > initialState;
+        // If a constraint expression writes to frame slots, create a new root node and execute
+        // the constraint within this root node.
+        //
+        // This can happen if the constraint contains a let expression, or if it contains a
+        // method call argument with an inferred `new {}`, e.g.
+        //
+        //   * String(let (x = this) x.length > 5)
+        //   * String(isFoo(new {}))
+        //
+        // We only need to do this if we are in a typealias because they get inlined into their
+        // usage site (they don't influence the frame descriptor of where they are inlined).
+        if (needsFrameSlots && symbolTable.isInTypeAliasScope) {
+          expr = getExprWithinCustomThis(scope, expr);
+        }
+        constraints[i] = TypeConstraintNodeGen.create(expr.getSourceSection(), expr);
+      }
+      return new Constrained(createSourceSection(type), language, childNode, constraints);
+    });
   }
 
   private ExpressionNode getExprWithinCustomThis(SymbolTable.Scope scope, ExpressionNode expr) {
@@ -1547,7 +1546,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   public GeneratorMemberNode visitMemberPredicate(MemberPredicate ctx) {
     var keyNode =
         symbolTable.enterEagerGenerator(
-            (scp) -> symbolTable.enterCustomThisScope(scope -> visitExpr(ctx.getPred())));
+            scp -> symbolTable.enterCustomThisScope(scope -> visitExpr(ctx.getPred())));
     var member =
         doVisitObjectEntryBody(createSourceSection(ctx), keyNode, ctx.getExpr(), ctx.getBodyList());
     var isFrameStored =
@@ -1576,7 +1575,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
 
   @Override
   public GeneratorMemberNode visitObjectSpread(ObjectSpread member) {
-    var expr = symbolTable.enterEagerGenerator((ignored) -> visitExpr(member.getExpr()));
+    var expr = symbolTable.enterEagerGenerator(ignored -> visitExpr(member.getExpr()));
     return GeneratorSpreadNodeGen.create(createSourceSection(member), expr, member.isNullable());
   }
 
@@ -1590,8 +1589,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
             : doVisitForWhenBody(member.getElseClause());
 
     // when predicates cannot see their direct scope
-    var predicateNode =
-        symbolTable.enterEagerGenerator((scope) -> visitExpr(member.getPredicate()));
+    var predicateNode = symbolTable.enterEagerGenerator(scope -> visitExpr(member.getPredicate()));
     return new GeneratorWhenNode(sourceSection, predicateNode, thenNodes, elseNodes);
   }
 
@@ -1642,16 +1640,15 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     }
 
     var header =
-        symbolTable.enterEagerGenerator(
-            scope ->
-                new ForGeneratorHeader(
-                    keyIdentifier == null
-                        ? null
-                        : visitTypeAnnotation(keyIdentifier.getTypeAnnotation()),
-                    valueIdentifier == null
-                        ? null
-                        : visitTypeAnnotation(valueIdentifier.getTypeAnnotation()),
-                    visitExpr(ctx.getExpr())));
+        symbolTable.enterEagerGenerator(scope ->
+            new ForGeneratorHeader(
+                keyIdentifier == null
+                    ? null
+                    : visitTypeAnnotation(keyIdentifier.getTypeAnnotation()),
+                valueIdentifier == null
+                    ? null
+                    : visitTypeAnnotation(valueIdentifier.getTypeAnnotation()),
+                visitExpr(ctx.getExpr())));
 
     // if possible, initialize immediately to avoid later insert
     var keyTypeNode =
@@ -2340,7 +2337,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     }
 
     return symbolTable.enterAnnotationScope(
-        annotatedMemberName, (scope) -> doVisitObjectBody(bodyCtx, verifyNode));
+        annotatedMemberName, scope -> doVisitObjectBody(bodyCtx, verifyNode));
   }
 
   private ExpressionNode[] doVisitAnnotations(
@@ -2363,7 +2360,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     return (ExpressionNode) expr.accept(this);
   }
 
-  /** Returns the source section of the last type or expression that was entered. */
+  /// Returns the source section of the last type or expression that was entered.
   public @Nullable SourceSection getLastVisitedSection() {
     return lastVisited == null ? null : createSourceSection(lastVisited);
   }
@@ -2520,7 +2517,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     return symbolTable.enterObjectScope(
         bindings,
         parametersFrameDescriptorBuilder,
-        (scope) -> {
+        scope -> {
           addObjectNamesToScope(scope, body);
           var objectMembers = body.getMembers();
           if (objectMembers.isEmpty()) {
@@ -2679,7 +2676,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       @SuppressWarnings("OptionalGetWithoutIsPresent")
       var constModifierCtx =
           modifierNodes.stream()
-              .filter((it) -> it.getValue() == ModifierValue.CONST)
+              .filter(it -> it.getValue() == ModifierValue.CONST)
               .findFirst()
               .get();
       throw exceptionBuilder()
@@ -2711,7 +2708,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
       @SuppressWarnings("OptionalGetWithoutIsPresent")
       var constModifierCtx =
           modifierNodes.stream()
-              .filter((it) -> it.getValue() == ModifierValue.CONST)
+              .filter(it -> it.getValue() == ModifierValue.CONST)
               .findFirst()
               .get();
       throw exceptionBuilder()
@@ -2810,7 +2807,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
   }
 
   private Pair<ExpressionNode, ObjectMember> doVisitObjectEntry(ObjectEntry entry) {
-    var keyNode = symbolTable.enterEagerGenerator((scp) -> visitExpr(entry.getKey()));
+    var keyNode = symbolTable.enterEagerGenerator(scp -> visitExpr(entry.getKey()));
     var member =
         doVisitObjectEntryBody(
             createSourceSection(entry), keyNode, entry.getValue(), entry.getBodyList());

@@ -175,7 +175,7 @@ public final class ModuleInfo {
     }
   }
 
-  /** Tells whether this module amends another module. */
+  /// Tells whether this module amends another module.
   public boolean isAmend() {
     return isAmend;
   }

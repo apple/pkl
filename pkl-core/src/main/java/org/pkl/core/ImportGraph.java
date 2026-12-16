@@ -28,23 +28,21 @@ import org.pkl.core.util.json.Json.JsObject;
 import org.pkl.core.util.json.Json.JsonParseException;
 import org.pkl.core.util.json.Json.MappingException;
 
-/**
- * Java representation of {@code pkl.analyze#ImportGraph}.
- *
- * @param imports The graph of imports declared within the program.
- *     <p>Each key is a module inside the program, and each value is the module URIs declared as
- *     imports inside that module. The set of all dependent modules within a program is the set of
- *     keys in this map.
- * @param resolvedImports A mapping of a module's in-language URI, and the URI that it resolves to.
- *     <p>For example, a local package dependency is represented with scheme {@code
- *     projectpackage:}, and (typically) resolves to a {@code file:} scheme.
- */
+/// Java representation of `pkl.analyze#ImportGraph`.
+///
+/// @param imports The graph of imports declared within the program.
+///
+///   Each key is a module inside the program, and each value is the module URIs declared as imports
+///   inside that module. The set of all dependent modules within a program is the set of keys in
+///   this map.
+/// @param resolvedImports A mapping of a module's in-language URI, and the URI that it resolves to.
+///
+///   For example, a local package dependency is represented with scheme `projectpackage:`, and
+///   (typically) resolves to a `file:` scheme.
 public record ImportGraph(Map<URI, Set<Import>> imports, Map<URI, URI> resolvedImports) {
-  /**
-   * Java representation of {@code pkl.analyze#Import}.
-   *
-   * @param uri The absolute URI of the import.
-   */
+  /// Java representation of `pkl.analyze#Import`.
+  ///
+  /// @param uri The absolute URI of the import.
   public record Import(URI uri) implements Comparable<Import> {
     @Override
     public int compareTo(Import o) {
@@ -52,7 +50,7 @@ public record ImportGraph(Map<URI, Set<Import>> imports, Map<URI, URI> resolvedI
     }
   }
 
-  /** Parses the provided JSON into an import graph. */
+  /// Parses the provided JSON into an import graph.
   public static ImportGraph parseFromJson(String input) throws JsonParseException {
     var parsed = Json.parseObject(input);
     var imports = parseImports(parsed.getObject("imports"));

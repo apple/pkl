@@ -88,7 +88,7 @@ public abstract class UnresolvedTypeNode extends PklNode {
     }
   }
 
-  /** The `module` type. */
+  /// The `module` type.
   public static final class Module extends UnresolvedTypeNode {
     @Child private ExpressionNode getModuleOwnerNode;
 
@@ -109,7 +109,7 @@ public abstract class UnresolvedTypeNode extends PklNode {
     }
   }
 
-  /** The `this` type. */
+  /// The `this` type.
   public static final class This extends UnresolvedTypeNode {
     @Child private ExpressionNode getClassNode;
 
@@ -412,10 +412,8 @@ public abstract class UnresolvedTypeNode extends PklNode {
               && isStringOrUnionOfStringLiterals(typeAliasTypeNode.getAliasedTypeNode());
     }
 
-    /**
-     * Adds {@code typeNode}'s string literals to {@code literals}, and returns the corresponding
-     * default index.
-     */
+    /// Adds `typeNode`'s string literals to `literals`, and returns the corresponding default
+    /// index.
     private int collectStringLiteralAndGetDefaultIndex(TypeNode typeNode, List<String> literals) {
       if (typeNode instanceof StringLiteralTypeNode stringTypeNode) {
         literals.add(stringTypeNode.getLiteral());
@@ -524,11 +522,9 @@ public abstract class UnresolvedTypeNode extends PklNode {
     }
   }
 
-  /**
-   * An unresolved type node that is pre-resolved to a concrete type node. Used during type alias
-   * instantiation to replace type variable references inside constraint expressions (e.g., {@code
-   * every((it) -> it is T)}) with the corresponding concrete type argument.
-   */
+  /// An unresolved type node that is pre-resolved to a concrete type node. Used during type alias
+  /// instantiation to replace type variable references inside constraint expressions (e.g.,
+  /// `every((it) -> it is T)`) with the corresponding concrete type argument.
   public static final class Resolved extends UnresolvedTypeNode {
     @Child private TypeNode typeNode;
 

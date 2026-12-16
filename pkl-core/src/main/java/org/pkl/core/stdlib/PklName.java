@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,17 +20,15 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Associates a stdlib node class with a Pkl member name or a stdlib package with a Pkl module name.
- * Only required if the Java class/package can't have the same name as its corresponding Pkl
- * member/module.
- */
+/// Associates a stdlib node class with a Pkl member name or a stdlib package with a Pkl module
+/// name. Only required if the Java class/package can't have the same name as its corresponding Pkl
+/// member/module.
 @Target({ElementType.PACKAGE, ElementType.TYPE})
 // From
 // https://docs.gradle.org/current/userguide/java_plugin.html#aggregating_annotation_processors:
 // "Aggregating" processors [...] can only read CLASS or RUNTIME retention annotations.
 @Retention(RetentionPolicy.CLASS)
 public @interface PklName {
-  /** The simple Pkl name of the annotated element. */
+  /// The simple Pkl name of the annotated element.
   String value();
 }

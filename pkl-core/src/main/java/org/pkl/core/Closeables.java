@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ package org.pkl.core;
 public final class Closeables {
   private Closeables() {}
 
-  /** Closes the given readers, ignoring any exceptions. */
+  /// Closes the given readers, ignoring any exceptions.
   public static void closeQuietly(Iterable<? extends AutoCloseable> readers) {
     for (var reader : readers) {
       try {

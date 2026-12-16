@@ -18,23 +18,21 @@ package org.pkl.core.runtime;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/** A per-context thread-local value that can be used to influence execution. */
+/// A per-context thread-local value that can be used to influence execution.
 public class VmLocalContext {
   private boolean shouldEagerTypecheck = false;
 
-  /** Whether we are currently inside a type test ({@code is} check). */
+  /// Whether we are currently inside a type test (`is` check).
   private boolean inTypeTest = false;
 
-  /** The number of classes currently being initialized. */
+  /// The number of classes currently being initialized.
   private int classDepth = 0;
 
-  /** The classes currently being initialized. */
+  /// The classes currently being initialized.
   private final Deque<VmClass> pendingClasses = new ArrayDeque<>();
 
-  /**
-   * Number of active {@link VmValueTracker} instances. Used to determine if instrumentation is
-   * already active.
-   */
+  /// Number of active [VmValueTracker] instances. Used to determine if instrumentation is already
+  /// active.
   private int activeTrackerDepth = 0;
 
   private boolean instrumentationEverUsed = false;

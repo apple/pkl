@@ -22,36 +22,34 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.function.IntPredicate;
 
-/**
- * Percent-encoding, and the character classes of <a
- * href="https://www.rfc-editor.org/rfc/rfc3986#appendix-A">RFC 3986's ABNF</a>.
- *
- * <p>Each {@code IntPredicate} here holds for the characters that may appear literally in a
- * component. Anything else has to be percent-encoded to appear there at all.
- */
+/// Percent-encoding, and the character classes of [RFC 3986's
+/// ABNF](https://www.rfc-editor.org/rfc/rfc3986#appendix-A).
+///
+/// Each `IntPredicate` here holds for the characters that may appear literally in a component.
+/// Anything else has to be percent-encoded to appear there at all.
 public final class PercentEncoder {
   private PercentEncoder() {}
 
-  /** unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~" */
+  /// unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~"
   static final IntPredicate UNRESERVED = PercentEncoder::isUnreserved;
 
-  /** userinfo = *( unreserved / pct-encoded / sub-delims / ":" ) */
+  /// userinfo = *( unreserved / pct-encoded / sub-delims / ":" )
   static final IntPredicate USERINFO = c -> isUnreserved(c) || isSubDelim(c) || c == ':';
 
-  /** reg-name = *( unreserved / pct-encoded / sub-delims ) */
+  /// reg-name = *( unreserved / pct-encoded / sub-delims )
   static final IntPredicate REG_NAME = c -> isUnreserved(c) || isSubDelim(c);
 
-  /** {@code *( pchar / "/" )}, which covers every shape of path. */
+  /// `*( pchar / "/" )`, which covers every shape of path.
   static final IntPredicate PATH = c -> isPchar(c) || c == '/';
 
-  /** {@code query} and {@code fragment} share a set: {@code *( pchar / "/" / "?" )}. */
+  /// `query` and `fragment` share a set: `*( pchar / "/" / "?" )`.
   static final IntPredicate QUERY_OR_FRAGMENT = c -> isPchar(c) || c == '/' || c == '?';
 
   private static boolean isUnreserved(int c) {
     return isAlpha(c) || isDigit(c) || c == '-' || c == '.' || c == '_' || c == '~';
   }
 
-  /** sub-delims = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "=" */
+  /// sub-delims = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "="
   private static boolean isSubDelim(int c) {
     return switch (c) {
       case '!', '$', '&', '\'', '(', ')', '*', '+', ',', ';', '=' -> true;
@@ -59,7 +57,7 @@ public final class PercentEncoder {
     };
   }
 
-  /** pchar = unreserved / pct-encoded / sub-delims / ":" / "@" */
+  /// pchar = unreserved / pct-encoded / sub-delims / ":" / "@"
   private static boolean isPchar(int c) {
     return isUnreserved(c) || isSubDelim(c) || c == ':' || c == '@';
   }
@@ -77,13 +75,11 @@ public final class PercentEncoder {
     return isDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
   }
 
-  /**
-   * Percent-encodes every character of {@code value} that is not {@code allowed}.
-   *
-   * <p>A {@code %} is passed through rather than encoded, so this leaves an already percent-encoded
-   * value alone. Callers are expected to have checked that every {@code %} begins a percent-encoded
-   * octet; see {@link UrlParser#percentEncodingFailure}.
-   */
+  /// Percent-encodes every character of `value` that is not `allowed`.
+  ///
+  /// A `%` is passed through rather than encoded, so this leaves an already percent-encoded value
+  /// alone. Callers are expected to have checked that every `%` begins a percent-encoded octet; see
+  /// [UrlParser#percentEncodingFailure].
   static String encode(String value, IntPredicate allowed) {
     if (isEncoded(value, allowed)) {
       return value;
@@ -91,14 +87,13 @@ public final class PercentEncoder {
     var out = new StringBuilder(value.length());
     value
         .codePoints()
-        .forEach(
-            codePoint -> {
-              if (codePoint == '%' || allowed.test(codePoint)) {
-                out.appendCodePoint(codePoint);
-              } else {
-                encodeUtf8(codePoint, out);
-              }
-            });
+        .forEach(codePoint -> {
+          if (codePoint == '%' || allowed.test(codePoint)) {
+            out.appendCodePoint(codePoint);
+          } else {
+            encodeUtf8(codePoint, out);
+          }
+        });
     return out.toString();
   }
 
@@ -106,11 +101,9 @@ public final class PercentEncoder {
     return value.codePoints().allMatch(c -> c == '%' || allowed.test(c));
   }
 
-  /**
-   * Returns the percent-encoded {@code value} in the form section 6.2.2 compares it in.
-   *
-   * <p>This makes a component that was written in a different but equivalent way compare equal.
-   */
+  /// Returns the percent-encoded `value` in the form section 6.2.2 compares it in.
+  ///
+  /// This makes a component that was written in a different but equivalent way compare equal.
   static String normalize(String value) {
     if (value.indexOf('%') < 0) {
       return value;
@@ -145,7 +138,7 @@ public final class PercentEncoder {
         | Character.digit(value.charAt(index + 2), 16);
   }
 
-  /** UTF-8 percent-encodes {@code codePoint} and appends the result to {@code out}. */
+  /// UTF-8 percent-encodes `codePoint` and appends the result to `out`.
   static void encodeUtf8(int codePoint, StringBuilder out) {
     var bytes = new String(Character.toChars(codePoint)).getBytes(StandardCharsets.UTF_8);
     for (var b : bytes) {
@@ -155,36 +148,30 @@ public final class PercentEncoder {
     }
   }
 
-  /**
-   * Appends {@code value} to {@code out}, percent-encoding everything that is not {@link
-   * #UNRESERVED}, {@code %} included.
-   *
-   * <p>Unlike {@link #encode}, this treats its input as entirely undecoded, which is what a value
-   * that is about to be interpolated into a URL component is.
-   */
+  /// Appends `value` to `out`, percent-encoding everything that is not [#UNRESERVED], `%` included.
+  ///
+  /// Unlike [#encode], this treats its input as entirely undecoded, which is what a value that is
+  /// about to be interpolated into a URL component is.
   public static void encodeComponent(StringBuilder out, String value) {
     value
         .codePoints()
-        .forEach(
-            codePoint -> {
-              if (isUnreserved(codePoint)) {
-                out.appendCodePoint(codePoint);
-              } else {
-                encodeUtf8(codePoint, out);
-              }
-            });
+        .forEach(codePoint -> {
+          if (isUnreserved(codePoint)) {
+            out.appendCodePoint(codePoint);
+          } else {
+            encodeUtf8(codePoint, out);
+          }
+        });
   }
 
   private static char toUpperHexDigit(int value) {
     return Character.toUpperCase(Character.forDigit(value, 16));
   }
 
-  /**
-   * Percent-decodes {@code input} and interprets the decoded bytes as UTF-8.
-   *
-   * <p>Callers are expected to have checked that every {@code %} begins a percent-encoded octet;
-   * see {@link UrlParser#percentEncodingFailure}. One that does not is kept as-is.
-   */
+  /// Percent-decodes `input` and interprets the decoded bytes as UTF-8.
+  ///
+  /// Callers are expected to have checked that every `%` begins a percent-encoded octet; see
+  /// [UrlParser#percentEncodingFailure]. One that does not is kept as-is.
   @TruffleBoundary
   public static String decode(String input) {
     if (input.indexOf('%') < 0) {
@@ -203,22 +190,18 @@ public final class PercentEncoder {
     return bytes.toString(StandardCharsets.UTF_8);
   }
 
-  /**
-   * Percent-decodes {@code input} as an {@code application/x-www-form-urlencoded}.
-   *
-   * <p>Callers are expected to have checked that every {@code %} begins a percent-encoded octet;
-   * see {@link UrlParser#percentEncodingFailure}. {@link URLDecoder} throws on one that does not.
-   */
+  /// Percent-decodes `input` as an `application/x-www-form-urlencoded`.
+  ///
+  /// Callers are expected to have checked that every `%` begins a percent-encoded octet; see
+  /// [UrlParser#percentEncodingFailure]. [URLDecoder] throws on one that does not.
   @TruffleBoundary
   static String decodeForm(String input) {
     return URLDecoder.decode(input, StandardCharsets.UTF_8);
   }
 
-  /**
-   * Appends {@code value} to {@code out} as an {@code application/x-www-form-urlencoded}.
-   *
-   * <p>The inverse of {@link #decodeForm}.
-   */
+  /// Appends `value` to `out` as an `application/x-www-form-urlencoded`.
+  ///
+  /// The inverse of [#decodeForm].
   @TruffleBoundary
   public static void encodeForm(StringBuilder out, String value) {
     out.append(URLEncoder.encode(value, StandardCharsets.UTF_8));

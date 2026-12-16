@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ package org.pkl.core.util.yaml.snake;
 import java.util.regex.Pattern;
 import org.snakeyaml.engine.v2.nodes.Tag;
 
-/** Scalar resolver compliant with YAML 1.2 Core schema. */
+/// Scalar resolver compliant with YAML 1.2 Core schema.
 final class Yaml12Resolver extends YamlResolver {
   // https://yaml.org/spec/1.2/#id2804923
   private static final Pattern NULL1 = Pattern.compile("~|null|Null|NULL");

@@ -26,25 +26,23 @@ import org.pkl.core.ast.expression.primary.GetReceiverNode;
 import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmUtils;
 
-/**
- * Reads either a local, or a non-local property.
- *
- * <p>Sometimes, it is not possible to determine whether a property is local or not at parse time.
- * This happens for members declared inside generator bodies. For example:
- *
- * <pre>{@code
- * foo {
- *   when (cond) {
- *     local res = 1
- *   } else {
- *     res = 2
- *   }
- *   // Depending on how the when generator is executed, `res` is either a local property,
- *   // or a non-local
- *   bar = res
- * }
- * }</pre>
- */
+/// Reads either a local, or a non-local property.
+///
+/// Sometimes, it is not possible to determine whether a property is local or not at parse time.
+/// This happens for members declared inside generator bodies. For example:
+///
+/// ```
+/// foo {
+///   when (cond) {
+///     local res = 1
+///   } else {
+///     res = 2
+///   }
+///   // Depending on how the when generator is executed, `res` is either a local property,
+///   // or a non-local
+///   bar = res
+/// }
+/// ```
 public final class ReadAmbiguousLocalityPropertyNode extends ExpressionNode {
 
   private final Identifier name;

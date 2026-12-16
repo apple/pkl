@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ import com.oracle.truffle.api.source.SourceSection;
 import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.VmUtils;
 
-/** `this` inside `CustomThisScope` (type constraint, object member predicate). */
+/// `this` inside `CustomThisScope` (type constraint, object member predicate).
 @NodeInfo(shortName = "this")
 public final class CustomThisNode extends ExpressionNode {
   @CompilationFinal private int customThisSlot = -1;

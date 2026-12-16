@@ -28,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.ServiceLoader;
 import org.jspecify.annotations.Nullable;
 import org.pkl.core.SecurityManager;
 import org.pkl.core.SecurityManagerException;
@@ -50,26 +49,20 @@ import org.pkl.messaging.externalreader.ExternalReaderProcessException;
 import org.pkl.messaging.externalreader.ExternalResourceResolver;
 import org.pkl.messaging.externalreader.ResourceReaderSpec;
 
-/** Predefined resource readers for OS environment variables and external properties. */
+/// Predefined resource readers for OS environment variables and external properties.
 public final class ResourceReaders {
   private ResourceReaders() {}
 
-  /**
-   * A resource reader for OS environment variables. If this resource reader is present, Pkl code
-   * can read environment variable {@code FOO_BAR} with {@code read("env:FOO_BAR")}, provided that
-   * resource URI {@code env:FOO_BAR} matches an entry in the resource allowlist ({@code
-   * --allowed-resources}).
-   */
+  /// A resource reader for OS environment variables. If this resource reader is present, Pkl code
+  /// can read environment variable `FOO_BAR` with `read("env:FOO_BAR")`, provided that resource URI
+  /// `env:FOO_BAR` matches an entry in the resource allowlist ( `--allowed-resources`).
   public static ResourceReader environmentVariable() {
     return EnvironmentVariable.INSTANCE;
   }
 
-  /**
-   * A resource reader for external properties. If this resource reader is present, Pkl code can
-   * read external property {@code foo.bar} with {@code read("prop:foo.bar")}, provided that
-   * resource URI {@code prop:foo.bar} matches an entry in the resource allowlist ({@code
-   * --allowed-resources}).
-   */
+  /// A resource reader for external properties. If this resource reader is present, Pkl code can
+  /// read external property `foo.bar` with `read("prop:foo.bar")`, provided that resource URI
+  /// `prop:foo.bar` matches an entry in the resource allowlist ( `--allowed-resources`).
   public static ResourceReader externalProperty() {
     return ExternalProperty.INSTANCE;
   }
@@ -78,55 +71,42 @@ public final class ResourceReaders {
     return FileResource.INSTANCE;
   }
 
-  /**
-   * A resource reader for HTTP resources. If this resource reader is present, Pkl code can read
-   * HTTP resource {@code http://apple.com/foo/bar.txt} with {@code
-   * read("http://apple.com/foo/bar.txt")}, provided that resource URI {@code
-   * "http://apple.com/foo/bar.txt"} matches an entry in the resource allowlist ({@code
-   * --allowed-resources}).
-   */
+  /// A resource reader for HTTP resources. If this resource reader is present, Pkl code can read
+  /// HTTP resource `http://apple.com/foo/bar.txt` with `read("http://apple.com/foo/bar.txt")`,
+  /// provided that resource URI `"http://apple.com/foo/bar.txt"` matches an entry in the resource
+  /// allowlist ( `--allowed-resources`).
   public static ResourceReader http() {
     return HttpResource.INSTANCE;
   }
 
-  /**
-   * A resource reader for HTTPS resources. If this resource reader is present, Pkl code can read
-   * HTTPS resource {@code https://apple.com/foo/bar.txt} with {@code
-   * read("https://apple.com/foo/bar.txt")}, provided that resource URI {@code
-   * "https://apple.com/foo/bar.txt"} matches an entry in the resource allowlist ({@code
-   * --allowed-resources}).
-   */
+  /// A resource reader for HTTPS resources. If this resource reader is present, Pkl code can read
+  /// HTTPS resource `https://apple.com/foo/bar.txt` with `read("https://apple.com/foo/bar.txt")`,
+  /// provided that resource URI `"https://apple.com/foo/bar.txt"` matches an entry in the resource
+  /// allowlist ( `--allowed-resources`).
   public static ResourceReader https() {
     return HttpsResource.INSTANCE;
   }
 
-  /**
-   * A resource reader for JVM class path resources. If this resource reader is present, Pkl code
-   * can read class path resource {@code /foo/bar.txt} with {@code read("modulepath:foo/bar.txt")},
-   * provided that resource URI {@code "modulepath:foo/bar.txt"} matches an entry in the resource
-   * allowlist ({@code --allowed-resources}).
-   */
+  /// A resource reader for JVM class path resources. If this resource reader is present, Pkl code
+  /// can read class path resource `/foo/bar.txt` with `read("modulepath:foo/bar.txt")`, provided
+  /// that resource URI `"modulepath:foo/bar.txt"` matches an entry in the resource allowlist
+  /// (`--allowed-resources`).
   public static ResourceReader classPath(ClassLoader classLoader) {
     return new ClassPathResource(classLoader);
   }
 
-  /**
-   * A resource reader for Pkl module path ({@code --module-path}) resources. If this resource
-   * reader is present, Pkl code can read module path resource {@code /foo/bar.txt} with {@code
-   * read("modulepath:foo/bar.txt")}, provided that resource URI {@code "modulepath:foo/bar.txt"}
-   * matches an entry in the resource allowlist ({@code --allowed-resources}).
-   */
+  /// A resource reader for Pkl module path (`--module-path`) resources. If this resource reader is
+  /// present, Pkl code can read module path resource `/foo/bar.txt` with
+  /// `read("modulepath:foo/bar.txt")`, provided that resource URI `"modulepath:foo/bar.txt"`
+  /// matches an entry in the resource allowlist (`--allowed-resources`).
   public static ResourceReader modulePath(ModulePathResolver resolver) {
     return new ModulePathResource(resolver);
   }
 
-  /**
-   * A resource reader for {@code package:} resources. If this resource reader is present, Pkl code
-   * can read resources from within packages with {@code
-   * read("package://example.com/foo@1.0.0#/foo.txt")}, or using dependency notation with {@code
-   * read("@foo/foo.txt")} assuming that the Pkl module is within a project that declares a
-   * dependency named {@code foo}.
-   */
+  /// A resource reader for `package:` resources. If this resource reader is present, Pkl code can
+  /// read resources from within packages with `read("package://example.com/foo@1.0.0#/foo.txt")`,
+  /// or using dependency notation with `read("@foo/foo.txt")` assuming that the Pkl module is
+  /// within a project that declares a dependency named `foo`.
   public static ResourceReader pkg() {
     return PackageResource.INSTANCE;
   }
@@ -135,36 +115,28 @@ public final class ResourceReaders {
     return ProjectPackageResource.INSTANCE;
   }
 
-  /**
-   * Returns resource readers registered as {@link ServiceLoader service providers} of type {@code
-   * org.pkl.core.resource.ResourceReader}.
-   */
+  /// Returns resource readers registered as [`service providers`][ServiceLoader] of type
+  /// `org.pkl.core.resource.ResourceReader`.
   public static List<ResourceReader> fromServiceProviders() {
     return FromServiceProviders.INSTANCE;
   }
 
-  /**
-   * Returns a reader for external reader resources.
-   *
-   * <p>NOTE: {@code process} needs to be {@link ExternalReaderProcess#close closed} to avoid
-   * resource leaks.
-   */
+  /// Returns a reader for external reader resources.
+  ///
+  /// NOTE: `process` needs to be [`closed`][ExternalReaderProcess#close] to avoid resource leaks.
   public static ResourceReader externalProcess(String scheme, ExternalReaderProcess process) {
     return new ExternalProcess(scheme, process, 0);
   }
 
-  /**
-   * Returns a reader for external reader resources.
-   *
-   * <p>NOTE: {@code process} needs to be {@link ExternalReaderProcess#close closed} to avoid
-   * resource leaks.
-   */
+  /// Returns a reader for external reader resources.
+  ///
+  /// NOTE: `process` needs to be [`closed`][ExternalReaderProcess#close] to avoid resource leaks.
   public static ResourceReader externalProcess(
       String scheme, ExternalReaderProcess process, long evaluatorId) {
     return new ExternalProcess(scheme, process, evaluatorId);
   }
 
-  /** Returns a reader for external and client reader resources. */
+  /// Returns a reader for external and client reader resources.
   public static ResourceReader externalResolver(
       ResourceReaderSpec spec, ExternalResourceResolver resolver) {
     return new ExternalResolver(spec, resolver);
@@ -476,7 +448,7 @@ public final class ResourceReaders {
     }
   }
 
-  /** Handler for {@code package} schemes */
+  /// Handler for `package` schemes
   private static final class PackageResource implements ResourceReader {
     static final PackageResource INSTANCE = new PackageResource();
 
@@ -747,7 +719,7 @@ public final class ResourceReaders {
 
     @Override
     public Optional<Object> read(URI uri) throws IOException {
-      return resolver.read(uri).map((it) -> new Resource(uri, it));
+      return resolver.read(uri).map(it -> new Resource(uri, it));
     }
 
     @Override
@@ -766,7 +738,7 @@ public final class ResourceReaders {
         throws IOException, SecurityManagerException {
       securityManager.checkResolveResource(baseUri);
       return resolver.listElements(baseUri).stream()
-          .map((it) -> new PathElement(it.getName(), it.isDirectory()))
+          .map(it -> new PathElement(it.getName(), it.isDirectory()))
           .toList();
     }
   }

@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,14 +15,10 @@
  */
 package org.pkl.config.java;
 
-import java.lang.reflect.Type;
-
-/**
- * Thrown by {@link Config#as(Type)} when the determined Java class for a Pkl value cannot be found
- * on the classpath.
- *
- * <p>When this happens, the most likely explanation is that the generated code is not up-to-date.
- */
+/// Thrown by [Config#as(Type)] when the determined Java class for a Pkl value cannot be found on
+/// the classpath.
+///
+/// When this happens, the most likely explanation is that the generated code is not up-to-date.
 public class InvalidMappingException extends RuntimeException {
   private final String pklName;
 

@@ -56,21 +56,19 @@ public final class GlobResolver {
 
   private static final char NULL = 0;
 
-  /**
-   * The maximum number of {@link ReaderBase#listElements(SecurityManager, URI)} calls to be made
-   * when resolving a glob pattern.
-   *
-   * <p>The intention is to prevent malicious programs from running, c.f. CVE-2010-2632. Otherwise,
-   * a complex glob pattern can starve CPU/memory on a host.
-   *
-   * <p>Glob limit value taken from <a
-   * href="https://github.com/openbsd/src/commit/46df4fe576b7">https://github.com/openbsd/src/commit/46df4fe576b7</a>.
-   *
-   * <p>If test mode is enabled, a smaller value is used. This greatly speeds up the test that
-   * verifies enforcement of the limit (invalidGlobImport6.pkl).
-   *
-   * <p>Not a static field to prevent compile-time evaluation by native-image.
-   */
+  /// The maximum number of [ReaderBase#listElements(SecurityManager, URI)] calls to be made when
+  /// resolving a glob pattern.
+  ///
+  /// The intention is to prevent malicious programs from running, c.f. CVE-2010-2632. Otherwise, a
+  /// complex glob pattern can starve CPU/memory on a host.
+  ///
+  /// Glob limit value taken from
+  /// [https://github.com/openbsd/src/commit/46df4fe576b7](https://github.com/openbsd/src/commit/46df4fe576b7).
+  ///
+  /// If test mode is enabled, a smaller value is used. This greatly speeds up the test that
+  /// verifies enforcement of the limit (invalidGlobImport6.pkl).
+  ///
+  /// Not a static field to prevent compile-time evaluation by native-image.
   private static int maxListElements() {
     return IoUtils.isTestMode() ? 512 : 16384;
   }
@@ -148,7 +146,7 @@ public final class GlobResolver {
     return pattern;
   }
 
-  /** Converts a glob pattern to an equivalent regular expression pattern */
+  /// Converts a glob pattern to an equivalent regular expression pattern
   public static String toRegexString(String globPattern) throws InvalidGlobPatternException {
     var sb = new StringBuilder("^");
     var inGroup = false;
@@ -366,10 +364,8 @@ public final class GlobResolver {
     }
   }
 
-  /**
-   * Normalizes URIs before they are handed to the reader, so that security checks and I/O both see
-   * the same URI.
-   */
+  /// Normalizes URIs before they are handed to the reader, so that security checks and I/O both see
+  /// the same URI.
   private static URI normalizeUri(ReaderBase reader, URI uri)
       throws IOException, ExternalReaderProcessException {
     return IoUtils.normalizeUri(uri, reader.hasHierarchicalUris());
@@ -445,7 +441,7 @@ public final class GlobResolver {
     }
   }
 
-  /** Split a glob pattern into the base, non-wildcard parts, and the wildcard parts. */
+  /// Split a glob pattern into the base, non-wildcard parts, and the wildcard parts.
   private static Pair<String, String[]> splitGlobPatternIntoBaseAndWildcards(
       ReaderBase reader, String globPattern, boolean hasAbsoluteGlob)
       throws InvalidGlobPatternException {
@@ -478,13 +474,11 @@ public final class GlobResolver {
     return Pair.of(basePathSb.toString(), Arrays.copyOfRange(parts, i, parts.length));
   }
 
-  /**
-   * Resolves a glob expression.
-   *
-   * <p>Each pair is the expanded form of the glob pattern, paired with its resolved absolute URI.
-   *
-   * <p>globPattern must be absolute if enclosing module details are null.
-   */
+  /// Resolves a glob expression.
+  ///
+  /// Each pair is the expanded form of the glob pattern, paired with its resolved absolute URI.
+  ///
+  /// globPattern must be absolute if enclosing module details are null.
   @TruffleBoundary
   public static Map<String, ResolvedGlobElement> resolveGlob(
       SecurityManager securityManager,

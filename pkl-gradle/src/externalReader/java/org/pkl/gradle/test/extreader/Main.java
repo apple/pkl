@@ -22,11 +22,9 @@ import org.msgpack.core.MessagePack;
 import org.msgpack.value.Value;
 import org.msgpack.value.ValueFactory;
 
-/**
- * A minimal external resource reader for Pkl. Uppercases the scheme-specific part of the URI and
- * returns it as binary content. Implements the Pkl external reader MessagePack protocol over
- * stdin/stdout.
- */
+/// A minimal external resource reader for Pkl. Uppercases the scheme-specific part of the URI and
+/// returns it as binary content. Implements the Pkl external reader MessagePack protocol over
+/// stdin/stdout.
 public class Main {
   private static final int INITIALIZE_RESOURCE_READER_REQUEST = 0x30;
   private static final int INITIALIZE_RESOURCE_READER_RESPONSE = 0x31;

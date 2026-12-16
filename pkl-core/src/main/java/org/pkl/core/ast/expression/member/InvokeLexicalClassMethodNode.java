@@ -23,10 +23,8 @@ import org.pkl.core.ast.type.UnresolvedTypeNode;
 import org.pkl.core.runtime.Identifier;
 import org.pkl.core.runtime.VmObjectLike;
 
-/**
- * A non-virtual call of closed methods (methods whose enclosing class/module is not open nor
- * abstract, and is lexically scoped).
- */
+/// A non-virtual call of closed methods (methods whose enclosing class/module is not open nor
+/// abstract, and is lexically scoped).
 public final class InvokeLexicalClassMethodNode extends AbstractInvokeLexicalMethodNode {
   public InvokeLexicalClassMethodNode(
       SourceSection sourceSection,

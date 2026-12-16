@@ -41,21 +41,17 @@ import org.pkl.core.util.HttpUtils;
 import org.pkl.core.util.IoUtils;
 import org.pkl.core.util.Pair;
 
-/**
- * An {@code HttpClient} decorator that
- *
- * <ul>
- *   <li>overrides the headers of {@code HttpRequest}s
- *   <li>sets a request timeout if none is present
- *   <li>ensures that {@link #close()} is idempotent.
- *   <li>rewrites outbound URI prefixes with another prefix.
- *   <li>handles redirects, rewriting URLs after each redirect and checking against {@link
- *       org.pkl.core.http.HttpClient.HttpRequestChecker}.
- * </ul>
- *
- * <p>The headers, default request timeout, and URI rewrites are configurable through {@link
- * HttpClient.Builder}.
- */
+/// An `HttpClient` decorator that
+///
+/// - overrides the headers of `HttpRequest`s
+/// - sets a request timeout if none is present
+/// - ensures that [#close()] is idempotent.
+/// - rewrites outbound URI prefixes with another prefix.
+/// - handles redirects, rewriting URLs after each redirect and checking against
+///   [org.pkl.core.http.HttpClient.HttpRequestChecker].
+///
+/// The headers, default request timeout, and URI rewrites are configurable through
+/// [HttpClient.Builder].
 @ThreadSafe
 final class RequestRewritingClient implements HttpClient {
   // non-private for testing
@@ -99,8 +95,8 @@ final class RequestRewritingClient implements HttpClient {
     this.rewritesMap = rewrites;
     this.rewrites =
         rewrites.entrySet().stream()
-            .map((it) -> Map.entry(normalizeRewrite(it.getKey()), normalizeRewrite(it.getValue())))
-            .sorted(Comparator.comparingInt((it) -> -it.getKey().toString().length()))
+            .map(it -> Map.entry(normalizeRewrite(it.getKey()), normalizeRewrite(it.getValue())))
+            .sorted(Comparator.comparingInt(it -> -it.getKey().toString().length()))
             .toList();
     this.headers = headers;
   }

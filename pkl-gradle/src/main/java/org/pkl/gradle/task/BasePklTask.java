@@ -107,11 +107,9 @@ public abstract class BasePklTask extends DefaultTask {
         .map((Transformer<@Nullable URI, Object>) object -> object instanceof URI uri ? uri : null);
   }
 
-  /**
-   * The working directory for the task, used as the base for relative path resolution. This
-   * replaces direct access to {@code project.getProjectDir()} at execution time to support the
-   * Gradle configuration cache.
-   */
+  /// The working directory for the task, used as the base for relative path resolution. This
+  /// replaces direct access to `project.getProjectDir()` at execution time to support the Gradle
+  /// configuration cache.
   @Internal
   public abstract DirectoryProperty getWorkingDir();
 
@@ -179,15 +177,12 @@ public abstract class BasePklTask extends DefaultTask {
   @Nested
   public abstract MapProperty<String, ExternalReaderSpec> getExternalResourceReaders();
 
-  /**
-   * There are issues with using native libraries in Gradle plugins. As a workaround for now, make
-   * Truffle use an un-optimized runtime.
-   *
-   * @see <a
-   *     href="https://discuss.gradle.org/t/loading-a-native-library-in-a-gradle-plugin/44854">https://discuss.gradle.org/t/loading-a-native-library-in-a-gradle-plugin/44854</a>
-   * @see <a
-   *     href="https://github.com/apple/pkl/issues/988">https://github.com/apple/pkl/issues/988</a>
-   */
+  /// There are issues with using native libraries in Gradle plugins. As a workaround for now, make
+  /// Truffle use an un-optimized runtime.
+  ///
+  /// @see
+  ///   [https://discuss.gradle.org/t/loading-a-native-library-in-a-gradle-plugin/44854](https://discuss.gradle.org/t/loading-a-native-library-in-a-gradle-plugin/44854)
+  /// @see [https://github.com/apple/pkl/issues/988](https://github.com/apple/pkl/issues/988)
   // TODO: Remove this workaround when ugprading to Truffle 24.2+ (Truffle automatically falls back
   // in this scenario).
   protected void withFallbackTruffleRuntime(Runnable task) {

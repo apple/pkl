@@ -15,10 +15,8 @@
  */
 package org.pkl.core.http;
 
-/**
- * Indicates that an error occurred while initializing an HTTP client, or when making an HTTP call.
- * The error messages are user-presentable.
- */
+/// Indicates that an error occurred while initializing an HTTP client, or when making an HTTP call.
+/// The error messages are user-presentable.
 public final class HttpClientException extends RuntimeException {
   public HttpClientException(String message) {
     super(message);

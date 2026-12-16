@@ -24,7 +24,7 @@ import org.pkl.core.TestResults.TestSectionResults;
 import org.pkl.core.util.AnsiStringBuilder;
 import org.pkl.core.util.StringUtils;
 
-/** Minimal reporter. Only reports failures and errors. */
+/// Minimal reporter. Only reports failures and errors.
 public final class MinimalReporter extends BaseReporter {
 
   public MinimalReporter(boolean useColor) {

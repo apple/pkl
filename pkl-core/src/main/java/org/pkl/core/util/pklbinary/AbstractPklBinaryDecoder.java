@@ -34,11 +34,9 @@ import org.pkl.core.Pair;
 import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.util.LateInit;
 
-/**
- * Base class for implementing a decoder/parser for the <a
- * href="https://pkl-lang.org/main/current/bindings-specification/binary-encoding.html"><code>
- * pkl-binary</code></a> encoding.
- */
+/// Base class for implementing a decoder/parser for the [`
+/// pkl-binary`](https://pkl-lang.org/main/current/bindings-specification/binary-encoding.html)
+/// encoding.
 public abstract class AbstractPklBinaryDecoder {
   private final MessageUnpacker unpacker;
   private final int collectionSizeLimit;

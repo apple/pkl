@@ -19,15 +19,15 @@ import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Note: this class has a natural ordering that is inconsistent with equals. */
+/// Note: this class has a natural ordering that is inconsistent with equals.
 public final class Identifier implements Comparable<Identifier> {
-  /** Pool for non-local members. */
+  /// Pool for non-local members.
   private static final Map<String, Identifier> pool = new ConcurrentHashMap<>();
 
-  /** Pool for local properties. Also used for frame slots of `for` expression variables. */
+  /// Pool for local properties. Also used for frame slots of `for` expression variables.
   private static final Map<String, Identifier> localPropertyPool = new ConcurrentHashMap<>();
 
-  /** Pool for local methods. */
+  /// Pool for local methods.
   private static final Map<String, Identifier> localMethodPool = new ConcurrentHashMap<>();
 
   // collection literals
