@@ -17,7 +17,7 @@ ifdef::is-release-version[]
 :uri-pkl-linux-aarch64-download: {github-releases}/pkl-linux-aarch64
 :uri-pkl-alpine-download: {github-releases}/pkl-alpine-linux-amd64
 :uri-pkl-windows-download: {github-releases}/pkl-windows-amd64.exe
-:uri-pkl-java-download: {uri-maven-repo}/org/pkl-lang/pkl-cli-java/{pkl-artifact-version}/pkl-cli-java-{pkl-artifact-version}.jar
+:uri-pkl-java-download: {github-releases}/jpkl
 endif::[]
 
 :uri-pkl-stdlib-docs-settings: {uri-pkl-stdlib-docs}/settings/
