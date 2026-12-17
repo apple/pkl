@@ -181,7 +181,7 @@ main {
           extraGradleArgs {
             "--no-parallel"
           }
-          command = "publishToSonatype"
+          command = "publishSnapshotsToCentralPortal"
         }
       ) {
         needs = buildAndTestJobs.keys.toListing()
@@ -221,7 +221,7 @@ release {
       ["deploy-release"] = (
         new DeployJob {
           isRelease = true
-          command = "publishToSonatype closeAndReleaseSonatypeStagingRepository"
+          command = "publishToCentralPortal"
         }
       ) {
         needs = releaseJobs.keys.toListing()
