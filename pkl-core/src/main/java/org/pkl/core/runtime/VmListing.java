@@ -213,7 +213,10 @@ public final class VmListing extends VmListingOrMapping {
     force(false);
     var result = 0;
     for (var cursor = elements(); cursor.advance(); ) {
-      var value = cursor.cachedValue();
+      var value = cursor.cachedValueOrNull();
+      // this listing may be hashed while one of its own elements is still being evaluated,
+      // in which case that element's value is not cached yet
+      if (value == null) continue;
       result = 31 * result + value.hashCode();
     }
     cachedHash = result;

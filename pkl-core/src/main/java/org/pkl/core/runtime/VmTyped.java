@@ -283,7 +283,9 @@ public final class VmTyped extends VmObject {
 
     for (var key : clazz.getAllRegularPropertyNames()) {
       var value = getCachedValue(key);
-      assert value != null;
+      // this object may be hashed while one of its own properties is still being evaluated,
+      // in which case that property's value is not cached yet
+      if (value == null) continue;
       result = 31 * result + value.hashCode();
     }
 
