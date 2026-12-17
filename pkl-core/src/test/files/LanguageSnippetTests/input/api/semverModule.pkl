@@ -37,6 +37,10 @@ facts {
     semver.parseOrNull("1.2") == null
     semver.parseOrNull("1.02.3") == null
     semver.parseOrNull("aaa") == null
+    semver.parseOrNull("a.0.0") == null
+    
+    // parse component out of int range
+    semver.parseOrNull("11111111111111111111.0.0") == null
   }
 
   ["Version.major"] {
