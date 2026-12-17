@@ -14,6 +14,8 @@ include::ROOT:partial$component-attributes.adoc[]
 * Fix an issue where a class property can possibly skip typechecks (https://github.com/apple/pkl/pull/2045[#2045]).
 * libpkl: Add clang nullability modifiers, and fix an issue where `error\->message` is never freed (https://github.com/apple/pkl/pull/2047[#2047], https://github.com/apple/pkl/pull/2058[#2058], https://github.com/apple/pkl/pull/2061[#2061]).
 * Keep comment lines inside netrc macdef from ending the macro (https://github.com/apple/pkl/pull/2069[#2069]).
+* Fix issue where `shell#escapeWithSingleQuotes()` returns an empty string when given an empty string, causing shell interpreters to skip the argument entirely (https://github.com/apple/pkl/pull/2071[#2071]).
+* Fix issue where `semver#parseOrNull()` may throw instead of returning null (https://github.com/apple/pkl/pull/2072[#2072]).
 
 === Miscellaneous
 
@@ -46,6 +48,7 @@ To address this, the URI returned by reflection is now percent-encoded.
 Thank you to all the contributors for this release!
 
 * https://github.com/0x5t4l1n[@0x5t4l1n]
+* https://github.com/amazon-yu[@amazon-yu]
 * https://github.com/bioball[@bioball]
 * https://github.com/Cosmess[@Cosmess]
 * https://github.com/Inf1mum[@Inf1mum]
