@@ -522,7 +522,7 @@ public final class IoUtils {
   /// Normalizes the URI of the archive of `jar:<archive-uri>!/<path-in-archive>`.
   private static URI normalizeJarUri(URI uri) {
     var uriString = uri.toString();
-    var index = uriString.indexOf('!');
+    var index = uriString.indexOf("!/");
     if (index == -1) {
       return uri;
     }
@@ -532,6 +532,14 @@ public final class IoUtils {
       return uri;
     }
     return URI.create(uri.getScheme() + ":" + normalizedArchiveUri + uriString.substring(index));
+  }
+
+  /// Returns `<archive-uri>` from `jar:<archive-uri>!/<path-in-archive>`.
+  public static URI getArchiveUriFromJarUri(URI uri) {
+    var uriString = uri.getSchemeSpecificPart();
+    var index = uriString.indexOf("!/");
+    if (index == -1) return uri;
+    return URI.create(uriString.substring(0, index));
   }
 
   /// Removes `.` and `..` segments from a raw (percent-encoded) path.
@@ -1004,9 +1012,9 @@ public final class IoUtils {
   }
 
   private static int getExclamationMarkIndex(String jarUri) {
-    var index = jarUri.indexOf('!');
+    var index = jarUri.indexOf("!/");
     if (index == -1) {
-      throw new IllegalArgumentException("Invalid `jar:` URI (missing `!`): " + jarUri);
+      throw new IllegalArgumentException("Invalid `jar:` URI (missing `!/`): " + jarUri);
     }
     return index;
   }

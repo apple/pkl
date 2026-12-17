@@ -25,6 +25,7 @@ import java.util.*
 import java.util.regex.Pattern
 import kotlin.io.encoding.Base64
 import kotlin.io.path.createParentDirectories
+import kotlin.io.path.createSymbolicLinkPointingTo
 import kotlin.io.path.writeText
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatCode
@@ -32,6 +33,8 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.condition.DisabledOnOs
+import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.io.TempDir
 import org.pkl.commons.createTempFile
 import org.pkl.commons.test.PackageServer
@@ -342,6 +345,39 @@ class EvaluatorTest {
     assertThat(e)
       .hasMessageContaining(
         "Refusing to read resource `jar:${zipFile.toUri()}!/foo/var/module1.pkl` because it is not within the root directory (`--root-dir`)."
+      )
+  }
+
+  // Can't reliably create symlinks on Windows.
+  // Might get errors like "A required privilege is not held by the client".
+  @Test
+  @DisabledOnOs(OS.WINDOWS)
+  fun `cannot read resource from zip filesystem with real path outside root dir`(
+    @TempDir tempDir: Path,
+    @TempDir forbidden: Path,
+  ) {
+    val tempDirRealPath = tempDir.toRealPath()
+    val forbiddenRealPath = forbidden.toRealPath()
+    val evaluator =
+      with(EvaluatorBuilder.preconfigured()) {
+        rootDir = tempDirRealPath
+        allowedModules.add(Pattern.compile("jar:file:"))
+        build()
+      }
+
+    val zipFile = createModulesZip(forbiddenRealPath)
+
+    val zipSymlink = tempDirRealPath.resolve("symlinked.zip").createSymbolicLinkPointingTo(zipFile)
+
+    val module =
+      tempDirRealPath
+        .resolve("test.pkl")
+        .writeString("res = import(\"jar:${zipSymlink.toUri()}!/foo/bar/module1.pkl\")")
+
+    val e = assertThrows<PklException> { evaluator.evaluate(path(module)) }
+    assertThat(e)
+      .hasMessageContaining(
+        "Refusing to load module `jar:${zipSymlink.toUri()}!/foo/bar/module1.pkl` because it is not within the root directory (`--root-dir`)."
       )
   }
 
