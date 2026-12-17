@@ -3268,6 +3268,7 @@ This section discusses language features that are generally more relevant to tem
 <<amend-null,Amending Null Values>> +
 <<when-generators,When Generators>> +
 <<for-generators,For Generators>> +
+<<nested-generators,Nested Generators>> +
 <<spread-syntax,Spread Syntax>> +
 <<member-predicates,Member Predicates (`[[...]]`)>> +
 <<this-keyword,`this` Keyword>> +
