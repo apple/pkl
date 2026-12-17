@@ -20,6 +20,7 @@ import java.util.Set;
 
 sealed interface FormatNode
     permits Text,
+        LineComment,
         Empty,
         Line,
         ForceLine,
@@ -42,6 +43,8 @@ sealed interface FormatNode
       return wrapped.contains(iw.id()) ? iw.ifWrap().width(wrapped) : iw.ifNotWrap().width(wrapped);
     } else if (this instanceof Text t) {
       return t.text().length();
+    } else if (this instanceof LineComment c) {
+      return c.text().length();
     } else if (this instanceof SpaceOrLine || this instanceof Space) {
       return 1;
     } else if (this instanceof ForceLine || this instanceof MultilineStringGroup) {
@@ -53,6 +56,8 @@ sealed interface FormatNode
 }
 
 record Text(String text) implements FormatNode {}
+
+record LineComment(String text) implements FormatNode {}
 
 record Empty() implements FormatNode {
   static final Empty INSTANCE = new Empty();

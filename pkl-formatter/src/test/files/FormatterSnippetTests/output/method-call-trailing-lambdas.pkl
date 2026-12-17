@@ -19,7 +19,8 @@ res4 =
   )
 
 res5 =
-  ifNonNull((it) -> someFunctionCall(it as SomeReaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalyLongTypeName))
+  ifNonNull((it) -> someFunctionCall(it as SomeReaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalyLongTypeName)
+  )
 
 res6 =
   ifNonNull((it) ->

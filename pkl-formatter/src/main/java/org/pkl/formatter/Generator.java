@@ -16,6 +16,7 @@
 package org.pkl.formatter;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 final class Generator {
@@ -34,40 +35,39 @@ final class Generator {
   }
 
   void generate(FormatNode node) {
-    node(node, Wrap.DETECT);
+    node(node, Wrap.DETECT, 0);
   }
 
-  private void node(FormatNode node, Wrap wrap) {
+  // `trailing` is the width of the text that follows `node` on the same line
+  private void node(FormatNode node, Wrap wrap, int trailing) {
     //noinspection StatementWithEmptyBody
     if (node instanceof Empty) {
       // nothing
     } else if (node instanceof Nodes n) {
-      for (var child : n.nodes()) {
-        node(child, wrap);
-      }
+      nodes(n.nodes(), wrap, trailing);
     } else if (node instanceof Group g) {
       var width = 0;
       for (var child : g.nodes()) {
         width += child.width(wrapped);
       }
-      var groupWrap = wrap;
-      if (size + width > MAX) {
+      Wrap groupWrap;
+      if (size + width + trailing > MAX) {
         wrapped.add(g.id());
         groupWrap = Wrap.ENABLED;
       } else {
         groupWrap = Wrap.DETECT;
       }
-      for (var child : g.nodes()) {
-        node(child, groupWrap);
-      }
+      nodes(g.nodes(), groupWrap, trailing);
     } else if (node instanceof IfWrap iw) {
       if (wrapped.contains(iw.id())) {
-        node(iw.ifWrap(), Wrap.ENABLED);
+        node(iw.ifWrap(), Wrap.ENABLED, trailing);
       } else {
-        node(iw.ifNotWrap(), wrap);
+        node(iw.ifNotWrap(), wrap, trailing);
       }
     } else if (node instanceof Text t) {
       text(t.text());
+    } else if (node instanceof LineComment c) {
+      text(c.text());
     } else if (node instanceof Line) {
       if (wrap.isEnabled()) {
         newline(true);
@@ -86,14 +86,10 @@ final class Generator {
       if (wrap.isEnabled() && !ind.nodes().isEmpty()) {
         size += INDENT.length();
         indent++;
-        for (var child : ind.nodes()) {
-          node(child, wrap);
-        }
+        nodes(ind.nodes(), wrap, trailing);
         indent--;
       } else {
-        for (var child : ind.nodes()) {
-          node(child, wrap);
-        }
+        nodes(ind.nodes(), wrap, trailing);
       }
     } else if (node instanceof MultilineStringGroup multi) {
       var indentLength = indent * INDENT.length();
@@ -113,10 +109,60 @@ final class Generator {
         } else if (child instanceof Text t && previousNewline) {
           text(reposition(t.text(), multi.endQuoteCol() - 1, indentLength));
         } else {
-          node(child, Wrap.DETECT);
+          node(child, Wrap.DETECT, 0);
         }
         previousNewline = child instanceof ForceLine;
       }
+    }
+  }
+
+  private void nodes(List<FormatNode> nodes, Wrap wrap, int trailing) {
+    for (var i = 0; i < nodes.size(); i++) {
+      node(nodes.get(i), wrap, trailingWidth(nodes, i + 1, trailing));
+    }
+  }
+
+  // width of `nodes` starting at `from` up to the first possible line break or line comment
+  private int trailingWidth(List<FormatNode> nodes, int from, int trailing) {
+    var measure = new Measure();
+    for (var i = from; i < nodes.size(); i++) {
+      if (measure.untilBreak(nodes.get(i))) return measure.width;
+    }
+    return measure.width + measure.spaces + trailing;
+  }
+
+  private final class Measure {
+    int width = 0;
+    // spaces are only counted once followed by text, so that a trailing line comment doesn't count
+    int spaces = 0;
+
+    boolean untilBreak(FormatNode node) {
+      if (node instanceof Text t) {
+        width += spaces + t.text().length();
+        spaces = 0;
+        return false;
+      }
+      if (node instanceof Space) {
+        spaces++;
+        return false;
+      }
+      if (node instanceof IfWrap iw) {
+        return untilBreak(wrapped.contains(iw.id()) ? iw.ifWrap() : iw.ifNotWrap());
+      }
+      List<FormatNode> children;
+      if (node instanceof Nodes n) {
+        children = n.nodes();
+      } else if (node instanceof Group g) {
+        children = g.nodes();
+      } else if (node instanceof Indent i) {
+        children = i.nodes();
+      } else {
+        return !(node instanceof Empty);
+      }
+      for (var child : children) {
+        if (untilBreak(child)) return true;
+      }
+      return false;
     }
   }
 
