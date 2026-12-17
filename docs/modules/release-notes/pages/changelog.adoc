@@ -14,8 +14,8 @@ include::ROOT:partial$component-attributes.adoc[]
 * Fix an issue where a class property can possibly skip typechecks (https://github.com/apple/pkl/pull/2045[#2045]).
 * libpkl: Add clang nullability modifiers, and fix an issue where `error\->message` is never freed (https://github.com/apple/pkl/pull/2047[#2047], https://github.com/apple/pkl/pull/2058[#2058], https://github.com/apple/pkl/pull/2061[#2061]).
 * Keep comment lines inside netrc macdef from ending the macro (https://github.com/apple/pkl/pull/2069[#2069]).
-* Fix issue where `shell#escapeWithSingleQuotes()` returns an empty string when given an empty string, causing shell interpreters to skip the argument entirely (https://github.com/apple/pkl/pull/2071[#2071]).
-* Fix issue where `semver#parseOrNull()` may throw instead of returning null (https://github.com/apple/pkl/pull/2072[#2072]).
+* Fix issue where `pkl.shell#escapeWithSingleQuotes()` returns an empty string when given an empty string, causing shell interpreters to skip the argument entirely (https://github.com/apple/pkl/pull/2071[#2071]).
+* Fix issue where `pkl.semver#parseOrNull()` may throw instead of returning null (https://github.com/apple/pkl/pull/2072[#2072]).
 
 === Miscellaneous
 
@@ -24,7 +24,9 @@ include::ROOT:partial$component-attributes.adoc[]
 * Use GitHub release asset for jpkl in installation doc (https://github.com/apple/pkl/pull/2062[#2062]).
 * Change CLI documentation links to use minor version (https://github.com/apple/pkl/pull/2040[#2040]).
 
-=== Breaking Changes
+=== Breaking Changes [small]#💔#
+
+We try to avoid breaking changes in a patch release, but the following two items address important bugs.
 
 * The archive structure for libpkl has changed (https://github.com/apple/pkl/pull/2048[#2048]).
 +
@@ -32,9 +34,9 @@ include::ROOT:partial$component-attributes.adoc[]
 Because of this, package config shipped by libpkl fails to correctly configure the swiftc compiler.
 To address this, the archive structure of libpkl has changed slightly.
 The statically link file
-* `reflect#Module.uri` now produces percent-encoded URI strings (https://github.com/apple/pkl/pull/2037[#2037]).
+* `pkl.reflect#Module.uri` now produces percent-encoded URI strings (https://github.com/apple/pkl/pull/2037[#2037]).
 +
-Currently, a URI produced by `reflect#Module.uri` can possibly return non-ascii text, which is considered invalid according to `String.isValidUrl`.
+Currently, a URI produced by `pkl.reflect#Module.uri` can possibly return non-ascii text, which is considered invalid according to `String.isValidUrl`.
 As a consequence, this is breaking things like local project dependencies.
 To address this, the URI returned by reflection is now percent-encoded.
 
@@ -49,16 +51,19 @@ Thank you to all the contributors for this release!
 
 * https://github.com/0x5t4l1n[@0x5t4l1n]
 * https://github.com/amazon-yu[@amazon-yu]
+* https://github.com/anttikotajarvi[@anttikotajarvi]
 * https://github.com/bioball[@bioball]
 * https://github.com/Cosmess[@Cosmess]
-* https://github.com/Inf1mum[@Inf1mum]
+* https://github.com/eska-ntt[@eska-ntt]
 * https://github.com/HT154[@HT154]
+* https://github.com/Inf1mum[@Inf1mum]
 * https://github.com/Rabbi-1[@Rabbi-1]
 * https://github.com/seslo82[@seslo82]
-* https://github.com/shu-chen-dot-ca[@shu-chen-dot-ca]
 * https://github.com/Siddheshshhinde[@Siddheshshhinde]
+* https://github.com/shu-chen-dot-ca[@shu-chen-dot-ca]
 * https://github.com/stackoverflow[@stackoverflow]
 * https://github.com/swrjks[@swrjks]
+* https://github.com/ws[@ws]
 
 [[release-0.33.1]]
 == 0.33.1 (2026-11-18)
