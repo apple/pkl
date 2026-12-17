@@ -207,9 +207,19 @@ public final class SecurityManagers {
 
     private void checkRead(URI uri, List<Pattern> allowedPatterns, boolean isResource)
         throws SecurityManagerException {
+      checkRead(uri, uri, allowedPatterns, isResource);
+    }
+
+    private void checkRead(URI checkUri, URI uri, List<Pattern> allowedPatterns, boolean isResource)
+        throws SecurityManagerException {
       for (var pattern : allowedPatterns) {
-        if (pattern.matcher(uri.toString()).lookingAt()) {
-          checkIsUnderRootDir(uri, isResource);
+        if (pattern.matcher(checkUri.toString()).lookingAt()) {
+          // for jar:file: URIs, check again for the underlying archive's file: URI
+          if (checkUri.getScheme().equalsIgnoreCase("jar")) {
+            checkRead(IoUtils.getArchiveUriFromJarUri(checkUri), uri, allowedPatterns, isResource);
+          }
+
+          checkIsUnderRootDir(checkUri, uri, isResource);
           return;
         }
       }
@@ -219,11 +229,8 @@ public final class SecurityManagers {
       throw new SecurityManagerException(message);
     }
 
-    private void checkIsUnderRootDir(URI uri, boolean isResource) throws SecurityManagerException {
-      // handle jar:file: URIs correctly:
-      var checkUri =
-          uri.getScheme().equals("jar") ? IoUtils.createUri(uri.getSchemeSpecificPart()) : uri;
-
+    private void checkIsUnderRootDir(URI checkUri, URI uri, boolean isResource)
+        throws SecurityManagerException {
       if (!checkUri.isAbsolute()) {
         throw new AssertionError("Expected absolute URI but got: " + checkUri);
       }
