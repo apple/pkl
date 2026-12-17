@@ -35,5 +35,5 @@ spotless {
 
 for (taskName in
   listOf("spotlessPkl", "spotlessPklApply", "spotlessPklCheck", "spotlessPklDiagnose")) {
-  tasks.named(taskName) { dependsOn(":pkl-formatter:assemble") }
+  tasks.named(taskName) { dependsOn(pklFormatter) }
 }
