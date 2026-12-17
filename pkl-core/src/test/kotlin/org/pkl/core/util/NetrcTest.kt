@@ -150,6 +150,27 @@ class NetrcTest {
   }
 
   @Test
+  fun `comment lines inside macdef do not end the macro`() {
+    val content =
+      """
+      machine foo.com login user1 password pass1
+      macdef init
+        # a comment
+        login evil password stolen
+
+      machine bar.com login user2 password pass2
+      """
+        .trimIndent()
+
+    val entries = Netrc.parse(content)
+    assertThat(entries)
+      .containsExactly(
+        Netrc.Entry("foo.com", false, "user1", "pass1", null),
+        Netrc.Entry("bar.com", false, "user2", "pass2", null),
+      )
+  }
+
+  @Test
   fun `skip macdef sections with crlf`() {
     val content =
       "macdef init\r\n  echo hello\r\n  echo world\r\n\r\nmachine foo.com login user1 password pass1\r\n"
