@@ -9,5 +9,6 @@ examples {
     shell.escapeWithSingleQuotes("abc\"abc")
     shell.escapeWithSingleQuotes("abc'def''ghi'''jkl")
     shell.escapeWithSingleQuotes("'abc'")
+    shell.escapeWithSingleQuotes("")
   }
 }
