@@ -282,7 +282,7 @@ public final class RendererNodes {
     }
 
     @Override
-    protected void endMap(VmMap value) {
+    protected void endMap(VmMap value, boolean isEmpty) {
       endMaplike();
     }
 
