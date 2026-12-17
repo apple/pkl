@@ -190,6 +190,8 @@ public final class Netrc {
       if (c == '#' && atLineStart) {
         // Skip comment until end of line
         i = consumeLineComment(i, content, len);
+        // a comment line is not a blank line, so it must not terminate a `macdef`
+        atLineStart = false;
         continue;
       }
 
