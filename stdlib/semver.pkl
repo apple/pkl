@@ -50,13 +50,19 @@ function parseOrNull(version: String): Version? =
     if (groups == null)
       null
     else
-      new Version {
-        major = groups[1].value.toInt()
-        minor = groups[2].value.toInt()
-        patch = groups[3].value.toInt()
-        preRelease = groups[4]?.value
-        build = groups[5]?.value
-      }
+      let (_major = groups[1].value.toIntOrNull())
+      let (_minor = groups[2].value.toIntOrNull())
+      let (_patch = groups[3].value.toIntOrNull())
+        if (_major == null || _minor == null || _patch == null)
+          null
+        else
+          new Version {
+            major = _major
+            minor = _minor
+            patch = _patch
+            preRelease = groups[4]?.value
+            build = groups[5]?.value
+          }
 
 /// A version comparator for use with methods such as [List.minWith()].
 comparator: (Version, Version) -> Boolean = (v1: Version, v2: Version) -> v1.isLessThan(v2)
