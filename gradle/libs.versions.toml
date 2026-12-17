@@ -57,7 +57,6 @@ ktfmt = "0.62"
 # 2.17.1 is the last version compatible with nuValidator
 log4j = "2.17.1"
 msgpack = "0.9.12"
-nexusPublishPlugin = "2.0.0"
 nullaway = "0.13.7"
 nullawayPlugin = "3.0.0"
 nuValidator = "26.7.3"
@@ -143,7 +142,6 @@ ideaExt = { id = "org.jetbrains.gradle.plugin.idea-ext", version.ref = "ideaExtP
 jextract = { id = "de.infolektuell.jextract", version.ref = "jextractPlugin" }
 jmh = { id = "me.champeau.jmh", version.ref = "jmhPlugin" }
 kotlinxSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinToolchain" }
-nexusPublish = { id = "io.github.gradle-nexus.publish-plugin", version.ref = "nexusPublishPlugin" }
 #noinspection UnusedVersionCatalogEntry
 nullaway = { id = "net.ltgt.nullaway", version.ref = "nullawayPlugin" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadowPlugin" }
