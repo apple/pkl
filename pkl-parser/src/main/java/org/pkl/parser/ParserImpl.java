@@ -801,7 +801,12 @@ final class ParserImpl {
     return switch (lookahead) {
       case WHEN -> parseWhenGenerator();
       case FOR -> parseForGenerator();
-      default -> parseObjectBody();
+      default -> {
+        if (lookahead != Token.LBRACE) {
+          expect(Token.LBRACE, "unexpectedToken3", "{", "when", "for");
+        }
+        yield parseObjectBody();
+      }
     };
   }
 

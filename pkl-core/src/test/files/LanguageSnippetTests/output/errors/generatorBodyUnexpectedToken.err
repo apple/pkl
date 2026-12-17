@@ -1,0 +1,6 @@
+–– Pkl Error ––
+Unexpected token `bar`. Expected `{`, `when` or `for`.
+
+x | } else bar
+           ^^^
+at generatorBodyUnexpectedToken (file:///$snippetsDir/input/errors/generatorBodyUnexpectedToken.pkl)

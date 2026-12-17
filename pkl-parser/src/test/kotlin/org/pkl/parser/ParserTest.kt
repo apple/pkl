@@ -45,4 +45,17 @@ class ParserTest {
     // 1 second should still catch if we see exponential regressions
     assertTimeoutPreemptively(Duration.ofSeconds(1)) { Parser().parseModule(code) }
   }
+
+  @Test
+  fun `generator body must be an object body or generator`() {
+    for (code in
+      listOf(
+        "foo { when (true) bar }",
+        "foo { when (true) {} else bar }",
+        "foo { for (x in xs) bar }",
+      )) {
+      val err = assertThrows<ParserError> { Parser().parseModule(code) }
+      assertThat(err).hasMessage("Unexpected token `bar`. Expected `{`, `when` or `for`.")
+    }
+  }
 }
