@@ -27,5 +27,5 @@ steps {
 }
 
 fixed job {
-  environment = "sonatype-central-portal-release"
+  environment = "maven-release"
 }
