@@ -6,6 +6,69 @@ include::ROOT:partial$component-attributes.adoc[]
 
 xref:0.34.adoc[Release Notes]
 
+[[release-0.33.2]]
+== 0.33.2 (2026-12-17)
+
+=== Fixes
+
+* Fix YAML parsing of minimum int value (https://github.com/apple/pkl/pull/2016[#2016]).
+* Fix rendering of Maps whose values are all `null` (https://github.com/apple/pkl/pull/2017[#2017]).
+* Fix typechecking of generic method type arguments inside generators (https://github.com/apple/pkl/pull/2022[#2022]).
+* Fix instrumentation of let exprs inside type constraints (https://github.com/apple/pkl/pull/2035[#2035]).
+* Fix an issue where a nested generator cannot read outer generator values (https://github.com/apple/pkl/pull/2041[#2041]).
+* Fix an issue where a class property can possibly skip typechecks (https://github.com/apple/pkl/pull/2045[#2045]).
+* libpkl: Add clang nullability modifiers, and fix an issue where `error\->message` is never freed (https://github.com/apple/pkl/pull/2047[#2047], https://github.com/apple/pkl/pull/2058[#2058], https://github.com/apple/pkl/pull/2061[#2061]).
+* Keep comment lines inside netrc macdef from ending the macro (https://github.com/apple/pkl/pull/2069[#2069]).
+* Fix issue where `pkl.shell#escapeWithSingleQuotes()` returns an empty string when given an empty string, causing shell interpreters to skip the argument entirely (https://github.com/apple/pkl/pull/2071[#2071]).
+* Fix issue where `pkl.semver#parseOrNull()` may throw instead of returning null (https://github.com/apple/pkl/pull/2072[#2072]).
+
+=== Miscellaneous
+
+* Document trailing empty fields in `String.split` (https://github.com/apple/pkl/pull/2042[#2042]).
+* Improve website documentation (https://github.com/apple/pkl/pull/2043[#2043], https://github.com/apple/pkl/pull/2062[#2062]).
+* Change CLI documentation links to use minor version (https://github.com/apple/pkl/pull/2040[#2040]).
+
+=== Breaking Changes [small]#💔#
+
+We try to avoid breaking changes in a patch release, but the following two items address important bugs.
+
+* `pkl.reflect#Module.uri` now produces percent-encoded URI strings (https://github.com/apple/pkl/pull/2037[#2037]).
++
+Currently, a URI produced by `pkl.reflect#Module.uri` can possibly return non-ascii text, which is considered invalid according to `String.isValidUrl`.
+As a consequence, this is breaking things like local project dependencies.
+To address this, the URI returned by reflection is now percent-encoded.
+* The archive structure for libpkl has changed (https://github.com/apple/pkl/pull/2048[#2048]).
++
+`swiftc` rejects positional arguments when applying a package config.
+Because of this, package config shipped by libpkl fails to correctly configure the swiftc compiler.
+To address this, the archive structure of libpkl has changed slightly.
+The statically linked file is published at subpath `lib/static/libpkl.<static library extension>`.
+
+=== Security Fixes [small]#🔒#
+
+* pkl-codegen-java: Fix an issue where a Pkl doc comment can possibly terminate a doc comment, allowing Java code to be injected (https://github.com/apple/pkl/pull/2059[#2059]).
+* pkl-core: Fix an issue where the jar file's real path is not checked when loading a module from a `jar:file` URI, thus escaping a configured `--root-dir` (https://github.com/apple/pkl/pull/2063[#2063]).
+
+=== Contributors ❤️
+
+Thank you to all the contributors for this release!
+
+* https://github.com/0x5t4l1n[@0x5t4l1n]
+* https://github.com/amazon-yu[@amazon-yu]
+* https://github.com/anttikotajarvi[@anttikotajarvi]
+* https://github.com/bioball[@bioball]
+* https://github.com/Cosmess[@Cosmess]
+* https://github.com/eska-ntt[@eska-ntt]
+* https://github.com/HT154[@HT154]
+* https://github.com/Inf1mum[@Inf1mum]
+* https://github.com/Rabbi-1[@Rabbi-1]
+* https://github.com/seslo82[@seslo82]
+* https://github.com/Siddheshshhinde[@Siddheshshhinde]
+* https://github.com/shu-chen-dot-ca[@shu-chen-dot-ca]
+* https://github.com/stackoverflow[@stackoverflow]
+* https://github.com/swrjks[@swrjks]
+* https://github.com/ws[@ws]
+
 [[release-0.33.1]]
 == 0.33.1 (2026-11-18)
 
