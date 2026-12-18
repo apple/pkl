@@ -19,7 +19,7 @@ import java.util.List;
 import org.pkl.parser.ParserVisitor;
 import org.pkl.parser.Span;
 
-public final class ObjectBody extends AbstractNode {
+public final class ObjectBody extends AbstractNode implements GeneratorBody {
   private final int membersOffset;
 
   public ObjectBody(List<Node> nodes, int membersOffset, Span span) {

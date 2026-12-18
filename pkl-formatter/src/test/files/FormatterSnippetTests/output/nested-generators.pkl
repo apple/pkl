@@ -1,0 +1,47 @@
+longHeaders {
+  when (someVeryLongConditionName && anotherVeryLongConditionName || yetAnotherLongCondition) {
+    foo = 1
+  } else when (someVeryLongConditionName && anotherVeryLongConditionName && yetAnotherLongCondition) {
+    foo = 2
+  }
+  for (
+    someLongKeyName, someLongValueName in someVeryLongIterableExpression.filter((it) -> it != null)
+  ) when (someLongValueName.isNotEmpty && someLongKeyName.isNotEmpty) {
+    someLongValueName
+  }
+  when (someVeryLongConditionName && anotherVeryLongConditionName) for (
+    element in someIterable.toList()
+  ) {
+    element
+  }
+}
+
+lineComments {
+  when ( // after when paren
+    a
+  ) // after header
+  {
+    foo = 1
+  } // after then
+  else // after else
+  when (b) { // inside body
+    foo = 2
+  }
+  for (x in xs) // after for header
+  when (x) {
+    x
+  }
+}
+
+blockComments {
+  when /* a */ (/* b */ a /* c */ ) /* d */ {
+    foo = 1
+  } /* e */ else /* f */ when /* g */ (b) /* h */ {
+    foo = 2
+  } /* i */ else /* j */ for /* k */ (x in xs) /* l */ {
+    [x] = x
+  }
+  for (x in xs) /* m */ when (x) /* n */ {
+    x
+  }
+}

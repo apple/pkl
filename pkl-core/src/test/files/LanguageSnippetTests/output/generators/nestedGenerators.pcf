@@ -1,0 +1,48 @@
+elseWhen {
+  negative {
+    sign = "negative"
+  }
+  zero {
+    sign = "zero"
+  }
+  small {
+    sign = "small"
+  }
+  large {
+    sign = "large"
+  }
+  noFinalElse {
+    "c"
+  }
+}
+forWhen {
+  2
+  4
+}
+forWhenElseWhen {
+  "neg"
+  "zero"
+  "pos"
+}
+whenFor {
+  1
+  2
+}
+elseFor {
+  ["a"] = 1
+  ["b"] = 2
+}
+forFor {
+  "1a"
+  "1b"
+  "2a"
+  "2b"
+}
+forForWhen {
+  List(1, 2)
+  List(1, 3)
+  List(2, 3)
+}
+localInElseWhen {
+  result = "elseWhen"
+}

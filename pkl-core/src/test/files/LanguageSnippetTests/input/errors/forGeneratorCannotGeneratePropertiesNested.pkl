@@ -1,0 +1,5 @@
+foo {
+  when (true) for (n in List(1)) {
+    bar = n
+  }
+}
