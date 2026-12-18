@@ -8,7 +8,9 @@ import "@gha/context.pkl"
 fixed job {
   `runs-on` = "ubuntu-latest"
   permissions {
-    contents = "write"
+    contents = "write" // needed for creating release
+    `id-token` = "write" // needed for sigstore signing for attestation
+    attestations = "write" // needed for attestation
   }
   needs = module.needs
   steps {
@@ -37,6 +39,11 @@ fixed job {
           --notes "Release notes: https://pkl-lang.org/main/current/release-notes/changelog.html#release-${TAG_NAME}" \
           */build/executable/*
         """#
+    }
+    (catalog.`actions/attest@v4`) {
+      with {
+        `subject-path` = "*/build/executable/*"
+      }
     }
   }
 }
