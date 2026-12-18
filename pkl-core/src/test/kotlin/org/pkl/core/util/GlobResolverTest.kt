@@ -40,6 +40,13 @@ class GlobResolverTest {
     assertFalse(pattern.matcher("foooooobar.pkl").matches())
   }
 
+  @Test
+  fun `at sign matches literally`() {
+    val pattern = GlobResolver.toRegexPattern("foo@bar.pkl")
+    assertTrue(pattern.matcher("foo@bar.pkl").matches())
+    assertFalse(pattern.matcher("foo+bar.pkl").matches())
+  }
+
   @ParameterizedTest
   @ValueSource(
     strings =
