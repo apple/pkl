@@ -1345,14 +1345,18 @@ class GenericParserImpl {
   }
 
   private Node parseParameter() {
-    if (lookahead == Token.UNDERSCORE) {
-      return new Node(NodeType.PARAMETER, List.of(makeTerminal(next())));
+    var children = new ArrayList<Node>();
+    if (lookahead == Token.SPREAD) {
+      children.add(makeTerminal(next()));
     }
-    return parseTypedIdentifier();
+    if (lookahead == Token.UNDERSCORE) {
+      children.add(makeTerminal(next()));
+      return new Node(NodeType.PARAMETER, children);
+    }
+    return parseTypedIdentifier(children);
   }
 
-  private Node parseTypedIdentifier() {
-    var children = new ArrayList<Node>();
+  private Node parseTypedIdentifier(List<Node> children) {
     children.add(parseIdentifier());
     if (lookahead() == Token.COLON) {
       ff(children);
@@ -1419,11 +1423,22 @@ class GenericParserImpl {
     }
     var elements = new ArrayList<Node>();
     ff(elements);
-    parseListOf(Token.RPAREN, elements, () -> parseExpr(")"));
+    parseListOf(Token.RPAREN, elements, this::parseArgument);
     ff(elements);
     children.add(new Node(NodeType.ARGUMENT_LIST_ELEMENTS, elements));
     expect(Token.RPAREN, children, "unexpectedToken2", ",", ")");
     return new Node(NodeType.ARGUMENT_LIST, children);
+  }
+
+  private Node parseArgument() {
+    var children = new ArrayList<Node>();
+    var l = lookahead();
+    if (l == Token.SPREAD || l == Token.QSPREAD) {
+      children.add(makeTerminal(next()));
+    }
+    ff(children);
+    children.add(parseExpr(")"));
+    return new Node(NodeType.ARGUMENT, children);
   }
 
   private Node parseTypeParameter(boolean allowVarianceModifier) {

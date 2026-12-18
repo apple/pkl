@@ -1,0 +1,3 @@
+function foo(...items: List) = items
+  
+res = foo(...null)

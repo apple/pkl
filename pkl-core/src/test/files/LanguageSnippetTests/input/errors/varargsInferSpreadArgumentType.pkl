@@ -1,0 +1,7 @@
+class Person {
+  name: String
+}
+
+function doIt(...items: List<Person>) = items.length
+
+res = doIt(...new {})

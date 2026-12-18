@@ -1,0 +1,8 @@
+res {
+  new {
+    name = "Alice"
+  }
+  new {
+    name = "Bob"
+  }
+}

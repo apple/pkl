@@ -419,6 +419,11 @@ public abstract class BaseParserVisitor<T> implements ParserVisitor<T> {
   }
 
   @Override
+  public T visitArgument(ArgumentList.Argument argument) {
+    return visitChildren(argument);
+  }
+
+  @Override
   public T visitStringPart(StringPart part) {
     return visitChildren(part);
   }

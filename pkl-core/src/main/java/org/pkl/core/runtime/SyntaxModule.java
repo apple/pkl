@@ -41,6 +41,10 @@ public final class SyntaxModule extends StdLibModule {
     return SourceLocationClass.instance;
   }
 
+  public static VmTypeAlias getNodeTypeTypeAlias() {
+    return NodeTypeTypeAlias.instance;
+  }
+
   private static final class NodeClass {
     static final VmClass instance = loadClass("Node");
   }
@@ -53,9 +57,19 @@ public final class SyntaxModule extends StdLibModule {
     static final VmClass instance = loadClass("SourceLocation");
   }
 
+  private static final class NodeTypeTypeAlias {
+    static final VmTypeAlias instance = loadTypeAlias("NodeType");
+  }
+
   @TruffleBoundary
   private static VmClass loadClass(String className) {
     var theModule = getModule();
     return (VmClass) VmUtils.readMember(theModule, Identifier.get(className));
+  }
+
+  @TruffleBoundary
+  private static VmTypeAlias loadTypeAlias(String typeAliasName) {
+    var theModule = getModule();
+    return (VmTypeAlias) VmUtils.readMember(theModule, Identifier.get(typeAliasName));
   }
 }

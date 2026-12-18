@@ -1,0 +1,12 @@
+function foo(...bar: List<String>(length > 1)) = bar.length
+function foo2(aReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyLongParam, _, ...bar: List<String>(length > 1)) = bar.length
+function foo3(aReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyLongParam, _, ...bar) = bar.length
+function foo4(aReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyLongParam, _, ..._) = bar.length
+
+res1 = foo(...a, b, ...c)
+res2 = foo(...a, b, ...c, ...reallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyLongExpr)
+res3 = foo(...?a, b, ...?c)
+res4 = foo(...?a, b, ...?c, ...?reallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyReallyLongExpr)
+res5 = foo(... /* hi */ a, b, ...c)
+res5 = foo(... // hi
+  a, b, ...c)

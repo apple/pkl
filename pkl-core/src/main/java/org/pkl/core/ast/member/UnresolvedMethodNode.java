@@ -33,6 +33,7 @@ public final class UnresolvedMethodNode extends UnresolvedClassMemberNode {
   @Child private @Nullable UnresolvedTypeNode unresolvedReturnTypeNode;
   private final boolean isReturnTypeChecked;
   private final ExpressionNode bodyNode;
+  private final boolean isVarArgs;
 
   public UnresolvedMethodNode(
       VmLanguage language,
@@ -47,6 +48,7 @@ public final class UnresolvedMethodNode extends UnresolvedClassMemberNode {
       int parameterCount,
       TypeParameter[] typeParameters,
       @Nullable UnresolvedTypeNode[] unresolvedParameterTypeNodes,
+      boolean isVarArgs,
       @Nullable UnresolvedTypeNode unresolvedReturnTypeNode,
       boolean isReturnTypeChecked,
       ExpressionNode bodyNode) {
@@ -65,6 +67,7 @@ public final class UnresolvedMethodNode extends UnresolvedClassMemberNode {
     this.parameterCount = parameterCount;
     this.typeParameters = typeParameters;
     this.unresolvedParameterTypeNodes = unresolvedParameterTypeNodes;
+    this.isVarArgs = isVarArgs;
     this.unresolvedReturnTypeNode = unresolvedReturnTypeNode;
     this.isReturnTypeChecked = isReturnTypeChecked;
     this.bodyNode = bodyNode;
@@ -89,6 +92,7 @@ public final class UnresolvedMethodNode extends UnresolvedClassMemberNode {
     var annotations = VmUtils.evaluateAnnotations(frame, this, annotationNodes);
     var parameterTypeNodes =
         VmUtils.resolveParameterTypes(frame, descriptor, unresolvedParameterTypeNodes);
+    VmUtils.checkVarArgs(isVarArgs, parameterTypeNodes, this::exceptionBuilder);
     var returnTypeNode =
         unresolvedReturnTypeNode != null ? unresolvedReturnTypeNode.execute(frame) : null;
     var typeParameterNodes = VmUtils.resolveTypeParameters(typeParameters);
@@ -122,6 +126,7 @@ public final class UnresolvedMethodNode extends UnresolvedClassMemberNode {
             method,
             parameterCount,
             parameterTypeNodes,
+            isVarArgs,
             returnTypeNode,
             isReturnTypeChecked,
             typeParameterNodes,

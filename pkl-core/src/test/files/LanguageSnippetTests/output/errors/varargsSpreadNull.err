@@ -1,0 +1,17 @@
+–– Pkl Error ––
+Cannot iterate over value of type `Null`.
+
+x | res = foo(...null)
+                 ^^^^
+at varargsSpreadNull#res (file:///$snippetsDir/input/errors/varargsSpreadNull.pkl)
+
+To guard against a nullable value, use `...?` instead of `...`.
+Try: `...?null`
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)

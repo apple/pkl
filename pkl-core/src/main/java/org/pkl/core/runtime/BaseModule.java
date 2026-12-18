@@ -190,10 +190,6 @@ public final class BaseModule extends StdLibModule {
     return PairClass.instance;
   }
 
-  public static VmClass getVarArgsClass() {
-    return VarArgsClass.instance;
-  }
-
   public static VmClass getModuleInfoClass() {
     return ModuleInfoClass.instance;
   }
@@ -360,10 +356,6 @@ public final class BaseModule extends StdLibModule {
 
   private static final class PairClass {
     static final VmClass instance = loadClass("Pair");
-  }
-
-  private static final class VarArgsClass {
-    static final VmClass instance = loadClass("VarArgs");
   }
 
   private static final class ModuleInfoClass {
