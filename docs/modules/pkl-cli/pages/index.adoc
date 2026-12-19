@@ -912,7 +912,7 @@ To read a source module from standard input rather than a file, use `-` as a mod
 
 [source,shell]
 ----
-echo mod2.pkl | pkl eval mod1.pkl - mod3.pkl
+pkl eval mod1.pkl - mod3.pkl < mod2.pkl
 ----
 
 This is especially useful in environments that don't support `/dev/stdin`.
