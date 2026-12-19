@@ -1,0 +1,9 @@
+mapping {
+  ["key"] = new Dynamic {
+    1
+  }
+}
+
+output {
+  renderer = new PropertiesRenderer {}
+}

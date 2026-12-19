@@ -34,6 +34,7 @@ output {
   renderer = new PropertiesRenderer {
     converters {
       ["name"] = (it) -> it.reverse()
+      ["moreFriends"] = (it) -> jsonRenderer.renderValue(it)
       ["hobbies[*]"] = (it) -> it.skill
       ["address.street"] = (_) -> "Other St."
       ["address.*"] = (_) -> "changed"

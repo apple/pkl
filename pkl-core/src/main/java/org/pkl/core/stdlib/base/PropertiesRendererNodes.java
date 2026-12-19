@@ -41,7 +41,6 @@ import org.pkl.core.runtime.VmValueConverter;
 import org.pkl.core.stdlib.AbstractStringRenderer;
 import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.stdlib.PklConverter;
-import org.pkl.core.util.EconomicMaps;
 import org.pkl.core.util.MutableBoolean;
 import org.pkl.core.util.properties.PropertiesUtils;
 
@@ -195,7 +194,11 @@ public final class PropertiesRendererNodes {
     }
 
     @Override
-    protected void startDynamic(VmDynamic value) {}
+    protected void startDynamic(VmDynamic value) {
+      if (value.hasElements()) {
+        cannotRenderTypeAddConverter(value);
+      }
+    }
 
     @Override
     protected void startTyped(VmTyped value) {}
@@ -229,12 +232,12 @@ public final class PropertiesRendererNodes {
 
     @Override
     protected void visitEntryValue(Object value) {
-      visitKeyedValue(value);
+      visit(value);
     }
 
     @Override
     protected void visitProperty(Identifier name, Object value, boolean isFirst) {
-      visitKeyedValue(value);
+      visit(value);
     }
 
     @Override
@@ -281,42 +284,26 @@ public final class PropertiesRendererNodes {
       }
     }
 
-    private void visitKeyedValue(Object value) {
-      // Edge-case: Dynamics are implicitly converted to Listing.
-      if (value instanceof VmDynamic dynamic && dynamic.hasElements()) {
-        var newValue =
-            new VmListing(
-                VmUtils.createEmptyMaterializedFrame(),
-                dynamic,
-                EconomicMaps.create(),
-                dynamic.getLength());
-        visit(converter.convert(newValue, currPath));
-      } else {
-        visit(value);
-      }
-    }
-
     private void writeKey() {
       var isFollowing = new MutableBoolean(false);
       currPath
           .descendingIterator()
-          .forEachRemaining(
-              path -> {
-                if (path == VmValueConverter.TOP_LEVEL_VALUE) {
-                  return;
-                }
-                if (isFollowing.get()) {
-                  builder.append('.');
-                }
-                if (isRenderDirective(path)) {
-                  builder.append(VmUtils.readTextProperty(path));
-                } else {
-                  builder.append(
-                      PropertiesUtils.renderPropertiesKeyOrValue(
-                          VmUtils.toPklString(path), true, restrictCharset));
-                }
-                isFollowing.set(true);
-              });
+          .forEachRemaining(path -> {
+            if (path == VmValueConverter.TOP_LEVEL_VALUE) {
+              return;
+            }
+            if (isFollowing.get()) {
+              builder.append('.');
+            }
+            if (isRenderDirective(path)) {
+              builder.append(VmUtils.readTextProperty(path));
+            } else {
+              builder.append(
+                  PropertiesUtils.renderPropertiesKeyOrValue(
+                      VmUtils.toPklString(path), true, restrictCharset));
+            }
+            isFollowing.set(true);
+          });
     }
   }
 }

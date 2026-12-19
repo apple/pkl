@@ -1,0 +1,6 @@
+output {
+  value = new Dynamic {
+    1
+  }
+  renderer = new PropertiesRenderer {}
+}
