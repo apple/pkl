@@ -1,0 +1,13 @@
+–– Pkl Error ––
+Cannot render value of type `Dynamic` as Properties.
+Value: new Dynamic { 1 }
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+Consider adding a converter to `output.converters`.
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)

@@ -1,0 +1,9 @@
+container {
+  nested = new Dynamic {
+    1
+  }
+}
+
+output {
+  renderer = new PropertiesRenderer {}
+}
