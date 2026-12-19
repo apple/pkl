@@ -18,6 +18,8 @@ jobs:
     steps:
     - name: EnricoMi/publish-unit-test-result-action@v2
       uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2
+    - name: actions/attest@v4
+      uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
     - name: actions/checkout@v6
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
     - name: actions/create-github-app-token@v2

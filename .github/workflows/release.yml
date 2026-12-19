@@ -1325,7 +1325,9 @@ jobs:
     - libpkl-alpine-linux-amd64-release
     - libpkl-windows-amd64-release
     permissions:
+      attestations: write
       contents: write
+      id-token: write
     runs-on: ubuntu-latest
     steps:
     - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
@@ -1346,6 +1348,9 @@ jobs:
           --verify-tag \
           --notes "Release notes: https://pkl-lang.org/main/current/release-notes/changelog.html#release-${TAG_NAME}" \
           */build/executable/*
+    - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+      with:
+        subject-path: '*/build/executable/*'
   publish-test-results:
     if: '!cancelled()'
     needs:
