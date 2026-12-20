@@ -1,0 +1,13 @@
+–– Pkl Error ––
+Cannot render map with non-string key as JSON.
+Map: <error: Expected value of type `Boolean`, but got type `Int`.
+Value: 1>
+Key: 0
+
+xxx | renderer.renderDocument(value)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at pkl.base#Module.output.text (pkl:base)
+
+xxx | if (renderer is BytesRenderer) renderer.renderDocument(value) else text.encodeToBytes("UTF-8")
+                                                                         ^^^^
+at pkl.base#Module.output.bytes (pkl:base)

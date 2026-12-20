@@ -81,17 +81,12 @@ public final class VmExceptionRenderer {
 
   private record RenderedMessage(@Nullable String message, @Nullable String hint) {}
 
-  private RenderedMessage appendExceptionMessage(
-      VmException exception, AnsiStringBuilder out, boolean styled) {
+  private RenderedMessage appendExceptionMessage(VmException exception, AnsiStringBuilder out) {
     @Nullable String message = null;
     @Nullable String hint = null;
     if (exception.getMessageBuilder() != null) {
       var messageBuilder = exception.getMessageBuilder();
-      if (styled) {
-        out.append(AnsiTheme.ERROR_MESSAGE, () -> messageBuilder.accept(out, powerAssertions));
-      } else {
-        messageBuilder.accept(out, powerAssertions);
-      }
+      out.append(AnsiTheme.ERROR_MESSAGE, () -> messageBuilder.accept(out, powerAssertions));
     } else {
       var exceptionMessage = exception.getMessage();
       assert exceptionMessage != null; // VmException has either message builder or message
@@ -111,11 +106,7 @@ public final class VmExceptionRenderer {
       } else {
         message = exceptionMessage;
       }
-      if (styled) {
-        out.append(AnsiTheme.ERROR_MESSAGE, message);
-      } else {
-        out.append(message);
-      }
+      out.append(AnsiTheme.ERROR_MESSAGE, message);
     }
     return new RenderedMessage(message, hint);
   }
@@ -124,7 +115,7 @@ public final class VmExceptionRenderer {
     if (withHeader) {
       out.append(AnsiTheme.ERROR_HEADER, "–– Pkl Error ––").append('\n');
     }
-    var rendered = appendExceptionMessage(exception, out, true);
+    var rendered = appendExceptionMessage(exception, out);
     out.append('\n');
     var message = rendered.message();
     var hint = rendered.hint();
@@ -152,7 +143,7 @@ public final class VmExceptionRenderer {
         out.append("<error: ");
         try {
           var temp = new AnsiStringBuilder(false);
-          appendExceptionMessage(e, temp, false);
+          appendExceptionMessage(e, temp);
           out.append(temp.toString());
         } catch (VmException ignored) {
           out.append(e.getClass().getSimpleName());
