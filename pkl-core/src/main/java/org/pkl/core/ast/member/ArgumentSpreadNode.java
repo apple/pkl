@@ -88,6 +88,7 @@ public abstract class ArgumentSpreadNode extends PklNode {
       SourceSection argSourceSection,
       VmCollection.Builder<?> builder) {
     var cursor = iterable.members();
+    loopConditionProfile.profileCounted(iterable.getLength());
     while (loopConditionProfile.inject(cursor.advance())) {
       var member = cursor.member();
       checkDynamicMemberType(member, argSourceSection);
@@ -102,6 +103,7 @@ public abstract class ArgumentSpreadNode extends PklNode {
       @SuppressWarnings("unused") SourceSection argSourceSection,
       VmCollection.Builder<?> builder) {
     var cursor = iterable.elements();
+    loopConditionProfile.profileCounted(cursor.getLength());
     while (loopConditionProfile.inject(cursor.advance())) {
       builder.add(readCursorValueNode.execute(frame, cursor));
     }
