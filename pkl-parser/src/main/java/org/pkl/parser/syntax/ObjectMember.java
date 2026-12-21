@@ -265,9 +265,9 @@ public abstract sealed class ObjectMember extends AbstractNode {
     }
   }
 
-  public static final class WhenGenerator extends ObjectMember {
+  public static final class WhenGenerator extends ObjectMember implements GeneratorBody {
     public WhenGenerator(
-        Expr predicate, ObjectBody thenClause, @Nullable ObjectBody elseClause, Span span) {
+        Expr predicate, GeneratorBody thenClause, @Nullable GeneratorBody elseClause, Span span) {
       super(span, Arrays.asList(predicate, thenClause, elseClause));
     }
 
@@ -282,20 +282,20 @@ public abstract sealed class ObjectMember extends AbstractNode {
       return ret;
     }
 
-    public ObjectBody getThenClause() {
-      var ret = (ObjectBody) children.get(1);
+    public GeneratorBody getThenClause() {
+      var ret = (GeneratorBody) children.get(1);
       assert ret != null;
       return ret;
     }
 
-    public @Nullable ObjectBody getElseClause() {
-      return (ObjectBody) children.get(2);
+    public @Nullable GeneratorBody getElseClause() {
+      return (GeneratorBody) children.get(2);
     }
   }
 
-  public static final class ForGenerator extends ObjectMember {
+  public static final class ForGenerator extends ObjectMember implements GeneratorBody {
     public ForGenerator(
-        Parameter p1, @Nullable Parameter p2, Expr expr, ObjectBody body, Span span) {
+        Parameter p1, @Nullable Parameter p2, Expr expr, GeneratorBody body, Span span) {
       super(span, Arrays.asList(p1, p2, expr, body));
     }
 
@@ -320,8 +320,8 @@ public abstract sealed class ObjectMember extends AbstractNode {
       return ret;
     }
 
-    public ObjectBody getBody() {
-      var ret = (ObjectBody) children.get(3);
+    public GeneratorBody getBody() {
+      var ret = (GeneratorBody) children.get(3);
       assert ret != null;
       return ret;
     }

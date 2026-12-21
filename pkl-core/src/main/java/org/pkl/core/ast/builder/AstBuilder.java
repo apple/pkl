@@ -250,6 +250,7 @@ import org.pkl.parser.syntax.Expr.TypeCheckExpr;
 import org.pkl.parser.syntax.Expr.UnaryMinusExpr;
 import org.pkl.parser.syntax.Expr.UnqualifiedAccessExpr;
 import org.pkl.parser.syntax.ExtendsOrAmendsClause;
+import org.pkl.parser.syntax.GeneratorBody;
 import org.pkl.parser.syntax.Identifier;
 import org.pkl.parser.syntax.ImportClause;
 import org.pkl.parser.syntax.Modifier;
@@ -1593,14 +1594,19 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
     return new GeneratorWhenNode(sourceSection, predicateNode, thenNodes, elseNodes);
   }
 
-  private GeneratorMemberNode[] doVisitForWhenBody(ObjectBody body) {
-    if (!body.getParameters().isEmpty()) {
+  private GeneratorMemberNode[] doVisitForWhenBody(GeneratorBody body) {
+    if (!(body instanceof ObjectBody objectBody)) {
+      return new GeneratorMemberNode[] {
+        visitObjectMember((org.pkl.parser.syntax.ObjectMember) body)
+      };
+    }
+    if (!objectBody.getParameters().isEmpty()) {
       throw exceptionBuilder()
           .evalError("forWhenBodyCannotHaveParameters")
-          .withSourceSection(createSourceSection(body.getParameters().get(0)))
+          .withSourceSection(createSourceSection(objectBody.getParameters().get(0)))
           .build();
     }
-    return doVisitGeneratorMemberNodes(body.getMembers());
+    return doVisitGeneratorMemberNodes(objectBody.getMembers());
   }
 
   private @Nullable FrameSlotVariable makeBinding(
@@ -2485,23 +2491,35 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
 
   private void addObjectNamesToScope(ObjectScope scope, ObjectBody body) {
     for (var member : body.getMembers()) {
-      if (member instanceof ObjectProperty prop) {
-        var local = hasLocalModifier(prop.getModifiers());
-        scope.addProperty(
-            org.pkl.core.runtime.Identifier.property(prop.getIdentifier().getValue(), local),
-            local ? VmModifier.LOCAL : VmModifier.NONE);
-      } else if (member instanceof ObjectMethod method) {
-        var local = hasLocalModifier(method.getModifiers());
-        scope.addMethod(
-            org.pkl.core.runtime.Identifier.method(method.getIdentifier().getValue(), local),
-            local ? VmModifier.LOCAL : VmModifier.NONE);
-      } else if (member instanceof WhenGenerator whenGenerator) {
-        addObjectNamesToScope(scope, whenGenerator.getThenClause());
-        var elseClause = whenGenerator.getElseClause();
-        if (elseClause != null) {
-          addObjectNamesToScope(scope, elseClause);
-        }
+      addObjectNamesToScope(scope, member);
+    }
+  }
+
+  private void addObjectNamesToScope(ObjectScope scope, org.pkl.parser.syntax.ObjectMember member) {
+    if (member instanceof ObjectProperty prop) {
+      var local = hasLocalModifier(prop.getModifiers());
+      scope.addProperty(
+          org.pkl.core.runtime.Identifier.property(prop.getIdentifier().getValue(), local),
+          local ? VmModifier.LOCAL : VmModifier.NONE);
+    } else if (member instanceof ObjectMethod method) {
+      var local = hasLocalModifier(method.getModifiers());
+      scope.addMethod(
+          org.pkl.core.runtime.Identifier.method(method.getIdentifier().getValue(), local),
+          local ? VmModifier.LOCAL : VmModifier.NONE);
+    } else if (member instanceof WhenGenerator whenGenerator) {
+      addGeneratorBodyNamesToScope(scope, whenGenerator.getThenClause());
+      var elseClause = whenGenerator.getElseClause();
+      if (elseClause != null) {
+        addGeneratorBodyNamesToScope(scope, elseClause);
       }
+    }
+  }
+
+  private void addGeneratorBodyNamesToScope(ObjectScope scope, GeneratorBody body) {
+    if (body instanceof ObjectBody objectBody) {
+      addObjectNamesToScope(scope, objectBody);
+    } else if (body instanceof WhenGenerator whenGenerator) {
+      addObjectNamesToScope(scope, whenGenerator);
     }
   }
 

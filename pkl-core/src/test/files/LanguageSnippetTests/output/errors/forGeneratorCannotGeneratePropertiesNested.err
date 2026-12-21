@@ -1,0 +1,6 @@
+–– Pkl Error ––
+A for-generator cannot generate object properties (only entries and elements).
+
+x | when (true) for (n in List(1)) {
+                ^^^
+at forGeneratorCannotGeneratePropertiesNested#foo (file:///$snippetsDir/input/errors/forGeneratorCannotGeneratePropertiesNested.pkl)

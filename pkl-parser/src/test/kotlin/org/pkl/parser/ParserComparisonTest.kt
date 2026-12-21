@@ -72,6 +72,7 @@ class ParserComparisonTest {
         "amendsRequiresParens.pkl",
         "errors/binopDifferentLine.pkl",
         "errors/parser18.pkl",
+        "errors/generatorBodyUnexpectedToken.pkl",
         "errors/nested1.pkl",
         "errors/invalidCharacterEscape.pkl",
         "errors/invalidCharacterEscape2.pkl",
