@@ -57,7 +57,6 @@ public final class ExecuteCustomThisWithRootNode extends ExpressionNode {
     this.qualifiedName = qualifiedName;
     this.forGeneratorSlots = forGeneratorSlots;
     this.parameterSlots = parameterSlots;
-    frameDescriptor.findOrAddAuxiliarySlot(VmUtils.CUSTOM_THIS_FRAME_SLOT_ID);
     var rootNode =
         new SimpleRootNode(
             VmLanguage.get(this),

@@ -187,6 +187,7 @@ public final class SymbolTable {
   }
 
   public <T> T enterCustomThisScope(Function<CustomThisScope, T> nodeFactory) {
+    currentScope.frameDescriptorBuilder.requireCustomThisSlot();
     return doEnter(
         new CustomThisScope(currentScope, currentScope.frameDescriptorBuilder), nodeFactory);
   }
@@ -1140,8 +1141,8 @@ public final class SymbolTable {
 
   /// A scope where `this` has a special meaning (type constraint, object member predicate).
   ///
-  /// Technically, a scope where `this` isn't `frame.getArguments()[0]`, but the value at an
-  /// auxiliary slot identified by [VmUtils#CUSTOM_THIS_FRAME_SLOT_ID].
+  /// Technically, a scope where `this` isn't `frame.getArguments()[0]`, but the value at the
+  /// regular frame slot identified by [VmUtils#CUSTOM_THIS_FRAME_SLOT_ID].
   public static final class CustomThisScope extends Scope {
 
     public CustomThisScope(Scope parent, FrameDescriptorBuilder frameDescriptorBuilder) {

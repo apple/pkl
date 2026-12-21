@@ -15,8 +15,6 @@
  */
 package org.pkl.core.ast.expression.primary;
 
-import com.oracle.truffle.api.CompilerDirectives;
-import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import org.pkl.core.ast.ExpressionNode;
 import org.pkl.core.runtime.VmUtils;
@@ -27,7 +25,6 @@ public final class WithCustomThisExpression extends ExpressionNode {
 
   private @Child ExpressionNode expressionNode;
   private final int[] slotsToCopy;
-  @CompilationFinal private int customThisSlot = -1;
 
   public WithCustomThisExpression(
       ExpressionNode expressionNode, int[] forGeneratorSlots, int[] parameterSlots) {
@@ -36,19 +33,10 @@ public final class WithCustomThisExpression extends ExpressionNode {
     this.slotsToCopy = ArrayUtils.concat(parameterSlots, forGeneratorSlots);
   }
 
-  public int getCustomThisSlot(VirtualFrame frame) {
-    if (customThisSlot == -1) {
-      CompilerDirectives.transferToInterpreterAndInvalidate();
-      customThisSlot = VmUtils.findCustomThisSlot(frame);
-    }
-    return customThisSlot;
-  }
-
   @Override
   public Object executeGeneric(VirtualFrame frame) {
-    var customThisSlot = getCustomThisSlot(frame);
     // arguments passed in by `ExecuteCustomThisWithRootNode`
-    frame.setAuxiliarySlot(customThisSlot, frame.getArguments()[2]);
+    VmUtils.setCustomThis(frame, frame.getArguments()[2]);
     var originalFrame = (VirtualFrame) frame.getArguments()[3];
     VmUtils.copyLocals(originalFrame, frame, slotsToCopy);
     return expressionNode.executeGeneric(frame);

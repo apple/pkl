@@ -1772,7 +1772,11 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
               language);
 
       return new ModuleNode(
-          language, moduleInfo.getSourceSection(), moduleInfo.getModuleName(), classNode);
+          language,
+          symbolTable.getCurrentScope().buildFrameDescriptor(),
+          moduleInfo.getSourceSection(),
+          moduleInfo.getModuleName(),
+          classNode);
     }
 
     var moduleProperties =
@@ -1810,7 +1814,11 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
             supermoduleNode);
 
     return new ModuleNode(
-        language, moduleInfo.getSourceSection(), moduleInfo.getModuleName(), moduleNode);
+        language,
+        symbolTable.getCurrentScope().buildFrameDescriptor(),
+        moduleInfo.getSourceSection(),
+        moduleInfo.getModuleName(),
+        moduleNode);
   }
 
   private EconomicMap<Object, ObjectMember> doVisitModuleProperties(

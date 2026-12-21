@@ -16,7 +16,6 @@
 package org.pkl.core.ast.type;
 
 import com.oracle.truffle.api.CompilerDirectives;
-import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.dsl.Cached;
 import com.oracle.truffle.api.dsl.Fallback;
@@ -37,8 +36,6 @@ import org.pkl.core.runtime.VmUtils;
 @NodeChild(value = "bodyNode", type = ExpressionNode.class)
 public abstract class TypeConstraintNode extends PklNode {
 
-  @CompilationFinal private int customThisSlot = -1;
-
   protected TypeConstraintNode(SourceSection sourceSection) {
     super(sourceSection);
   }
@@ -53,8 +50,6 @@ public abstract class TypeConstraintNode extends PklNode {
 
   @Specialization
   protected void eval(VirtualFrame frame, boolean result) {
-    initConstraintSlot(frame);
-
     if (!result) {
       throw typeMismatchException(frame.materialize());
     }
@@ -74,14 +69,11 @@ public abstract class TypeConstraintNode extends PklNode {
       try (var valueTracker = vmContext.getValueTrackerFactory().create()) {
         getBodyNode().executeGeneric(frame);
         return new VmTypeMismatchException.Constraint(
-            sourceSection,
-            frame.getAuxiliarySlot(customThisSlot),
-            sourceSection,
-            valueTracker.values());
+            sourceSection, VmUtils.getCustomThis(frame), sourceSection, valueTracker.values());
       }
     } else {
       return new VmTypeMismatchException.Constraint(
-          sourceSection, frame.getAuxiliarySlot(customThisSlot), sourceSection, null);
+          sourceSection, VmUtils.getCustomThis(frame), sourceSection, null);
     }
   }
 
@@ -90,9 +82,7 @@ public abstract class TypeConstraintNode extends PklNode {
       VirtualFrame frame,
       VmFunction function,
       @Cached(value = "createApplyNode()", neverDefault = true) ApplyVmFunction1Node applyNode) {
-    initConstraintSlot(frame);
-
-    var value = frame.getAuxiliarySlot(customThisSlot);
+    var value = VmUtils.getCustomThis(frame);
     var result = applyNode.executeBoolean(function, value);
     if (!result) {
       throw typeMismatchException(function, value, applyNode);
@@ -134,13 +124,5 @@ public abstract class TypeConstraintNode extends PklNode {
 
   protected static ApplyVmFunction1Node createApplyNode() {
     return ApplyVmFunction1Node.create();
-  }
-
-  private void initConstraintSlot(VirtualFrame frame) {
-    if (customThisSlot == -1) {
-      CompilerDirectives.transferToInterpreterAndInvalidate();
-      // deferred until execution time s.t. nodes of inlined type aliases get the right frame slot
-      customThisSlot = VmUtils.findCustomThisSlot(frame);
-    }
   }
 }

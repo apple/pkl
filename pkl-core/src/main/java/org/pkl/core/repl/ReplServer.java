@@ -212,12 +212,13 @@ public class ReplServer implements AutoCloseable {
       builder.visitModule(mod);
       if (adjustedNode instanceof Expr expr) {
         var exprNode = builder.visitExpr(expr);
-        evaluateExpr(replState, exprNode, forceResults, results);
+        evaluateExpr(
+            replState, builder.buildModuleFrameDescriptor(), exprNode, forceResults, results);
       } else if (adjustedNode instanceof ImportClause importClause) {
         addStaticModuleProperty(builder.visitImportClause(importClause));
       } else if (adjustedNode instanceof ClassProperty classProperty) {
         var propertyNode = builder.visitClassProperty(classProperty);
-        var property = addModuleProperty(propertyNode);
+        var property = addModuleProperty(builder.buildModuleFrameDescriptor(), propertyNode);
         if (evalDefinitions) {
           evaluateMemberDef(replState, property, forceResults, results);
         }
@@ -226,7 +227,8 @@ public class ReplServer implements AutoCloseable {
       } else if (adjustedNode instanceof org.pkl.parser.syntax.TypeAlias typeAlias) {
         addStaticModuleProperty(builder.visitTypeAlias(typeAlias));
       } else if (adjustedNode instanceof org.pkl.parser.syntax.ClassMethod classMethod) {
-        addModuleMethodDef(builder.visitClassMethod(classMethod));
+        var methodNode = builder.visitClassMethod(classMethod);
+        addModuleMethodDef(builder.buildModuleFrameDescriptor(), methodNode);
       } else if (adjustedNode instanceof ModuleDecl) {
         // do nothing for now
       } else {
@@ -290,7 +292,8 @@ public class ReplServer implements AutoCloseable {
     replState.module.getPrototype().addProperty(property);
   }
 
-  private ObjectMember addModuleProperty(UnresolvedPropertyNode propertyNode) {
+  private ObjectMember addModuleProperty(
+      FrameDescriptor frameDescriptor, UnresolvedPropertyNode propertyNode) {
     var needToCreateNewModuleToEnforceLateBinding =
         !propertyNode.isLocal() && replState.module.hasMember(propertyNode.getName());
 
@@ -300,7 +303,7 @@ public class ReplServer implements AutoCloseable {
 
     var resolveNode =
         new ResolveClassMemberNode(
-            language, new FrameDescriptor(), propertyNode, replState.module.getVmClass());
+            language, frameDescriptor, propertyNode, replState.module.getVmClass());
 
     var property =
         (org.pkl.core.ast.member.ClassProperty)
@@ -310,7 +313,8 @@ public class ReplServer implements AutoCloseable {
     return property.getInitializer();
   }
 
-  private void addModuleMethodDef(UnresolvedMethodNode methodNode) {
+  private void addModuleMethodDef(
+      FrameDescriptor frameDescriptor, UnresolvedMethodNode methodNode) {
     var needToCreateNewModuleToEnforceLateBinding =
         !methodNode.isLocal()
             && replState.module.getVmClass().hasDeclaredMethod(methodNode.getName());
@@ -321,7 +325,7 @@ public class ReplServer implements AutoCloseable {
 
     var resolveNode =
         new ResolveClassMemberNode(
-            language, new FrameDescriptor(), methodNode, replState.module.getVmClass());
+            language, frameDescriptor, methodNode, replState.module.getVmClass());
 
     var method =
         (ClassMethod)
@@ -331,11 +335,14 @@ public class ReplServer implements AutoCloseable {
   }
 
   private void evaluateExpr(
-      ReplState replState, ExpressionNode exprNode, boolean forceResults, List<Object> results) {
+      ReplState replState,
+      FrameDescriptor frameDescriptor,
+      ExpressionNode exprNode,
+      boolean forceResults,
+      List<Object> results) {
 
     var rootNode =
-        new SimpleRootNode(
-            language, new FrameDescriptor(), exprNode.getSourceSection(), "", exprNode);
+        new SimpleRootNode(language, frameDescriptor, exprNode.getSourceSection(), "", exprNode);
 
     var result = callNode.call(rootNode.getCallTarget(), replState.module, replState.module);
 

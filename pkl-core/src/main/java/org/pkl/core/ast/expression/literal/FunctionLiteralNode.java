@@ -31,7 +31,6 @@ public final class FunctionLiteralNode extends ExpressionNode {
   private final boolean isCustomThisScope;
 
   @CompilationFinal private @Nullable FunctionNode functionNode;
-  @CompilationFinal private int customThisSlot = -1;
 
   public FunctionLiteralNode(
       SourceSection sourceSection, UnresolvedFunctionNode functionNode, boolean isCustomThisScope) {
@@ -49,14 +48,11 @@ public final class FunctionLiteralNode extends ExpressionNode {
       // pre-initialize the function node's call target so that the first call to this function
       // won't invalidate again.
       functionNode.getCallTarget();
-      if (isCustomThisScope) {
-        customThisSlot = VmUtils.findCustomThisSlot(frame);
-      }
     }
 
     return new VmFunction(
         frame.materialize(),
-        isCustomThisScope ? frame.getAuxiliarySlot(customThisSlot) : VmUtils.getReceiver(frame),
+        isCustomThisScope ? VmUtils.getCustomThis(frame) : VmUtils.getReceiver(frame),
         functionNode.getParameterCount(),
         functionNode,
         null);

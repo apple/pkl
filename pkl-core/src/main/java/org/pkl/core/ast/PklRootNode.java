@@ -54,6 +54,7 @@ public abstract class PklRootNode extends RootNode {
       FrameDescriptor descriptor,
       boolean propagateTypeMismatchExceptions) {
     super(language, descriptor);
+    assert descriptor.getNumberOfSlots() == 0 || VmUtils.getCustomThisSlot(descriptor) >= 0;
     this.propagateTypeMismatchExceptions = propagateTypeMismatchExceptions;
   }
 

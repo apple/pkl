@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,8 +34,17 @@ public final class ModuleNode extends PklRootNode {
       SourceSection sourceSection,
       String moduleName,
       ExpressionNode moduleNode) {
+    this(language, new FrameDescriptor(), sourceSection, moduleName, moduleNode);
+  }
 
-    super(language, new FrameDescriptor());
+  public ModuleNode(
+      VmLanguage language,
+      FrameDescriptor descriptor,
+      SourceSection sourceSection,
+      String moduleName,
+      ExpressionNode moduleNode) {
+
+    super(language, descriptor);
     this.sourceSection = sourceSection;
     this.moduleName = moduleName;
     this.moduleNode = moduleNode;

@@ -87,6 +87,12 @@ public final class VmUtils {
         }
       };
 
+  public static FrameDescriptor createCustomThisFrameDescriptor() {
+    var builder = FrameDescriptor.newBuilder(1);
+    builder.addSlot(FrameSlotKind.Object, null, CUSTOM_THIS_FRAME_SLOT_ID);
+    return builder.build();
+  }
+
   public static final int REGEX_FLAGS = Pattern.UNICODE_CHARACTER_CLASS | Pattern.UNICODE_CASE;
 
   // must be a singleton because stdlib modules are singletons; otherwise we get "invalid sharing of
@@ -1119,10 +1125,18 @@ public final class VmUtils {
     }
   }
 
-  public static int findCustomThisSlot(VirtualFrame frame) {
-    var result = frame.getFrameDescriptor().getAuxiliarySlots().get(CUSTOM_THIS_FRAME_SLOT_ID);
-    assert result != null;
-    return result;
+  public static int getCustomThisSlot(FrameDescriptor descriptor) {
+    var slot = descriptor.getNumberOfSlots() - 1;
+    assert slot >= 0 && descriptor.getSlotInfo(slot) == CUSTOM_THIS_FRAME_SLOT_ID;
+    return slot;
+  }
+
+  public static Object getCustomThis(VirtualFrame frame) {
+    return frame.getObject(getCustomThisSlot(frame.getFrameDescriptor()));
+  }
+
+  public static void setCustomThis(VirtualFrame frame, @Nullable Object value) {
+    frame.setObject(getCustomThisSlot(frame.getFrameDescriptor()), value);
   }
 
   @TruffleBoundary

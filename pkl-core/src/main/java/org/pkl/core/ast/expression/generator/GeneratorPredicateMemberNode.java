@@ -16,7 +16,6 @@
 package org.pkl.core.ast.expression.generator;
 
 import com.oracle.truffle.api.CompilerDirectives;
-import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.dsl.Fallback;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.frame.VirtualFrame;
@@ -30,8 +29,6 @@ import org.pkl.core.util.EconomicSets;
 public abstract class GeneratorPredicateMemberNode extends GeneratorMemberNode {
   @Child private ExpressionNode predicateNode;
   private final ObjectMember member;
-
-  @CompilationFinal private int customThisSlot = -1;
 
   protected GeneratorPredicateMemberNode(
       ExpressionNode predicateNode, ObjectMember member, boolean isFrameStored) {
@@ -78,60 +75,52 @@ public abstract class GeneratorPredicateMemberNode extends GeneratorMemberNode {
   }
 
   private void addMembers(VirtualFrame frame, VmObject parent, ObjectData data) {
-    initThisSlot(frame);
-
-    var previousValue = frame.getAuxiliarySlot(customThisSlot);
+    var customThisSlot = VmUtils.getCustomThisSlot(frame.getFrameDescriptor());
+    var previousValue = frame.getObject(customThisSlot);
     var visitedKeys = EconomicSets.create();
 
-    // do our own traversal instead of relying on `VmAbstractObject.force/iterateMemberValues`
-    // (more efficient and we don't want to execute `predicateNode` behind Truffle boundary)
-    for (var owner = parent; owner != null; owner = owner.getParent()) {
-      var entries = EconomicMaps.getEntries(owner.getMembers());
-      while (entries.advance()) {
-        var key = entries.getKey();
-        if (!EconomicSets.add(visitedKeys, key)) continue;
+    try {
+      // do our own traversal instead of relying on `VmAbstractObject.force/iterateMemberValues`
+      // (more efficient and we don't want to execute `predicateNode` behind Truffle boundary)
+      for (var owner = parent; owner != null; owner = owner.getParent()) {
+        var entries = EconomicMaps.getEntries(owner.getMembers());
+        while (entries.advance()) {
+          var key = entries.getKey();
+          if (!EconomicSets.add(visitedKeys, key)) continue;
 
-        var member = entries.getValue();
-        if (member.isProp() || member.isLocal()) continue;
+          var member = entries.getValue();
+          if (member.isProp() || member.isLocal()) continue;
 
-        var value = owner.getCachedValue(key);
-        if (value == null) {
-          var constantValue = member.getConstantValue();
-          if (constantValue != null) {
-            value = constantValue;
-          } else {
-            var callTarget = member.getCallTarget();
-            value = callTarget.call(parent, owner, key);
+          var value = owner.getCachedValue(key);
+          if (value == null) {
+            var constantValue = member.getConstantValue();
+            if (constantValue != null) {
+              value = constantValue;
+            } else {
+              var callTarget = member.getCallTarget();
+              value = callTarget.call(parent, owner, key);
+            }
+            owner.setCachedValue(key, value);
           }
-          owner.setCachedValue(key, value);
-        }
 
-        frame.setAuxiliarySlot(customThisSlot, value);
+          frame.setObject(customThisSlot, value);
 
-        try {
-          var isApplicable = predicateNode.executeBoolean(frame);
-          if (isApplicable) data.addMember(frame, key, this.member, this);
-        } catch (UnexpectedResultException e) {
-          CompilerDirectives.transferToInterpreter();
-          throw exceptionBuilder()
-              .typeMismatch(e.getResult(), BaseModule.getBooleanClass())
-              .withLocation(predicateNode)
-              .build();
+          try {
+            var isApplicable = predicateNode.executeBoolean(frame);
+            if (isApplicable) data.addMember(frame, key, this.member, this);
+          } catch (UnexpectedResultException e) {
+            CompilerDirectives.transferToInterpreter();
+            throw exceptionBuilder()
+                .typeMismatch(e.getResult(), BaseModule.getBooleanClass())
+                .withLocation(predicateNode)
+                .build();
+          }
         }
       }
-    }
-
-    // restore previous value
-    // handles the (pathetic) case of a predicate containing an object with another predicate
-    frame.setAuxiliarySlot(customThisSlot, previousValue);
-  }
-
-  private void initThisSlot(VirtualFrame frame) {
-    if (customThisSlot == -1) {
-      CompilerDirectives.transferToInterpreterAndInvalidate();
-      // deferred until execution time s.t. nodes of inlined type aliases get the right frame slot
-      customThisSlot =
-          frame.getFrameDescriptor().findOrAddAuxiliarySlot(VmUtils.CUSTOM_THIS_FRAME_SLOT_ID);
+    } finally {
+      // restore previous value
+      // handles the (pathetic) case of a predicate containing an object with another predicate
+      frame.setObject(customThisSlot, previousValue);
     }
   }
 }

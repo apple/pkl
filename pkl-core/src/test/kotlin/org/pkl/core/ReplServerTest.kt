@@ -241,6 +241,45 @@ class ReplServerTest {
       )
   }
 
+  @Test
+  fun `evaluate predicate member expression`() {
+    val result = makeEvalRequest("((new Listing { 1; 2; 3 }) { [[this > 1]] = 99 }).toList()")
+    assertThat(result).isEqualTo("List(1, 99, 99)")
+  }
+
+  @Test
+  fun `evaluate property with annotation using predicate member`() {
+    val responses =
+      server.handleRequest(
+        ReplRequest.Eval(
+          "id",
+          """
+          class MyAnn extends Annotation { x: Int = 1 }
+          @MyAnn {
+            when (((new Listing { 1; 2 }) { [[this > 1]] = 99 }).length == 2) {
+              x = 2
+            }
+          }
+          p = 42
+          @MyAnn {
+            when (((new Listing { 1; 2 }) { [[this > 1]] = 99 }).length == 2) {
+              x = 3
+            }
+          }
+          function m() = 43
+          """
+            .trimIndent(),
+          true,
+          false,
+        )
+      )
+    assertThat(responses).allSatisfy {
+      assertThat(it).isInstanceOf(ReplResponse.EvalSuccess::class.java)
+    }
+    assertThat(makeEvalRequest("p")).isEqualTo("42")
+    assertThat(makeEvalRequest("m()")).isEqualTo("43")
+  }
+
   private fun makeEvalRequest(text: String): String {
     val responses = server.handleRequest(ReplRequest.Eval("id", text, false, false))
 

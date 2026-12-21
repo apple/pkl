@@ -243,6 +243,31 @@ class EvaluatorTest {
   }
 
   @Test
+  fun `evaluate module annotation with predicate member`() {
+    val module =
+      evaluator.evaluate(
+        text(
+          """
+          @MyAnn {
+            when (((new Listing { 1; 2 }) { [[this > 1]] = 99 }).length == 2) {
+              x = 2
+            }
+          }
+          module test
+
+          class MyAnn extends Annotation {
+            x: Int = 1
+          }
+
+          res = 42
+          """
+            .trimIndent()
+        )
+      )
+    assertThat(module.getProperty("res")).isEqualTo(42L)
+  }
+
+  @Test
   fun `evaluation timeout`() {
     val evaluator =
       EvaluatorBuilder.preconfigured().setTimeout(java.time.Duration.ofMillis(100)).build()

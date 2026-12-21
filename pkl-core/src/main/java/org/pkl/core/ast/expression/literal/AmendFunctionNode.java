@@ -15,8 +15,6 @@
  */
 package org.pkl.core.ast.expression.literal;
 
-import com.oracle.truffle.api.CompilerDirectives;
-import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.CompilerDirectives.ValueType;
 import com.oracle.truffle.api.frame.*;
 import com.oracle.truffle.api.nodes.ExplodeLoop;
@@ -37,7 +35,6 @@ import org.pkl.core.runtime.*;
 public final class AmendFunctionNode extends PklNode {
   private final boolean isCustomThisScope;
   private final PklRootNode initialFunctionRootNode;
-  @CompilationFinal private int customThisSlot = -1;
   private final boolean hasObjectParams;
 
   public AmendFunctionNode(ObjectLiteralNode hostNode, TypeNode[] parameterTypeNodes) {
@@ -50,8 +47,9 @@ public final class AmendFunctionNode extends PklNode {
     var hostDescriptor = hostNode.parametersDescriptor;
     int[] parameterSlots;
     if (hostDescriptor != null) {
-      parameterSlots = new int[hostDescriptor.getNumberOfSlots()];
-      for (int i = 0; i < hostDescriptor.getNumberOfSlots(); i++) {
+      var hostSlotCount = VmUtils.getCustomThisSlot(hostDescriptor);
+      parameterSlots = new int[hostSlotCount];
+      for (int i = 0; i < hostSlotCount; i++) {
         var slotKind = hostDescriptor.getSlotKind(i);
         var slot = builder.addSlot(slotKind, hostDescriptor.getSlotName(i), null);
         parameterSlots[i] = slot;
@@ -60,6 +58,7 @@ public final class AmendFunctionNode extends PklNode {
       parameterSlots = new int[0];
     }
     var objectToAmendSlot = builder.addSlot(FrameSlotKind.Object, null, null);
+    builder.addSlot(FrameSlotKind.Object, null, VmUtils.CUSTOM_THIS_FRAME_SLOT_ID);
     var frameDescriptor = builder.build();
 
     var subsequentFunctionRootNode =
@@ -103,13 +102,9 @@ public final class AmendFunctionNode extends PklNode {
   }
 
   public VmFunction execute(VirtualFrame frame, VmFunction functionToAmend) {
-    if (isCustomThisScope && customThisSlot == -1) {
-      CompilerDirectives.transferToInterpreterAndInvalidate();
-      customThisSlot = VmUtils.findCustomThisSlot(frame);
-    }
     return new VmFunction(
         frame.materialize(),
-        isCustomThisScope ? frame.getAuxiliarySlot(customThisSlot) : VmUtils.getReceiver(frame),
+        isCustomThisScope ? VmUtils.getCustomThis(frame) : VmUtils.getReceiver(frame),
         functionToAmend.getParameterCount(),
         initialFunctionRootNode,
         new Context(functionToAmend, null),

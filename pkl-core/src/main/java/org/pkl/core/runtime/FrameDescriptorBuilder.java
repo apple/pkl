@@ -24,13 +24,14 @@ import org.jspecify.annotations.Nullable;
 /// other metadata.
 public class FrameDescriptorBuilder {
 
+  private FrameSlotKind[] kinds;
   private @Nullable Identifier[] names;
+  private @Nullable Object[] infos;
   private int size;
-
-  private final FrameDescriptor.Builder underlying;
 
   private static final int DEFAULT_CAPACITY = 8;
   private int methodSlot = -1;
+  private boolean hasCustomThisSlot;
   private int state = 0;
 
   public FrameDescriptorBuilder() {
@@ -38,24 +39,30 @@ public class FrameDescriptorBuilder {
   }
 
   public FrameDescriptorBuilder(int capacity) {
-    underlying = FrameDescriptor.newBuilder(capacity);
-    this.names = new Identifier[capacity];
+    var initialCapacity = Math.max(capacity, 1);
+    this.kinds = new FrameSlotKind[initialCapacity];
+    this.names = new Identifier[initialCapacity];
+    this.infos = new Object[initialCapacity];
   }
 
   private void ensureCapacity(int count) {
     if (names.length < size + count) {
       var newLength = Math.max(size + count, size * 2);
+      kinds = Arrays.copyOf(kinds, newLength);
       names = Arrays.copyOf(names, newLength);
+      infos = Arrays.copyOf(infos, newLength);
     }
   }
 
   public FrameSlotVariable addSlot(
       FrameSlotKind kind, Identifier name, @Nullable Object info, boolean isTypeParameter) {
     ensureCapacity(1);
-    names[size] = name;
+    var slot = size;
+    kinds[slot] = kind;
+    names[slot] = name;
+    infos[slot] = info;
     size++;
     state++;
-    var slot = underlying.addSlot(kind, name, info);
     return new FrameSlotVariable(name.toString(), slot, isTypeParameter);
   }
 
@@ -72,9 +79,11 @@ public class FrameDescriptorBuilder {
       return methodSlot;
     }
     ensureCapacity(1);
-    names[size] = null;
+    methodSlot = size;
+    kinds[methodSlot] = FrameSlotKind.Object;
+    names[methodSlot] = null;
+    infos[methodSlot] = null;
     size++;
-    methodSlot = underlying.addSlot(FrameSlotKind.Object, null, null);
     return methodSlot;
   }
 
@@ -82,8 +91,20 @@ public class FrameDescriptorBuilder {
     return methodSlot;
   }
 
+  public void requireCustomThisSlot() {
+    hasCustomThisSlot = true;
+  }
+
   public FrameDescriptor build() {
-    return underlying.build();
+    if (size == 0 && !hasCustomThisSlot) {
+      return new FrameDescriptor();
+    }
+    var builder = FrameDescriptor.newBuilder(size + 1);
+    for (var i = 0; i < size; i++) {
+      builder.addSlot(kinds[i], names[i], infos[i]);
+    }
+    builder.addSlot(FrameSlotKind.Object, null, VmUtils.CUSTOM_THIS_FRAME_SLOT_ID);
+    return builder.build();
   }
 
   public int getSize() {

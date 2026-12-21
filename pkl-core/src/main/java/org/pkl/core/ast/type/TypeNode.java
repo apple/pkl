@@ -18,6 +18,7 @@ package org.pkl.core.ast.type;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
+import com.oracle.truffle.api.Truffle;
 import com.oracle.truffle.api.TruffleSafepoint;
 import com.oracle.truffle.api.dsl.Cached;
 import com.oracle.truffle.api.dsl.Fallback;
@@ -2631,6 +2632,7 @@ public abstract class TypeNode extends PklNode {
     private final VmLanguage language;
     @Child private TypeNode childNode;
     @Children private final TypeConstraintNode[] constraintNodes;
+    @CompilationFinal private @Nullable FrameDescriptor fallbackFrameDescriptor;
 
     public ConstrainedTypeNode(
         SourceSection sourceSection,
@@ -2663,11 +2665,12 @@ public abstract class TypeNode extends PklNode {
       return this;
     }
 
-    @TruffleBoundary
-    private int getCustomThisSlot(FrameDescriptor frameDescriptor) {
-      // can't store the slot id as this node may be called from different root nodes
-      // (see constraints14 snippet)
-      return frameDescriptor.findOrAddAuxiliarySlot(VmUtils.CUSTOM_THIS_FRAME_SLOT_ID);
+    private FrameDescriptor getFallbackFrameDescriptor() {
+      if (fallbackFrameDescriptor == null) {
+        CompilerDirectives.transferToInterpreterAndInvalidate();
+        fallbackFrameDescriptor = VmUtils.createCustomThisFrameDescriptor();
+      }
+      return fallbackFrameDescriptor;
     }
 
     @ExplodeLoop
@@ -2677,10 +2680,22 @@ public abstract class TypeNode extends PklNode {
       var localContext = language.localContext.get();
       var prevShouldTypeCheck = localContext.shouldEagerTypecheck();
       localContext.shouldEagerTypecheck(true);
-      frame.setAuxiliarySlot(getCustomThisSlot(frame.getFrameDescriptor()), value);
+      var descriptor = frame.getFrameDescriptor();
+      VirtualFrame constraintFrame;
+      if (descriptor.getNumberOfSlots() == 0) {
+        // Caller frame has no slots (e.g. an inlined constrained typealias in a 0-local root node).
+        // Execute constraints on a 1-slot frame so 0-local root nodes stay 0-slot.
+        constraintFrame =
+            Truffle.getRuntime()
+                .createVirtualFrame(frame.getArguments(), getFallbackFrameDescriptor());
+        constraintFrame.setObject(0, value);
+      } else {
+        constraintFrame = frame;
+        VmUtils.setCustomThis(constraintFrame, value);
+      }
       try {
         for (var node : constraintNodes) {
-          node.execute(frame);
+          node.execute(constraintFrame);
         }
         return ret;
       } finally {
