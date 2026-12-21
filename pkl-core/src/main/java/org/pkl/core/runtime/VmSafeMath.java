@@ -88,10 +88,18 @@ public final class VmSafeMath {
   }
 
   public static long remainder(long x, long y) {
+    if (y == 0) {
+      CompilerDirectives.transferToInterpreter();
+      throw divisionByZero();
+    }
     return x % y;
   }
 
   public static double remainder(double x, double y) {
+    if (y == 0) {
+      CompilerDirectives.transferToInterpreter();
+      throw divisionByZero();
+    }
     return x % y;
   }
 
