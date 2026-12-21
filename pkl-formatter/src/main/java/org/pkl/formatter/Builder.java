@@ -55,8 +55,8 @@ final class Builder {
           NULLABLE_TYPE ->
           new Nodes(formatGeneric(node.children, (FormatNode) null));
       case DOC_COMMENT_LINE -> formatDocComment(node);
-      case LINE_COMMENT,
-          BLOCK_COMMENT,
+      case LINE_COMMENT -> new LineComment(node.text(source));
+      case BLOCK_COMMENT,
           MODIFIER,
           IDENTIFIER,
           STRING_CHARS,
