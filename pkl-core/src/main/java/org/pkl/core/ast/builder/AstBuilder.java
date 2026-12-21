@@ -1528,7 +1528,7 @@ public class AstBuilder extends AbstractAstBuilder<Object> {
               yield new MethodArgumentSpreadNode(exprNode, true, createSourceSection(arg));
             }
           };
-      isConstantNodes = isConstantNodes && exprNode instanceof ConstantNode;
+      isConstantNodes = isConstantNodes && !containsSpread && exprNode instanceof ConstantNode;
     }
 
     return new ConstructorInfo(elementNodes, isConstantNodes, containsSpreads);
