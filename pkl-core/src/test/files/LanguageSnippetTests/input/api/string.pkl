@@ -239,6 +239,8 @@ examples {
     str4.replaceAllMapped(Regex("(b+)c"), (it) -> ">>\(it)<<")
     str6.replaceAllMapped(".", (it) -> ">>\(it)<<")
     str6.replaceAllMapped(Regex("."), (it) -> ">>\(it)<<")
+    str4.replaceAllMapped("bb", (it) -> "$\\")
+    str4.replaceAllMapped(Regex("b+"), (it) -> "\\0$0")
   }
 
   ["replaceFirstMapped()"] {
@@ -246,6 +248,8 @@ examples {
     str4.replaceFirstMapped(Regex("(b+)c"), (it) -> ">>\(it)<<")
     str6.replaceFirstMapped(".", (it) -> ">>\(it)<<")
     str6.replaceFirstMapped(Regex("."), (it) -> ">>\(it)<<")
+    str4.replaceFirstMapped("bb", (it) -> "$\\")
+    str4.replaceFirstMapped(Regex("b+"), (it) -> "\\0$0")
   }
 
   ["replaceLastMapped()"] {
@@ -253,6 +257,8 @@ examples {
     str4.replaceLastMapped(Regex("(b+)c"), (it) -> ">>\(it)<<")
     str6.replaceLastMapped(".", (it) -> ">>\(it)<<")
     str6.replaceLastMapped(Regex("."), (it) -> ">>\(it)<<")
+    str4.replaceLastMapped("bb", (it) -> "$\\")
+    str4.replaceLastMapped(Regex("b+"), (it) -> "\\0$0")
   }
 
   ["replaceRange()"] {
