@@ -80,6 +80,9 @@ class Url {
   /// The percent-decoded [rawHost].
   hidden fixed host: String? = if (rawHost != null) decodeUrlComponent(rawHost) else null
 
+  /// The [IpAddress] representation of [rawHost] if it is a valid IP address.
+  external hidden ipAddress: IpAddress?
+
   /// The port, without the leading `:`, or [null] if this URL states none.
   ///
   /// Only a URL with a [rawHost] can have a port.
@@ -347,3 +350,282 @@ external const function buildQuery(parameters: Mapping<String, Listing<String>>)
 /// net.parseQuery("q=a+b&bare") == new Mapping { ["q"] = new Listing { "a b" } }
 /// ```
 external const function parseQuery(query: String): Mapping<String, Listing<String>>
+
+/// A string that must be a valid IP address.
+@Since { version = "0.34.0" }
+typealias IpAddressString = Ipv4AddressString | Ipv6AddressString
+
+/// A string that must be a valid IPv4 address.
+@Since { version = "0.34.0" }
+typealias Ipv4AddressString = String(isIpv4Address)
+
+/// A string that must be a valid IPv6 address.
+@Since { version = "0.34.0" }
+typealias Ipv6AddressString = String(isIpv6Address)
+
+local const isIpv4Address: (String) -> Boolean = (it) -> parseIpv6AddressFailure(it).isEmpty
+external local const function parseIpv4AddressFailure(ip: String): String
+
+local const isIpv6Address: (String) -> Boolean = (it) -> parseIpv6AddressFailure(it).isEmpty
+external local const function parseIpv6AddressFailure(ip: String): String
+
+/// A string that must be a valid IP CIDR.
+@Since { version = "0.34.0" }
+typealias IpCidrString = Ipv4CidrString | Ipv6CidrString
+
+/// A string that must be a valid IPv4 CIDR.
+@Since { version = "0.34.0" }
+typealias Ipv4CidrString = String(isIpv4Cidr)
+
+/// A string that must be a valid IPv6 CIDR.
+@Since { version = "0.34.0" }
+typealias Ipv6CidrString = String(isIpv6Cidr)
+
+local const isIpv4Cidr: (String) -> Boolean = (it) -> parseIpv6CidrFailure(it).isEmpty
+external local const function parseIpv4CidrFailure(ip: String): String
+
+local const isIpv6Cidr: (String) -> Boolean = (it) -> parseIpv6CidrFailure(it).isEmpty
+external local const function parseIpv6CidrFailure(ip: String): String
+
+/// A string that must be a strict IP network, i.e. a CIDR block whose address has no bits set beyond its prefix.
+///
+/// For example, `"10.0.0.0/24"` qualifies, but `"10.0.0.1/24"` does not, since the latter has host bits set.
+@Since { version = "0.34.0" }
+typealias IpNetworkString = Ipv4NetworkString | Ipv6NetworkString
+
+/// A string that must be a strict IPv4 network, i.e. a CIDR block whose address has no bits set beyond its prefix.
+///
+/// For example, `"10.0.0.0/24"` qualifies, but `"10.0.0.1/24"` does not, since the latter has host bits set.
+@Since { version = "0.34.0" }
+typealias Ipv4NetworkString = String(isIpv4Network)
+
+/// A string that must be a strict IPv6 network, i.e. a CIDR block whose address has no bits set beyond its prefix.
+///
+/// For example, `"2001:db8::/32"` qualifies, but `"2001:db8::1/32"` does not, since the latter has host bits set.
+@Since { version = "0.34.0" }
+typealias Ipv6NetworkString = String(isIpv6Network)
+
+local const isIpv4Network: (String) -> Boolean = (it) -> parseIpv6NetworkFailure(it).isEmpty
+external local const function parseIpv4NetworkFailure(ip: String): String
+
+local const isIpv6Network: (String) -> Boolean = (it) -> parseIpv6NetworkFailure(it).isEmpty
+external local const function parseIpv6NetworkFailure(ip: String): String
+
+/// Parse an [IpAddress] from a string.
+@Since { version = "0.34.0" }
+external const function IpAddress(ip: String): IpAddress
+
+/// An IP address.
+///
+/// Represents IPv4 addresses as defined by [RFC 791](https://www.rfc-editor.org/info/rfc791/).
+///
+/// Facts:
+/// ```
+/// net.IpAddress("127.0.0.1").isIpv4
+/// net.IpAddress("127.0.0.1").bitWidth == 32
+/// net.IpAddress("127.0.0.1").stringValue == "127.0.0.1"
+/// net.IpAddress("127.0.0.1").bytes == Bytes(0x7f, 0x00, 0x00, 0x01)
+/// ``` 
+///
+/// Represents IPv6 addresses as defined by [RFC 8200](https://datatracker.ietf.org/doc/html/rfc8200/).
+///
+/// Facts:
+/// ```
+/// net.IpAddress("::1").isIpv6
+/// net.IpAddress("::1").bitWidth == 128
+/// net.IpAddress("::1").stringValue == "::1"
+/// net.IpAddress("::1").bytes == Bytes(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+/// ```
+@Since { version = "0.34.0" }
+external class IpAddress extends Any {
+  /// True when this address is an IPv4 address.
+  hidden isIpv4: Boolean
+
+  /// True when this address is an IPv6 address.
+  hidden isIpv6: Boolean
+
+  /// The canonical string representation of the address.
+  ///
+  /// If [isIpv4Mapped], the final 4 bytes are rendered as an IPv4 address.
+  fixed stringValue: String = toString()
+
+  /// Returns the expanded string representation of this address.
+  ///
+  /// In this representation:
+  /// * Abbreviation of zeros using `::` does not occur.
+  /// * Each segment is zero-padded to 4 digits.
+  ///
+  /// As with [stringValue] and [toString()], if [isIpv4Mapped], the final 4 bytes are rendered as an IPv4 address.
+  ///
+  /// Facts:
+  /// ```
+  /// net.IpAddress("::").expandedStringValue == "0000:0000:0000:0000:0000:0000:0000:0000"
+  /// net.IpAddress("::ffff:127.0.0.1").expandedStringValue == "0000:0000:0000:0000:0000:ffff:127.0.0.1"
+  /// ```
+  hidden expandedStringValue: String
+
+  /// The number of bits in the internal address representation.
+  ///
+  /// IPv4 addresses have 32 bits.
+  /// IPv6 addresses have 128 bits.
+  hidden bitWidth: UInt
+
+  /// The bytes representation of the address.
+  ///
+  /// This is in big-endian order; the highest byte of the address is at index `0`.
+  ///
+  /// IPv4 addresses contain 4 bytes.
+  /// IPv6 addresses contain 16 bytes.
+  hidden bytes: Bytes
+
+  hidden isGlobalUnicast: Boolean
+
+  hidden isInterfaceLocalMulticast: Boolean
+
+  /// Tells if this address is an IPv4-mapped address (`::ffff:0:0/96`).
+  hidden isIpv4Mapped: Boolean
+
+  hidden isLinkLocalMulticast: Boolean
+
+  hidden isLinkLocalUnicast: Boolean
+
+  /// Tells if this address is the loopback address.
+  hidden isLoopback: Boolean
+
+  hidden isMulticast: Boolean
+
+  hidden isPrivate: Boolean
+
+  /// Tells if this address is the unspecified address.
+  hidden isUnspecified: Boolean
+
+  /// The scope ID associated with this IPv6 address.
+  ///
+  /// Always [null] for IPv4 addresses.
+  hidden scopeId: String?
+
+  /// Returns a new [IpAddress] with the specified scope ID.
+  ///
+  /// IPv4 addresses are returned unmodified. 
+  external function withScopeId(scopeId: String?): IpAddress
+
+  /// The reverse DNS (PTR record) hostname for this address.
+  hidden reverseDnsHostname: String
+
+  /// When [isIpv4Mapped], return the mapped IPv4 address.
+  ///
+  /// IPv4 and other IPv6 addresses are returned unmodified.
+  hidden unmapped: IpAddress
+
+  /// Return the IP address [n] addresses higher than [this].
+  ///
+  /// Wraps on overflow.
+  external function add(n: Int): IpAddress
+
+  /// Return a [List] of IP addresses between [this] and [other], inclusive.
+  ///
+  /// If [other] represents a lower address, an empty list is returned.
+  external function rangeTo(other: IpAddress(isSameProtocol)): List<IpAddress>
+
+  /// Create a new [IpNetwork] with [base][IpNetwork.base] set to [this] and the given [prefix].
+  ///
+  /// If [scopeId] is non-null, it will [null] in the resulting network's [base][IpNetwork.base]. 
+  external function toNetwork(prefix: UInt(this <= bitWidth)): IpNetwork
+
+  external function toString(): String
+
+  local isSameProtocol: (IpAddress) -> Boolean = (other) -> isIpv4 == other.isIpv4
+}
+
+/// Creates an [IpNetwork] from CIDR string notation, as defined in [RFC 4632](https://rfc-editor.org/rfc/rfc4632/) and [RFC 4291](https://rfc-editor.org/rfc/rfc4291/).
+///
+/// IPv6 scope IDs are not permitted in networks and an error will be thrown if a scope ID is present.
+@Since { version = "0.34.0" }
+external const function IpNetwork(cidr: String): IpNetwork
+
+/// An IP network, representing a range of addresses from [firstAddress] to [lastAddress], inclusive.
+///
+/// Defined by a [base] address and a [prefix].
+/// The prefix specifies how many high bits of [base]'s internal representation cannot vary.
+@Since { version = "0.34.0" }
+abstract external class IpNetwork extends Any {
+  /// The base IP address of this network.
+  base: IpAddress
+
+  /// The CIDR prefix of this network.
+  prefix: UInt
+
+  /// True when this network is an IPv4 network.
+  hidden isIpv4: Boolean = base.isIpv4
+
+  /// True when this network is an IPv6 network.
+  hidden isIpv6: Boolean = base.isIpv6
+
+  /// The first IP address in this network.
+  hidden firstAddress: IpAddress
+
+  /// The last IP address in this network, inclusive.
+  hidden lastAddress: IpAddress
+
+  hidden masked: IpNetwork = firstAddress.toNetwork(prefix)
+
+  /// The reverse DNS zone name for this network.
+  ///
+  /// This is [null] if [prefix] is smaller than the largest network representable as a reverse DNS zone.
+  hidden reverseDnsZone: String?
+
+  /// Returns [true] if [other] is in this network.
+  ///
+  /// When [other] is an [IpNetwork], every one of its addresses must be contained in [this].
+  external function contains(other: (IpAddress | IpNetwork)(isSameProtocol)): Boolean
+
+  /// Return [true] if [this] and [other] share at least one address.
+  external function overlaps(other: IpNetwork(isSameProtocol)): Boolean
+
+  /// Returns all subnets of this network with prefix [targetPrefix].
+  external function subdivideTo(
+    targetPrefix: UInt(isBetween(0, base.bitWidth), this >= prefix),
+  ): List<this>
+
+  /// Returns the [n]th subnet of this network with prefix [targetPrefix].
+  external function subnet(
+    targetPrefix: UInt(isBetween(0, base.bitWidth), this >= prefix),
+    n: UInt((targetPrefix - prefix < 64).implies(this < 1.shl(targetPrefix - prefix))),
+  ): this
+
+  external function toString(): String
+
+  local isSameProtocol: (IpAddress | IpNetwork) -> Boolean = (other) -> isIpv4 == other.isIpv4
+}
+
+/// A string containing a [MAC address](https://en.wikipedia.org/wiki/MAC_address) in the EUI-48 numbering space.
+@Since { version = "0.34.0" }
+typealias MacAddressString = String(isMacAddress)
+
+local const isMacAddress: (String) -> Boolean = (it) -> parseMacAddressFailure(it).isEmpty
+external local const function parseMacAddressFailure(ip: String): String
+
+/// Creates a [MacAddress] from a string.
+///
+/// Accepts `:`, `.`, or `-` as separators.
+@Since { version = "0.34.0" }
+external const function MacAddress(mac: String): MacAddress
+
+/// A [MAC address](https://en.wikipedia.org/wiki/MAC_address) in the EUI-48 numbering space.
+@Since { version = "0.34.0" }
+external class MacAddress {
+  /// The canonical string representation of the address.
+  fixed stringValue: String = toString()
+
+  /// The byte buffer representation of the address.
+  ///
+  /// Always contains exactly 6 bytes.
+  /// The highest byte of the address is at index `0`.
+  hidden bytes: Bytes
+
+  /// Given a [base] IPv6 network, return the IPv6 address calculated by stateless address autoconfiguration (SLAAC)
+  /// as specified by [RFC 4862](https://www.rfc-editor.org/info/rfc4862/).
+  external function toSlaacAddress(base: IpNetwork(isIpv6, prefix == 64)): IpAddress
+
+  external function toString(): String
+}

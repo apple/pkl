@@ -35,8 +35,32 @@ public final class NetModule extends StdLibModule {
     return UrlClass.instance;
   }
 
+  public static VmClass getIpAddressClass() {
+    return IpAddressClass.instance;
+  }
+
+  public static VmClass getIpNetworkClass() {
+    return IpNetworkClass.instance;
+  }
+
+  public static VmClass getMacAddressClass() {
+    return MacAddressClass.instance;
+  }
+
   private static final class UrlClass {
     static final VmClass instance = loadClass("Url");
+  }
+
+  private static final class IpAddressClass {
+    static final VmClass instance = loadClass("IpAddress");
+  }
+
+  private static final class IpNetworkClass {
+    static final VmClass instance = loadClass("IpNetwork");
+  }
+
+  private static final class MacAddressClass {
+    static final VmClass instance = loadClass("MacAddress");
   }
 
   @TruffleBoundary

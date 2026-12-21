@@ -27,6 +27,9 @@ import org.pkl.core.runtime.VmMapping;
 import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.runtime.VmUtils;
 import org.pkl.core.stdlib.ExternalMethod1Node;
+import org.pkl.core.stdlib.net.IpAddress.Ipv4Address;
+import org.pkl.core.stdlib.net.IpAddress.Ipv6Address;
+import org.pkl.core.stdlib.net.IpMacFactories.ParseError;
 import org.pkl.core.util.url.PercentEncoder;
 import org.pkl.core.util.url.UrlFactory;
 
@@ -100,6 +103,138 @@ public final class NetNodes {
     protected VmMapping eval(@SuppressWarnings("unused") VmTyped self, String query) {
       UrlFactory.checkPercentEncoding(query, "cannotParseQuery", this);
       return UrlFactory.createQueryParameters(query);
+    }
+  }
+
+  public abstract static class IpAddress extends ExternalMethod1Node {
+    @Specialization
+    @TruffleBoundary
+    protected VmTyped eval(@SuppressWarnings("unused") VmTyped self, String addr) {
+      try {
+        var ip = addr.indexOf(':') < 0
+          ? Ipv4Address.parse(addr)
+          : Ipv6Address.parse(addr);
+        return IpMacFactories.ipAddressFactory.create(ip);
+      } catch (ParseError exc) {
+        throw exceptionBuilder().evalError(exc.getMessageName(), exc.getArgs()).build();
+      }
+    }
+  }
+
+  public abstract static class IpNetwork extends ExternalMethod1Node {
+    @Specialization
+    @TruffleBoundary
+    protected VmTyped eval(@SuppressWarnings("unused") VmTyped self, String cidr) {
+      try {
+        var net = cidr.indexOf(':') < 0
+          ? org.pkl.core.stdlib.net.IpNetwork.parseIpv4(cidr)
+          : org.pkl.core.stdlib.net.IpNetwork.parseIpv6(cidr);
+        return IpMacFactories.ipNetworkFactory.create(net);
+      } catch (ParseError exc) {
+        throw exceptionBuilder().evalError(exc.getMessageName(), exc.getArgs()).build();
+      }
+    }
+  }
+
+  public abstract static class MacAddress extends ExternalMethod1Node {
+    @Specialization
+    @TruffleBoundary
+    protected VmTyped eval(@SuppressWarnings("unused") VmTyped self, String mac) {
+      try {
+          return IpMacFactories.macAddressFactory.create(org.pkl.core.stdlib.net.MacAddress.parse(mac));
+      } catch (ParseError exc) {
+        throw exceptionBuilder().evalError(exc.getMessageName(), exc.getArgs()).build();
+      }
+    }
+  }
+
+  public abstract static class parseIpv4AddressFailure extends ExternalMethod1Node {
+    @Specialization
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String str) {
+      try {
+        Ipv4Address.parse(str);
+        return "";
+      } catch (ParseError e) {
+        return e.getMessage();
+      }
+    }
+  }
+
+  public abstract static class parseIpv6AddressFailure extends ExternalMethod1Node {
+    @Specialization
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String str) {
+      try {
+        Ipv6Address.parse(str);
+        return "";
+      } catch (ParseError e) {
+        return e.getMessage();
+      }
+    }
+  }
+
+  public abstract static class parseIpv4CidrFailure extends ExternalMethod1Node {
+    @Specialization
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String str) {
+      try {
+        org.pkl.core.stdlib.net.IpNetwork.parseIpv4(str);
+        return "";
+      } catch (ParseError e) {
+        return e.getMessage();
+      }
+    }
+  }
+
+  public abstract static class parseIpv6CidrFailure extends ExternalMethod1Node {
+    @Specialization
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String str) {
+      try {
+        org.pkl.core.stdlib.net.IpNetwork.parseIpv6(str);
+        return "";
+      } catch (ParseError e) {
+        return e.getMessage();
+      }
+    }
+  }
+
+  public abstract static class parseIpv4NetworkFailure extends ExternalMethod1Node {
+    @Specialization
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String str) {
+      try {
+        var net = org.pkl.core.stdlib.net.IpNetwork.parseIpv4(str);
+        if (!net.base().equals(net.getFirstAddress())) {
+          throw new ParseError("TODO");
+        }
+        return "";
+      } catch (ParseError e) {
+        return e.getMessage();
+      }
+    }
+  }
+
+  public abstract static class parseIpv6NetworkFailure extends ExternalMethod1Node {
+    @Specialization
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String str) {
+      try {
+        var net = org.pkl.core.stdlib.net.IpNetwork.parseIpv6(str);
+        if (!net.base().equals(net.getFirstAddress())) {
+          throw new ParseError("TODO");
+        }
+        return "";
+      } catch (ParseError e) {
+        return e.getMessage();
+      }
+    }
+  }
+
+  public abstract static class parseMacAddressFailure extends ExternalMethod1Node {
+    @Specialization
+    protected String eval(@SuppressWarnings("unused") VmTyped self, String str) {
+      try {
+        org.pkl.core.stdlib.net.MacAddress.parse(str);
+        return "";
+      } catch (ParseError e) {
+        return e.getMessage();
+      }
     }
   }
 }
