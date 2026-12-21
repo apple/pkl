@@ -192,18 +192,24 @@ examples {
     "aa>>bbc<<caa>>bbc<<c"
     "aabb>>.<<>>.<<aabbcc"
     ">>a<<>>a<<>>b<<>>b<<>>.<<>>.<<>>a<<>>a<<>>b<<>>b<<>>c<<>>c<<"
+    "aa$\\ccaa$\\cc"
+    "aa\\0$0ccaa\\0$0cc"
   }
   ["replaceFirstMapped()"] {
     ">>aa<<bbccaabbcc"
     "aa>>bbc<<caabbcc"
     "aabb>>.<<.aabbcc"
     ">>a<<abb..aabbcc"
+    "aa$\\ccaabbcc"
+    "aa\\0$0ccaabbcc"
   }
   ["replaceLastMapped()"] {
     "aabbcc>>aa<<bbcc"
     "aabbccaa>>bbc<<c"
     "aabb.>>.<<aabbcc"
     "aabb..aabbc>>c<<"
+    "aabbccaa$\\cc"
+    "aabbccaa\\0$0cc"
   }
   ["replaceRange()"] {
     "aabbcXXXcc"

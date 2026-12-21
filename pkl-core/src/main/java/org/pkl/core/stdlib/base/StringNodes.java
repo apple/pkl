@@ -735,7 +735,8 @@ public final class StringNodes {
       var buffer = new StringBuilder();
 
       do {
-        matcher.appendReplacement(buffer, applyMapper(applyLambdaNode, matcher, mapper));
+        matcher.appendReplacement(
+            buffer, Matcher.quoteReplacement(applyMapper(applyLambdaNode, matcher, mapper)));
       } while (matcher.find());
 
       matcher.appendTail(buffer);
@@ -1111,15 +1112,15 @@ public final class StringNodes {
     return m.find(r.start());
   }
 
-  /// In `matcher`'s current match, apply `mapper` to the match and quote it (to prevent unintended
-  /// regex replacement syntax from being "double dereferenced"). `matcher` must have a current
-  /// match (i.e. the previous `find` returned `true`). The string returned is safe as a drop-in
-  /// replacement.
+  /// In `matcher`'s current match, apply `mapper` to the match and return the result verbatim.
+  /// `matcher` must have a current match (i.e. the previous `find` returned `true`). The string
+  /// returned is not quoted; it must be passed through [Matcher#quoteReplacement] before handing it
+  /// to [Matcher#appendReplacement] (to prevent unintended regex replacement syntax from being
+  /// "double dereferenced").
   private static String applyMapper(
       ApplyVmFunction1Node applyNode, Matcher matcher, VmFunction mapper) {
     // -1 indicates regex match instead of group match (see comments in RegexMatchNodes)
     var regexMatch = RegexMatchFactory.create(Pair.of(matcher.toMatchResult(), -1));
-    var replacement = applyNode.executeString(mapper, regexMatch);
-    return Matcher.quoteReplacement(replacement);
+    return applyNode.executeString(mapper, regexMatch);
   }
 }
