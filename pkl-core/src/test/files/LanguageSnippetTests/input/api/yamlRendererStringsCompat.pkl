@@ -115,6 +115,17 @@ examples {
     render(".nAn")  // never float
   }
 
+  ["timestamp like strings"] {
+    render("2012-10-17")                   // date (1.1)
+    render("2001-12-15T02:59:43.1Z")       // canonical (1.1)
+    render("2001-12-14t21:59:43.10-05:00") // iso8601 (1.1)
+    render("2001-12-14 21:59:43.10 -5")    // space separated (1.1)
+    render("2001-12-15 2:59:43")           // no time zone (1.1)
+    render("2001-1-2")                     // never timestamp
+    render("2001-12-14T21:59")             // never timestamp
+    render("2012-10-17-beta")              // never timestamp
+  }
+
   ["tag like strings"] {
     "!!bool true"
     "!!str my string value"

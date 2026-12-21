@@ -16,6 +16,7 @@
 package org.pkl.core.util.yaml;
 
 import java.util.Base64;
+import java.util.regex.Pattern;
 
 // Useful links:
 // https://yaml-online-parser.appspot.com
@@ -24,6 +25,15 @@ import java.util.Base64;
 // http://blogs.perl.org/users/tinita/2018/03/strings-in-yaml---to-quote-or-not-to-quote.html
 public abstract class YamlEmitter {
   private static final YamlEscaper escaper = new YamlEscaper();
+
+  /// `timestamp` in YAML 1.1 ([spec](https://yaml.org/type/timestamp.html)).
+  ///
+  /// Tabs aren't matched because strings containing tabs are always double-quoted.
+  private static final Pattern TIMESTAMP_11 =
+      Pattern.compile(
+          "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+              + "|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}([Tt]| +)[0-9]{1,2}:[0-9]{2}:[0-9]{2}(\\.[0-9]*)?"
+              + "( *(Z|[-+][0-9]{1,2}(:[0-9]{2})?))?");
 
   protected final StringBuilder builder;
   protected final String indent;
@@ -240,7 +250,7 @@ public abstract class YamlEmitter {
   protected abstract boolean isReservedWord(String str);
 
   protected static boolean isReserved11Word(String str) {
-    if (str.length() > 5) return false;
+    if (str.length() > 5) return str.charAt(4) == '-' && TIMESTAMP_11.matcher(str).matches();
 
     return switch (str) {
       case "",
