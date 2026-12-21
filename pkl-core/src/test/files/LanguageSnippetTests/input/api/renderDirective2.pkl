@@ -16,7 +16,7 @@ examples {
     ["plist"] = new PListRenderer {} |> converters
     ["properties"] = new PropertiesRenderer {
       converters {
-        [Listing] = (it: Listing) -> it.join(",")
+        ["elements"] = (it: Dynamic) -> it.toList().join(",")
       }
     } |> converters
     ["xml"] = new xml.Renderer {} |> converters
