@@ -1,0 +1,6 @@
+–– Pkl Error ––
+Variadic parameters are not allowed in object bodies.
+
+x | a, ...b ->
+       ^^^^
+at varargsNotAllowedInObjectBody#res (file:///$snippetsDir/input/errors/varargsNotAllowedInObjectBody.pkl)

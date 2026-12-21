@@ -24,6 +24,7 @@ import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.expression.member.AbstractInvokeMethodNode.MethodCall;
 import org.pkl.core.ast.member.Method;
 import org.pkl.core.ast.type.TypeNode;
+import org.pkl.core.ast.type.TypeNode.ListTypeNode;
 import org.pkl.core.runtime.VmLanguage;
 import org.pkl.core.runtime.VmTypeArgument;
 
@@ -67,7 +68,18 @@ public abstract class InferParentWithinMethodArgumentNode
 
   @Override
   protected @Nullable TypeNode getTypeNode(Method method) {
-    return method.getFunctionNode().getParameterTypeNode(argIndex);
+    var funcNode = method.getFunctionNode();
+    var paramTypeNode = funcNode.getParameterTypeNode(argIndex);
+    var paramCount = funcNode.getParameterCount();
+    if (!funcNode.isVarArgs() || argIndex < paramCount - 1) {
+      return paramTypeNode;
+    }
+
+    var varArgParamTypeNode = funcNode.getParameterTypeNode(paramCount - 1);
+    assert varArgParamTypeNode != null;
+    // return null (unknown) if vararg param is unparamterized List
+    if (!(varArgParamTypeNode instanceof ListTypeNode listTypeNode)) return null;
+    return listTypeNode.getElementTypeNode();
   }
 
   // keep specializations in sync with other AbstractInferParentFromMethodNode subclasses

@@ -20,25 +20,46 @@ import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.nodes.ExplodeLoop;
 import com.oracle.truffle.api.nodes.NodeInfo;
 import com.oracle.truffle.api.source.SourceSection;
+import org.jspecify.annotations.Nullable;
 import org.pkl.core.ast.ExpressionNode;
+import org.pkl.core.ast.member.ArgumentSpreadNode;
+import org.pkl.core.ast.member.ArgumentSpreadNodeGen;
+import org.pkl.core.ast.member.FunctionNode.ArgumentSpread;
 import org.pkl.core.runtime.VmSet;
 
 @NodeInfo(shortName = "Set()")
 public final class SetLiteralNode extends ExpressionNode {
   @Children private final ExpressionNode[] elements;
+  @Child private @Nullable ArgumentSpreadNode argSpreadNode;
 
-  public SetLiteralNode(SourceSection sourceSection, ExpressionNode[] elements) {
+  public SetLiteralNode(
+      SourceSection sourceSection, ExpressionNode[] elements, boolean containsSpread) {
     super(sourceSection);
     this.elements = elements;
+    argSpreadNode = containsSpread ? ArgumentSpreadNodeGen.create() : null;
   }
 
   @Override
   @ExplodeLoop
   public VmSet executeGeneric(VirtualFrame frame) {
+    if (elements.length == 1 && argSpreadNode != null) {
+      var spread = (ArgumentSpread) elements[0].executeGeneric(frame);
+      if (spread.value() instanceof VmSet vmSet) return vmSet;
+      var builder = VmSet.EMPTY.builder();
+      argSpreadNode.execute(frame, spread.value(), spread.sourceSection(), builder);
+      return builder.build();
+    }
+
     var builder = VmSet.EMPTY.builder();
     for (var element : elements) {
       TruffleSafepoint.poll(this);
-      builder.add(element.executeGeneric(frame));
+      var elem = element.executeGeneric(frame);
+      if (elem instanceof ArgumentSpread spread) {
+        assert argSpreadNode != null;
+        argSpreadNode.execute(frame, spread.value(), spread.sourceSection(), builder);
+      } else {
+        builder.add(elem);
+      }
     }
 
     return builder.build();

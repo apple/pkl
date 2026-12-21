@@ -1,0 +1,6 @@
+–– Pkl Error ––
+Variadic parameters are only allowed as the last parameter of a method.
+
+x | function doIt(...items: List<Person>, last) = items.length
+                  ^^^^^^^^^^^^^^^^^^^^^^
+at varargsNonFinalParameter#doIt (file:///$snippetsDir/input/errors/varargsNonFinalParameter.pkl)

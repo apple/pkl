@@ -1,0 +1,6 @@
+–– Pkl Error ––
+Variadic parameters are not allowed in lambdas.
+
+x | res = (a, ...b) -> true
+              ^^^^
+at varargsNotAllowedInLambda#res.<function#1> (file:///$snippetsDir/input/errors/varargsNotAllowedInLambda.pkl)

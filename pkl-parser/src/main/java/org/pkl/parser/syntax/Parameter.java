@@ -23,8 +23,15 @@ import org.pkl.parser.Span;
 
 public abstract sealed class Parameter extends AbstractNode {
 
-  public Parameter(Span span, List<? extends @Nullable Node> children) {
+  private final boolean isVarArg;
+
+  public boolean isVarArg() {
+    return isVarArg;
+  }
+
+  public Parameter(boolean isVarArg, Span span, List<? extends @Nullable Node> children) {
     super(span, children);
+    this.isVarArg = isVarArg;
   }
 
   @Override
@@ -33,15 +40,23 @@ public abstract sealed class Parameter extends AbstractNode {
   }
 
   public static final class Underscore extends Parameter {
-    public Underscore(Span span) {
-      super(span, List.of());
+    public Underscore(boolean isVarArg, Span span) {
+      super(isVarArg, span, List.of());
     }
   }
 
   public static final class TypedIdentifier extends Parameter {
     public TypedIdentifier(
+        Identifier identifier,
+        @Nullable TypeAnnotation typeAnnotation,
+        boolean isVarArg,
+        Span span) {
+      super(isVarArg, span, Arrays.asList(identifier, typeAnnotation));
+    }
+
+    public TypedIdentifier(
         Identifier identifier, @Nullable TypeAnnotation typeAnnotation, Span span) {
-      super(span, Arrays.asList(identifier, typeAnnotation));
+      this(identifier, typeAnnotation, false, span);
     }
 
     public Identifier getIdentifier() {

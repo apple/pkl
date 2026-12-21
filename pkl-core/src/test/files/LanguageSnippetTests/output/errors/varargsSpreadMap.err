@@ -1,0 +1,6 @@
+–– Pkl Error ––
+Spread arguments are not allowed in calls to the `Map` constructor method.
+
+x | res1 = Map(...l1, ...?null, ...l2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+at varargsSpreadMap#res1 (file:///$snippetsDir/input/errors/varargsSpreadMap.pkl)
