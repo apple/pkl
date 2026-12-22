@@ -15,7 +15,11 @@
  */
 import org.gradle.accessors.dm.LibrariesForLibs
 
-plugins { id("pklJavaLibrary") }
+plugins {
+  id("pklJavaLibrary")
+  id("org.jetbrains.dokka")
+  id("org.jetbrains.dokka-javadoc")
+}
 
 val buildInfo = project.extensions.getByType<BuildInfo>()
 
@@ -27,3 +31,9 @@ dependencies {
   // and "implementation" is not sufficient.
   api(libs.kotlinStdLib)
 }
+
+// The `javadoc` task only sees Java sources, so it produces an empty `javadocJar` for Kotlin code.
+// Generate the API docs with Dokka instead and publish them in the `javadocJar`.
+tasks.javadoc { enabled = false }
+
+tasks.named<Jar>("javadocJar") { from(tasks.named("dokkaGeneratePublicationJavadoc")) }
