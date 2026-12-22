@@ -1,0 +1,5 @@
+// https://github.com/apple/pkl/issues/2007
+p3 = new Listing { new Mapping { [p3] = 1 }.length }
+
+class C1 { f4: Int = 0 }
+p13 = new C1 { f4 = Set(p13).length }
