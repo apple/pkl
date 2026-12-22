@@ -211,12 +211,19 @@ public final class GlobResolver {
             sb.append("[^/]*");
           }
         }
-        case '+', '@' -> {
+        case '+' -> {
           var next = getNextChar(globPattern, i);
           if (next == '(') {
             throw new InvalidGlobPatternException(ErrorMessages.create("invalidGlobExtGlob"));
           }
           sb.append("\\+");
+        }
+        case '@' -> {
+          var next = getNextChar(globPattern, i);
+          if (next == '(') {
+            throw new InvalidGlobPatternException(ErrorMessages.create("invalidGlobExtGlob"));
+          }
+          sb.append("@");
         }
         case '!' -> {
           var next = getNextChar(globPattern, i);

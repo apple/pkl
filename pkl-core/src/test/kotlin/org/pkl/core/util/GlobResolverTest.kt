@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,6 +38,13 @@ class GlobResolverTest {
     val pattern = GlobResolver.toRegexPattern("foo+bar.pkl")
     assertTrue(pattern.matcher("foo+bar.pkl").matches())
     assertFalse(pattern.matcher("foooooobar.pkl").matches())
+  }
+
+  @Test
+  fun `at sign matches literally`() {
+    val pattern = GlobResolver.toRegexPattern("foo@bar.pkl")
+    assertTrue(pattern.matcher("foo@bar.pkl").matches())
+    assertFalse(pattern.matcher("foo+bar.pkl").matches())
   }
 
   @ParameterizedTest
