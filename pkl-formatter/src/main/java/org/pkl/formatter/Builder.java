@@ -322,7 +322,9 @@ final class Builder {
       var trailing = flat.subList(indexBeforeFirstMethodCall[0], flat.size());
       var leadingNodes = indentAfterFirstNewline(formatGeneric(leading, leadingSeparator), true);
       var trailingNodes = formatGeneric(trailing, trailingSeparator);
-      nodes = concat(leadingNodes, line(), trailingNodes);
+      // a line comment must be followed by a newline, or it would comment out the method calls
+      var sep = endsInLineComment(leading.get(leading.size() - 1)) ? mustForceLine() : line();
+      nodes = concat(leadingNodes, sep, trailingNodes);
     } else {
       nodes = formatGeneric(flat, trailingSeparator);
     }
@@ -391,13 +393,12 @@ final class Builder {
   }
 
   private FormatNode formatAmendsExtendsClause(Node node) {
-    var prefix = formatGeneric(node.children.subList(0, node.children.size() - 1), spaceOrLine());
-    // string constant
-    var suffix = new Indent(List.of(format(node.children.get(node.children.size() - 1))));
-    var result = new ArrayList<>(prefix);
-    result.add(spaceOrLine());
-    result.add(suffix);
-    return new Group(newId(), result);
+    return new Group(
+        newId(),
+        formatGenericWithGen(
+            node.children,
+            spaceOrLine(),
+            (n, next) -> n.type == NodeType.STRING_CONSTANT ? indent(format(n)) : format(n)));
   }
 
   private FormatNode formatImport(Node node) {
