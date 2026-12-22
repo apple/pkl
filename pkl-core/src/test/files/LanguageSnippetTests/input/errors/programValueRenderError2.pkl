@@ -1,0 +1,2 @@
+p5 = new Dynamic { p4 { b { 3.71; [p4] = 1 } }; new Mapping {} { [p4] = 2 } }
+output { renderer = new JsonRenderer {} }

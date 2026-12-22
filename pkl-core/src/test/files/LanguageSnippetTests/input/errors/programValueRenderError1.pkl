@@ -1,0 +1,4 @@
+local l = new Listing { 1 }
+x = l.toString()
+p: Map<Int, Listing<Boolean>> = Map(0, l)
+output { renderer = new JsonRenderer {} }

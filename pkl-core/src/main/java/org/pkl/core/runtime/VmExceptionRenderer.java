@@ -77,17 +77,14 @@ public final class VmExceptionRenderer {
     exceptionToReport.printStackTrace(out.toPrintWriter());
   }
 
-  private void renderException(VmException exception, AnsiStringBuilder out, boolean withHeader) {
+  private record RenderedMessage(@Nullable String message, @Nullable String hint) {}
+
+  private RenderedMessage appendExceptionMessage(VmException exception, AnsiStringBuilder out) {
     @Nullable String message = null;
     @Nullable String hint = null;
-
-    if (withHeader) {
-      out.append(AnsiTheme.ERROR_HEADER, "–– Pkl Error ––").append('\n');
-    }
     if (exception.getMessageBuilder() != null) {
       var messageBuilder = exception.getMessageBuilder();
       out.append(AnsiTheme.ERROR_MESSAGE, () -> messageBuilder.accept(out, powerAssertions));
-      out.append('\n');
     } else {
       var exceptionMessage = exception.getMessage();
       assert exceptionMessage != null; // VmException has either message builder or message
@@ -107,8 +104,19 @@ public final class VmExceptionRenderer {
       } else {
         message = exceptionMessage;
       }
-      out.append(AnsiTheme.ERROR_MESSAGE, message).append('\n');
+      out.append(AnsiTheme.ERROR_MESSAGE, message);
     }
+    return new RenderedMessage(message, hint);
+  }
+
+  private void renderException(VmException exception, AnsiStringBuilder out, boolean withHeader) {
+    if (withHeader) {
+      out.append(AnsiTheme.ERROR_HEADER, "–– Pkl Error ––").append('\n');
+    }
+    var rendered = appendExceptionMessage(exception, out);
+    out.append('\n');
+    var message = rendered.message();
+    var hint = rendered.hint();
 
     // include cause's message unless it's the same as this exception's message
     if (exception.getCause() != null) {
@@ -126,9 +134,21 @@ public final class VmExceptionRenderer {
     for (var value : exception.getProgramValues()) {
       out.append(value.name())
           .append(" ".repeat(Math.max(0, maxNameLength - value.name().length())))
-          .append(": ")
-          .append(value)
-          .append('\n');
+          .append(": ");
+      try {
+        out.append(value.toString());
+      } catch (VmException e) {
+        out.append("<error: ");
+        try {
+          var temp = new AnsiStringBuilder(false);
+          appendExceptionMessage(e, temp);
+          out.append(temp.toString());
+        } catch (VmException ignored) {
+          out.append(e.getClass().getSimpleName());
+        }
+        out.append('>');
+      }
+      out.append('\n');
     }
 
     if (stackTraceRenderer != null) {
