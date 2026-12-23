@@ -126,6 +126,13 @@ examples {
     render("2012-10-17-beta")              // never timestamp
   }
 
+  ["value like strings"] {
+    render("=")  // default value key (1.1)
+    render("==") // never value key
+    render("!=") // never value key
+    render("a=") // never value key
+  }
+
   ["tag like strings"] {
     "!!bool true"
     "!!str my string value"

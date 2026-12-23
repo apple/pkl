@@ -114,6 +114,12 @@ examples {
     "2001-12-14T21:59"
     "2012-10-17-beta"
   }
+  ["value like strings"] {
+    "'='"
+    "=="
+    "'!='"
+    "a="
+  }
   ["tag like strings"] {
     "!!bool true"
     "!!str my string value"
