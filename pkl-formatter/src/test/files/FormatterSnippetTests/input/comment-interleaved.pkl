@@ -1,5 +1,8 @@
 module comment.interleaved
 
+extends // some comment
+"foo.pkl"
+
 local test: Int|String =
   if (true)
     1 // It's the same as "100%"
@@ -72,3 +75,13 @@ bar9 =
     // some comment
     // another comment
     bar
+
+bar10 = foo // some comment
+  .bar()
+  .baz()
+
+bar11 = foo.bar // some comment
+  .baz((it) -> it + 1).qux
+
+bar12 = List(foo // some comment
+  .bar().baz())
