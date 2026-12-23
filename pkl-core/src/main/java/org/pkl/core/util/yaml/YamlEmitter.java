@@ -255,6 +255,7 @@ public abstract class YamlEmitter {
     return switch (str) {
       case "",
           "~",
+          "=",
           "null",
           "Null",
           "NULL",
