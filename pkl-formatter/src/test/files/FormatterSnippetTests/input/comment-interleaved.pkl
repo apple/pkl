@@ -82,3 +82,6 @@ bar10 = foo // some comment
 
 bar11 = foo.bar // some comment
   .baz((it) -> it + 1).qux
+
+bar12 = List(foo // some comment
+  .bar().baz())
