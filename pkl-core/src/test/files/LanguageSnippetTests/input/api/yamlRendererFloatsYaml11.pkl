@@ -1,0 +1,3 @@
+amends "yamlRendererFloatsCompat.pkl"
+
+renderer { mode = "1.1" }

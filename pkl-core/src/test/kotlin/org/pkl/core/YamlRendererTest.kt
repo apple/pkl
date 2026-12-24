@@ -110,6 +110,27 @@ class YamlRendererTest {
   }
 
   @Test
+  fun `render floats with an exponent sign`() {
+    val module =
+      Evaluator.preconfigured()
+        .evaluate(ModuleSource.text("a = 1.5\nb = 12345678.5\nc = -1.0E10\nd = 1.0E-4"))
+    val writer = StringWriter()
+    ValueRenderers.yaml(writer, 2, true, false).renderDocument(module)
+
+    // YAML 1.1 parsers read `1.23456785E7` as a string
+    assertThat(writer.toString().trim())
+      .isEqualTo(
+        """
+        a: 1.5
+        b: 1.23456785E+7
+        c: -1.0E+10
+        d: 1.0E-4
+        """
+          .trimIndent()
+      )
+  }
+
+  @Test
   fun `render truthy strings, octals and number-like strings`() {
     val evaluator = Evaluator.preconfigured()
     val module =

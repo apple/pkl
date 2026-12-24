@@ -70,6 +70,18 @@ public final class YamlUtils {
         Optional.empty(), Optional.of(tag.toString()), TUPLE, value, ScalarStyle.PLAIN);
   }
 
+  /// Formats [value] such that both YAML 1.1 and 1.2 parsers recognize it as a float.
+  ///
+  /// YAML 1.1 requires an exponent to have a sign ([spec](https://yaml.org/type/float.html)), but
+  /// [Double#toString(double)] omits the sign of positive exponents.
+  public static String toYaml11Float(double value) {
+    var str = Double.toString(value);
+    var index = str.indexOf('E');
+    return index == -1 || str.charAt(index + 1) == '-'
+        ? str
+        : str.substring(0, index + 1) + '+' + str.substring(index + 1);
+  }
+
   private static ScalarResolver getScalarResolver(
       String mode, ScalarResolver yamlCompatEmitterResolver) {
     return switch (mode) {

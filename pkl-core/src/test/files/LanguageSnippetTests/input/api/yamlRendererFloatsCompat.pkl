@@ -1,0 +1,43 @@
+extends "../snippetTest.pkl"
+
+import "pkl:yaml"
+
+hidden renderer: YamlRenderer = new { mode = "compat" }
+
+hidden parser: yaml.Parser = new { mode = renderer.mode }
+
+local function render(value) = renderer.renderValue(value)
+
+local function roundTrip(value) = parser.parse(render(value))
+
+examples {
+  ["floats"] {
+    render(0.0)
+    render(-0.0)
+    render(1.5)
+    render(-1.5)
+    render(9999999.0)
+    render(1.0E7) // YAML 1.1 requires an exponent sign
+    render(-1.0E7)
+    render(12345678.5)
+    render(1.7976931348623157E308)
+    render(0.001)
+    render(1.0E-4)
+    render(-1.0E-4)
+    render(NaN)
+    render(Infinity)
+    render(-Infinity)
+  }
+
+  ["float keys"] {
+    render(Map(12345678.5, 12345678.5))
+  }
+}
+
+facts {
+  ["floats are parsed as floats"] {
+    for (value in List(1.5, 9999999.0, 1.0E7, -1.0E7, 12345678.5, 1.0E300, 1.0E-4)) {
+      roundTrip(value) == value
+    }
+  }
+}
