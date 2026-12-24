@@ -574,9 +574,12 @@ class YamlRenderer extends ValueRenderer {
   /// - `"1.1"` - YAML 1.1
   /// - `"1.2"` - YAML 1.2 (Core schema)
   ///
-  /// At present, the mode only affects which String values are quoted in YAML.
+  /// At present, the mode only affects which String values are quoted in YAML,
+  /// and how Float values with a positive exponent are rendered.
   /// For example, `x = "yes"` is rendered as `x: 'yes'` in modes `"compat"` and `"1.1"`,
   /// and as `x: yes` in mode `"1.2"`.
+  /// Likewise, `x = 1.0e7` is rendered as `x: 1.0E+7` in modes `"compat"` and `"1.1"`,
+  /// and as `x: 1.0E7` in mode `"1.2"`.
   mode: "compat" | "1.1" | "1.2" = "compat"
 
   /// The number of spaces to use for indenting output.

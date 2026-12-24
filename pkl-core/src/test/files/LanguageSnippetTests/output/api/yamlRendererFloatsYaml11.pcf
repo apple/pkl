@@ -1,0 +1,33 @@
+facts {
+  ["floats are parsed as floats"] {
+    true
+    true
+    true
+    true
+    true
+    true
+    true
+  }
+}
+examples {
+  ["floats"] {
+    "0.0"
+    "-0.0"
+    "1.5"
+    "-1.5"
+    "9999999.0"
+    "1.0E+7"
+    "-1.0E+7"
+    "1.23456785E+7"
+    "1.7976931348623157E+308"
+    "0.001"
+    "1.0E-4"
+    "-1.0E-4"
+    ".NaN"
+    ".Inf"
+    "-.Inf"
+  }
+  ["float keys"] {
+    "1.23456785E+7: 1.23456785E+7"
+  }
+}

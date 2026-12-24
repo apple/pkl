@@ -17,6 +17,7 @@ package org.pkl.core.util.yaml;
 
 import java.util.Base64;
 import java.util.regex.Pattern;
+import org.pkl.core.util.yaml.snake.YamlUtils;
 
 // Useful links:
 // https://yaml-online-parser.appspot.com
@@ -224,7 +225,11 @@ public abstract class YamlEmitter {
             ? ".NaN"
             : value == Double.POSITIVE_INFINITY
                 ? ".Inf"
-                : value == Double.NEGATIVE_INFINITY ? "-.Inf" : value);
+                : value == Double.NEGATIVE_INFINITY ? "-.Inf" : formatFiniteFloat(value));
+  }
+
+  protected String formatFiniteFloat(double value) {
+    return YamlUtils.toYaml11Float(value);
   }
 
   public final void emit(boolean value) {

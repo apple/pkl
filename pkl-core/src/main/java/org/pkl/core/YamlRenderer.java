@@ -131,7 +131,7 @@ final class YamlRenderer implements ValueRenderer {
 
     @Override
     public void visitFloat(Double value) {
-      emitter.emit(YamlUtils.plainScalar(value.toString(), Tag.FLOAT));
+      emitter.emit(YamlUtils.plainScalar(YamlUtils.toYaml11Float(value), Tag.FLOAT));
     }
 
     @Override
