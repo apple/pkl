@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,6 @@ import com.oracle.truffle.api.dsl.Specialization;
 import org.pkl.core.runtime.*;
 import org.pkl.core.stdlib.ExternalMethod1Node;
 import org.pkl.core.stdlib.ExternalPropertyNode;
-import org.pkl.core.util.Pair;
 
 public final class RegexNodes {
   private RegexNodes() {}
@@ -48,8 +47,7 @@ public final class RegexNodes {
 
       var builder = VmList.EMPTY.builder();
       while (matcher.find()) {
-        // -1 indicates regex match instead of group match (see comment in RegexMatchNodes)
-        builder.add(RegexMatchFactory.create(Pair.of(matcher.toMatchResult(), -1)));
+        builder.add(RegexMatchFactory.create(str, matcher.toMatchResult()));
       }
 
       return builder.build();
@@ -63,8 +61,7 @@ public final class RegexNodes {
       var matcher = self.getPattern().matcher(str);
       if (!matcher.matches()) return VmNull.withoutDefault();
 
-      // -1 indicates regex match instead of group match (see comment in RegexMatchNodes)
-      return RegexMatchFactory.create(Pair.of(matcher.toMatchResult(), -1));
+      return RegexMatchFactory.create(str, matcher.toMatchResult());
     }
   }
 }
