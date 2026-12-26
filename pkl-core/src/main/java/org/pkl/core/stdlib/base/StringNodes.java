@@ -32,7 +32,6 @@ import org.pkl.core.stdlib.*;
 import org.pkl.core.util.ByteArrayUtils;
 import org.pkl.core.util.GlobResolver;
 import org.pkl.core.util.GlobResolver.InvalidGlobPatternException;
-import org.pkl.core.util.Pair;
 import org.pkl.core.util.StringUtils;
 import org.pkl.core.util.url.UrlParser;
 import org.pkl.parser.Lexer;
@@ -685,7 +684,7 @@ public final class StringNodes {
     private String doEval(String self, Matcher matcher, VmFunction mapper) {
       if (!matcher.find()) return self;
       return self.substring(0, matcher.start())
-          + applyMapper(applyLambdaNode, matcher, mapper)
+          + applyMapper(applyLambdaNode, self, matcher, mapper)
           + self.substring(matcher.end());
     }
   }
@@ -709,7 +708,7 @@ public final class StringNodes {
       return !findLast(matcher)
           ? self
           : self.substring(0, matcher.start())
-              + applyMapper(applyLambdaNode, matcher, mapper)
+              + applyMapper(applyLambdaNode, self, matcher, mapper)
               + self.substring(matcher.end());
     }
   }
@@ -736,7 +735,7 @@ public final class StringNodes {
 
       do {
         matcher.appendReplacement(
-            buffer, Matcher.quoteReplacement(applyMapper(applyLambdaNode, matcher, mapper)));
+            buffer, Matcher.quoteReplacement(applyMapper(applyLambdaNode, self, matcher, mapper)));
       } while (matcher.find());
 
       matcher.appendTail(buffer);
@@ -1118,9 +1117,8 @@ public final class StringNodes {
   /// to [Matcher#appendReplacement] (to prevent unintended regex replacement syntax from being
   /// "double dereferenced").
   private static String applyMapper(
-      ApplyVmFunction1Node applyNode, Matcher matcher, VmFunction mapper) {
-    // -1 indicates regex match instead of group match (see comments in RegexMatchNodes)
-    var regexMatch = RegexMatchFactory.create(Pair.of(matcher.toMatchResult(), -1));
+      ApplyVmFunction1Node applyNode, String input, Matcher matcher, VmFunction mapper) {
+    var regexMatch = RegexMatchFactory.create(input, matcher.toMatchResult());
     return applyNode.executeString(mapper, regexMatch);
   }
 }

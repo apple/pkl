@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,56 +21,46 @@ import org.pkl.core.runtime.VmList;
 import org.pkl.core.runtime.VmNull;
 import org.pkl.core.runtime.VmTyped;
 import org.pkl.core.stdlib.VmObjectFactory;
-import org.pkl.core.util.Pair;
 
 final class RegexMatchFactory {
   private RegexMatchFactory() {}
 
-  static VmTyped create(Pair<MatchResult, Integer> extraStorage) {
-    return factory.create(extraStorage);
+  // A full match (-1) has the same bounds as group 0, but only the full match has groups.
+  private record Match(String input, MatchResult result, int groupIndex) {
+    int index() {
+      return groupIndex == -1 ? 0 : groupIndex;
+    }
   }
 
-  private static final VmObjectFactory<Pair<MatchResult, Integer>> factory =
+  static VmTyped create(String input, MatchResult result) {
+    return factory.create(new Match(input, result, -1));
+  }
+
+  private static final VmObjectFactory<Match> factory =
       new VmObjectFactory<>(BaseModule::getRegexMatchClass);
 
   static {
     factory
-        .addStringProperty(
-            "value",
-            resultAndIndex -> {
-              // index -1 -> regex match, index 0..n -> group match 0..n
-              // Regex match and group 0 match differ (only) in that the former has groups.
-              var index = resultAndIndex.second;
-              return resultAndIndex.first.group(index == -1 ? 0 : index);
-            })
+        .addStringProperty("value", match -> match.result.group(match.index()))
         .addIntProperty(
-            "start",
-            resultAndIndex -> {
-              var index = resultAndIndex.second;
-              return resultAndIndex.first.start(index == -1 ? 0 : index);
-            })
+            "start", match -> match.input.codePointCount(0, match.result.start(match.index())))
         .addIntProperty(
-            "end",
-            resultAndIndex -> {
-              var index = resultAndIndex.second;
-              return resultAndIndex.first.end(index == -1 ? 0 : index);
-            })
+            "end", match -> match.input.codePointCount(0, match.result.end(match.index())))
         .addListProperty(
             "groups",
-            resultAndIndex -> {
-              var groupIndex = resultAndIndex.second;
-              if (groupIndex != -1) {
+            match -> {
+              if (match.groupIndex != -1) {
                 // a group match has no groups of its own
                 return VmList.EMPTY;
               }
-              var result = resultAndIndex.first;
+              var result = match.result;
               var builder = VmList.EMPTY.builder();
               for (var i = 0; i <= result.groupCount(); i++) {
                 if (result.start(i) == -1) {
                   // group produced no match
                   builder.add(VmNull.withoutDefault());
                 } else {
-                  builder.add(factory.create(Pair.of(result, i)));
+                  builder.add(factory.create(new Match(match.input, result, i)));
                 }
               }
               return builder.build();

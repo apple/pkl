@@ -39,4 +39,16 @@ examples {
     Regex(#"(\d+)\w+"#).matchEntire("123abc")
     Regex(#"(\d+)\w+"#).matchEntire("123abc!!!")
   }
+
+  ["code point offsets"] {
+    local s = "😀abc"
+    local m = Regex("(a)(b)(x)?").findMatchesIn(s)[0]
+    s.length
+    s.indexOf("ab")
+    m
+    s.substring(m.start, m.end)
+    Regex(".*c").matchEntire(s)!!.end
+    s.replaceFirstMapped(Regex("ab"), (x) -> "[\(x.start)-\(x.end)]")
+    "😀a😀a".replaceAllMapped(Regex("a"), (x) -> "[\(x.start)]")
+  }
 }
