@@ -1,0 +1,9 @@
+import "pkl:xml"
+
+output {
+  renderer = new xml.Renderer {
+    rootElementAttributes {
+      ["value"] = "a\tb\nc\rd"
+    }
+  }
+}

@@ -71,16 +71,24 @@ public final class RendererNodes {
   }
 
   public static final class Renderer extends AbstractStringRenderer {
-    // it's safe (though not required) to escape all the following characters in text nodes and
-    // attribute values
-    private static final ArrayCharEscaper stringEscaper =
-        ArrayCharEscaper.builder()
-            .withEscape('"', "&quot;")
-            .withEscape('\'', "&apos;")
-            .withEscape('<', "&lt;")
-            .withEscape('>', "&gt;")
-            .withEscape('&', "&amp;")
+    private static final ArrayCharEscaper stringEscaper = stringEscaperBuilder().build();
+
+    // XML parsers normalize literal tabs and line breaks in attributes to spaces.
+    private static final ArrayCharEscaper attributeEscaper =
+        stringEscaperBuilder()
+            .withEscape('\t', "&#x9;")
+            .withEscape('\n', "&#xA;")
+            .withEscape('\r', "&#xD;")
             .build();
+
+    private static ArrayCharEscaper.Builder stringEscaperBuilder() {
+      return ArrayCharEscaper.builder()
+          .withEscape('"', "&quot;")
+          .withEscape('\'', "&apos;")
+          .withEscape('<', "&lt;")
+          .withEscape('>', "&gt;")
+          .withEscape('&', "&amp;");
+    }
 
     private final String version;
     private final String rootElementName;
@@ -440,7 +448,7 @@ public final class RendererNodes {
                 .typeMismatch(name, BaseModule.getStringClass(), BaseModule.getBooleanClass())
                 .build();
           }
-          builder.append(stringEscaper.escape(value.toString())).append("\"");
+          builder.append(attributeEscaper.escape(value.toString())).append("\"");
         }
       }
       builder.append(">");
