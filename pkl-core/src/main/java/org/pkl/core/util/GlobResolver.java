@@ -216,7 +216,7 @@ public final class GlobResolver {
           if (next == '(') {
             throw new InvalidGlobPatternException(ErrorMessages.create("invalidGlobExtGlob"));
           }
-          sb.append("\\+");
+          sb.append("\\").append(current);
         }
         case '!' -> {
           var next = getNextChar(globPattern, i);
@@ -227,12 +227,12 @@ public final class GlobResolver {
         }
 
         // no special meaning in glob patterns but have special meaning in regex.
-        case '.', '(', '%', '^', '$', '|' -> sb.append("\\").append(current);
+        case '.', '(', ')', '%', '^', '$', '|' -> sb.append("\\").append(current);
         default -> sb.append(current);
       }
     }
     if (inGroup) {
-      throw new InvalidGlobPatternException("invalidGlobUnclosedSubpattern");
+      throw new InvalidGlobPatternException(ErrorMessages.create("invalidGlobUnclosedSubpattern"));
     }
     return sb.append("$").toString();
   }
