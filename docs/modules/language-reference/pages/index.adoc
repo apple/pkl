@@ -650,7 +650,7 @@ The open curly brace indicates that its value is another object.
 As you probably guessed, the nested property `class` can be accessed with `dodo.taxonomy.class`.
 
 Like all values, objects are _immutable_, which is just a fancy (and short!) way to say that their properties never change.
-So what happens when Dodo moves to a different street?
+How can we use `dodo` to describe a Galápagos tortoise with a different name and taxonomic class?
 Do we have to construct a new object from scratch?
 
 [[amending-objects]]
