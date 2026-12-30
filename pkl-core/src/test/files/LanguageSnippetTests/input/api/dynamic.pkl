@@ -35,6 +35,9 @@ examples {
     futurePigeon.hasProperty("name")
     pigeon.hasProperty("nostalgia")
     futurePigeon.hasProperty("nostalgia")
+
+    // an entry isn't a property, even after its value has been read
+    List(obj.hasProperty("name"), obj["name"], obj.hasProperty("name"))
   }
 
   ["toMap()"] {

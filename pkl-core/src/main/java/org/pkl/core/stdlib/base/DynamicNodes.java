@@ -40,7 +40,7 @@ public final class DynamicNodes {
     @Specialization
     protected Object eval(VmDynamic self, String name) {
       var memberName = Identifier.get(name);
-      if (self.hasCachedValue(name)) return true;
+      if (self.hasCachedValue(memberName)) return true;
 
       for (VmObjectLike curr = self; curr != null; curr = curr.getParent()) {
         if (curr.hasMember(memberName)) return true;

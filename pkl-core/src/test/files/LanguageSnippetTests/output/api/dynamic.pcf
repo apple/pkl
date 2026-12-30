@@ -29,6 +29,7 @@ examples {
     true
     false
     true
+    List(false, "Pigeon", false)
   }
   ["toMap()"] {
     Map("name", "Pigeon", "age", 42)
