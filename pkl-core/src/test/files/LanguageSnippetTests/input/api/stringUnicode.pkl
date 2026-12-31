@@ -161,17 +161,28 @@ examples {
   }
 
   local str5 = " \t 😀😈😍😎😡🤢🤣 \t \n"
+  // Unicode White_Space characters excluded by Java's String.strip(): NEL, NBSP, Figure Space, Narrow NBSP
+  local unicodeWhitespace = "\u{0085}\u{00A0}\u{2007}\u{202F}"
+  // ASCII control separators stripped by Java's String.strip() that are not Unicode White_Space
+  local nonWhitespaceSeparators = "\u{001C}\u{001D}\u{001E}\u{001F}"
 
   ["trim()"] {
     str5.trim()
+    "\(unicodeWhitespace)😀\(unicodeWhitespace)".trim()
+    unicodeWhitespace.trim()
+    "\(nonWhitespaceSeparators)😀\(nonWhitespaceSeparators)".trim().codePoints
   }
 
   ["trimStart()"] {
     str5.trimStart()
+    "\(unicodeWhitespace)😀\(unicodeWhitespace)".trimStart().codePoints
+    "\(nonWhitespaceSeparators)😀\(nonWhitespaceSeparators)".trimStart().codePoints
   }
 
   ["trimEnd()"] {
     str5.trimEnd()
+    "\(unicodeWhitespace)😀\(unicodeWhitespace)".trimEnd().codePoints
+    "\(nonWhitespaceSeparators)😀\(nonWhitespaceSeparators)".trimEnd().codePoints
   }
 
   ["chars"] {

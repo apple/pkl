@@ -772,7 +772,7 @@ public final class StringNodes {
     @TruffleBoundary
     @Specialization
     protected String eval(String self) {
-      return self.strip();
+      return StringUtils.trim(self);
     }
   }
 
