@@ -4,11 +4,7 @@
   bool: true,
   string: 'Pigeon',
   unicodeString: 'abc😀abc😎abc',
-  multiLineString: |||
-    have a
-    great
-    day
-  |||,
+  multiLineString: 'have a\ngreat\nday',
   typedObject: {
     name: 'Bob',
     age: 42,

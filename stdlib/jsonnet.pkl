@@ -1,5 +1,5 @@
 //===----------------------------------------------------------------------===//
-// Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+// Copyright © 2024-2027 Apple Inc. and the Pkl project authors. All rights reserved.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -86,7 +86,7 @@ class Renderer extends ValueRenderer {
   /// If empty (`""`), renders everything on a single line.
   ///
   /// If non-empty, renders object fields and array elements on separate lines,
-  /// and strings containing newlines as `|||` multiline text blocks,
+  /// and strings ending with a newline as `|||` multiline text blocks,
   /// with the given leading line [indent].
   indent: String | /*Deprecated*/ Null = "  "
 
