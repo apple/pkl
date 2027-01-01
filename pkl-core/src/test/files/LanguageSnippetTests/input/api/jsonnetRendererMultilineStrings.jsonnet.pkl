@@ -1,0 +1,24 @@
+import "pkl:jsonnet"
+
+noTrailingNewline = "first\nsecond"
+
+trailingNewline = "first\nsecond\n"
+
+twoTrailingNewlines = "first\nsecond\n\n"
+
+leadingNewline = "\nfirst\nsecond\n"
+
+blankLine = "first\n\nsecond\n"
+
+indentedFirstLine = "  first\nsecond\n"
+
+carriageReturns = "first\r\nsecond\r\n"
+
+keys {
+  ["first\nsecond"] = 1
+  ["first\nsecond\n"] = 2
+}
+
+output {
+  renderer = new jsonnet.Renderer {}
+}

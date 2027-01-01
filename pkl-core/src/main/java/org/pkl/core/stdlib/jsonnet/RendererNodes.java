@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2027 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -391,8 +391,11 @@ public final class RendererNodes {
     }
 
     private void renderAsString(String value) {
+      // A text block always evaluates to a string that ends with a newline,
+      // and `renderAsTextBlock()` doesn't preserve carriage returns.
       if (renderInline
-          || !value.contains("\n")
+          || !value.endsWith("\n")
+          || value.indexOf('\r') != -1
           || !FIRST_NON_EMPTY_LINE_STARTS_WITH_NON_WHITESPACE.matcher(value).lookingAt()) {
         renderAsQuotedString(value);
       } else {
