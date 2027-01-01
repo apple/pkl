@@ -17,7 +17,7 @@ jobs:
     runs-on: nothing
     steps:
     - name: EnricoMi/publish-unit-test-result-action@v2
-      uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2
+      uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
     - name: actions/attest@v4
       uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
     - name: actions/checkout@v6
