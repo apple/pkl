@@ -53,6 +53,9 @@ examples {
     parser.parse("0123")     // octal (1.1), decimal (1.2)
     parser.parse("-0123")    // neg. octal (1.1), neg. decimal (1.2)
     parser.parse("+0123")    // pos. octal (1.1), pos. decimal (1.2)
+    parser.parse("089")      // never octal, decimal (1.2)
+    parser.parse("-089")     // never octal, neg. decimal (1.2)
+    parser.parse("+089")     // never octal, pos. decimal (1.2)
     parser.parse("0o123")    // octal (1.2)
     parser.parse("-0o123")   // never int
     parser.parse("+0o123")   // never int

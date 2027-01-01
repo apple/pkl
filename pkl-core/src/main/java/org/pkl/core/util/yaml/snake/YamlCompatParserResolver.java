@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2027 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ final class YamlCompatParserResolver extends YamlResolver {
           "[-+]?(?:"
               + "0b[0-1_]+" // base 2
               + "|0o?[0-7_]+" // base 8 (*)
-              + "|(?:0|[1-9][0-9_]*)" // base 10
+              + "|[0-9][0-9_]*" // base 10, leading zeros as in 1.2 (*)
               + "|0x[0-9a-fA-F_]+" // base 16
               + ")");
 

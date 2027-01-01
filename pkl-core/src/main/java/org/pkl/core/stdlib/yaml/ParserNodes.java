@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2027 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -264,7 +264,8 @@ public final class ParserNodes {
               offset += 2;
             }
             default -> {
-              if (enable11Octals) {
+              // `08` isn't a YAML 1.1 octal, but it is a YAML 1.2 decimal
+              if (enable11Octals && value.indexOf('8') == -1 && value.indexOf('9') == -1) {
                 radix = 8;
                 offset += 1;
               }
