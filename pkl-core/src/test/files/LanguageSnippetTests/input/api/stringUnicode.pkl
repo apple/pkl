@@ -164,14 +164,40 @@ examples {
 
   ["trim()"] {
     str5.trim()
+    // Unicode White_Space characters that should be trimmed
+    "\u{0085}".trim() == ""  // NEL (Next Line)
+    "\u{00A0}".trim() == ""  // NBSP (No-Break Space)
+    "\u{2007}".trim() == ""  // Figure Space
+    "\u{202F}".trim() == ""  // Narrow NBSP
+    // ASCII separator control characters should NOT be trimmed (they don't have White_Space property)
+    "\u{001C}".trim() == "\u{001C}"  // FS (File Separator)
+    "\u{001D}".trim() == "\u{001D}"  // GS (Group Separator)
+    "\u{001E}".trim() == "\u{001E}"  // RS (Record Separator)
+    "\u{001F}".trim() == "\u{001F}"  // US (Unit Separator)
   }
 
   ["trimStart()"] {
     str5.trimStart()
+    "\u{0085}".trimStart() == ""
+    "\u{00A0}".trimStart() == ""
+    "\u{2007}".trimStart() == ""
+    "\u{202F}".trimStart() == ""
+    "\u{001C}".trimStart() == "\u{001C}"
+    "\u{001D}".trimStart() == "\u{001D}"
+    "\u{001E}".trimStart() == "\u{001E}"
+    "\u{001F}".trimStart() == "\u{001F}"
   }
 
   ["trimEnd()"] {
     str5.trimEnd()
+    "\u{0085}".trimEnd() == ""
+    "\u{00A0}".trimEnd() == ""
+    "\u{2007}".trimEnd() == ""
+    "\u{202F}".trimEnd() == ""
+    "\u{001C}".trimEnd() == "\u{001C}"
+    "\u{001D}".trimEnd() == "\u{001D}"
+    "\u{001E}".trimEnd() == "\u{001E}"
+    "\u{001F}".trimEnd() == "\u{001F}"
   }
 
   ["chars"] {
