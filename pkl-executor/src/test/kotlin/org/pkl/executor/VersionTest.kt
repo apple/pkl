@@ -132,10 +132,13 @@ class VersionTest {
 
   @Test
   fun `compare version with too large numeric pre-release identifier`() {
-    // error is deferred until compareTo(), but should be good enough
-    assertThrows<IllegalArgumentException> {
-      Version(1, 2, 3, "999", null).compareTo(Version(1, 2, 3, "9999999999999999999", null))
-    }
+    assertThat(Version(1, 2, 3, "999", null).compareTo(Version(1, 2, 3, "9999999999999999999", null)))
+      .isLessThan(0)
+    assertThat(
+        Version(1, 0, 0, "dev.20241231235959123456", null)
+          .compareTo(Version(1, 0, 0, "dev.20241231235959", null))
+      )
+      .isGreaterThan(0)
   }
 
   @Test
