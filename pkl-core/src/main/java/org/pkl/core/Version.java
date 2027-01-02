@@ -15,6 +15,7 @@
  */
 package org.pkl.core;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.regex.*;
 import org.jspecify.annotations.Nullable;
@@ -217,8 +218,8 @@ public final class Version implements Comparable<Version> {
               : Arrays.stream(preRelease.split("\\."))
                   .map(str ->
                       NUMERIC_IDENTIFIER.matcher(str).matches()
-                          ? new Identifier(Long.parseLong(str), null)
-                          : new Identifier(-1, str))
+                          ? new Identifier(new BigInteger(str), null)
+                          : new Identifier(BigInteger.valueOf(-1), str))
                   .toArray(Identifier[]::new);
     }
     //noinspection DataFlowIssue
@@ -226,10 +227,10 @@ public final class Version implements Comparable<Version> {
   }
 
   private static final class Identifier implements Comparable<Identifier> {
-    private final long numericId;
+    private final BigInteger numericId;
     private final @Nullable String alphanumericId;
 
-    Identifier(long numericId, @Nullable String alphanumericId) {
+    Identifier(BigInteger numericId, @Nullable String alphanumericId) {
       this.numericId = numericId;
       this.alphanumericId = alphanumericId;
     }
@@ -238,7 +239,7 @@ public final class Version implements Comparable<Version> {
     public int compareTo(Identifier other) {
       return alphanumericId != null
           ? other.alphanumericId != null ? alphanumericId.compareTo(other.alphanumericId) : 1
-          : other.alphanumericId != null ? -1 : Long.compare(numericId, other.numericId);
+          : other.alphanumericId != null ? -1 : numericId.compareTo(other.numericId);
     }
   }
 }

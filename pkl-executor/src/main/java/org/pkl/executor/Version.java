@@ -15,6 +15,7 @@
  */
 package org.pkl.executor;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -220,22 +221,22 @@ final class Version implements Comparable<Version> {
               : Arrays.stream(preRelease.split("\\."))
                   .map(str ->
                       NUMERIC_IDENTIFIER.matcher(str).matches()
-                          ? new Identifier(Long.parseLong(str), null)
-                          : new Identifier(-1, str))
+                          ? new Identifier(new BigInteger(str), null)
+                          : new Identifier(BigInteger.valueOf(-1), str))
                   .toArray(Identifier[]::new);
       __preReleaseIdentifiers = result;
     }
     return result;
   }
 
-  private record Identifier(long numericId, @Nullable String alphanumericId)
+  private record Identifier(BigInteger numericId, @Nullable String alphanumericId)
       implements Comparable<Identifier> {
 
     @Override
     public int compareTo(/*@Nonnull*/ @SuppressWarnings("NullableProblems") Identifier other) {
       return alphanumericId != null
           ? other.alphanumericId != null ? alphanumericId.compareTo(other.alphanumericId) : 1
-          : other.alphanumericId != null ? -1 : Long.compare(numericId, other.numericId);
+          : other.alphanumericId != null ? -1 : numericId.compareTo(other.numericId);
     }
   }
 }
