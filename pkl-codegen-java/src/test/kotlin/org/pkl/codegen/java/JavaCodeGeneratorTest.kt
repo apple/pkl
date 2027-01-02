@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2027 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -2410,6 +2410,51 @@ class JavaCodeGeneratorTest {
         """
         Bar {
           name = name1
+        }
+        """
+          .trimIndent()
+      )
+  }
+
+  @Test
+  fun `equals, hashCode, and toString work correctly for Bytes and nullable Bytes and Regex`() {
+    val javaCode =
+      generateJavaCode(
+        """
+        module my.mod
+
+        class Foo {
+          bytes: Bytes
+          nullableBytes: Bytes?
+          nullableRegex: Regex?
+        }
+        """
+          .trimIndent()
+      )
+
+    val classes = javaCode.compile()
+    val fooClass = classes.getValue("my.Mod\$Foo")
+    val ctor =
+      fooClass.getDeclaredConstructor(
+        ByteArray::class.java,
+        ByteArray::class.java,
+        Pattern::class.java,
+      )
+    val a = ctor.newInstance(byteArrayOf(1, 2), byteArrayOf(3, 4), Pattern.compile("abc"))
+    val b = ctor.newInstance(byteArrayOf(1, 2), byteArrayOf(3, 4), Pattern.compile("abc"))
+    val c = ctor.newInstance(byteArrayOf(1, 2), null, null)
+    val d = ctor.newInstance(byteArrayOf(1, 2), null, null)
+    val e = ctor.newInstance(byteArrayOf(9, 9), byteArrayOf(3, 4), Pattern.compile("abc"))
+
+    assertThat(a).isEqualTo(b).hasSameHashCodeAs(b).isNotEqualTo(c).isNotEqualTo(e)
+    assertThat(c).isEqualTo(d).hasSameHashCodeAs(d)
+    assertThat(c.toString())
+      .isEqualTo(
+        """
+        Foo {
+          bytes = [1, 2]
+          nullableBytes = null
+          nullableRegex = null
         }
         """
           .trimIndent()

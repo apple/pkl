@@ -1,5 +1,5 @@
 /*
- * Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
+ * Copyright © 2024-2027 Apple Inc. and the Pkl project authors. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -592,6 +592,28 @@ class KotlinCodeGeneratorTest {
     assertThat(kotlinCode)
       .contains("if (!this.bytes.contentEquals(other.bytes)) return false")
       .contains("result = 31 * result + this.bytes.contentHashCode()")
+  }
+
+  @Test
+  fun `data class with nullable Regex and Bytes properties has custom equals and hashCode methods`() {
+    val kotlinCode =
+      generateKotlinCode(
+        """
+        module my.mod
+
+        class Foo {
+          bytes: Bytes?
+          regex: Regex?
+        }
+        """
+          .trimIndent()
+      )
+
+    assertThat(kotlinCode)
+      .contains("if (!this.bytes.contentEquals(other.bytes)) return false")
+      .contains("if (this.regex?.pattern != other.regex?.pattern) return false")
+      .contains("result = 31 * result + this.bytes.contentHashCode()")
+      .contains("result = 31 * result + Objects.hashCode(this.regex?.pattern)")
   }
 
   @Test
