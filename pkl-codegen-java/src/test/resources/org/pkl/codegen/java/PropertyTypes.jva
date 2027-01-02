@@ -285,7 +285,7 @@ public final class Mod {
       if (!Objects.equals(this.any, other.any)) return false;
       if (!Objects.equals(this.nonNull, other.nonNull)) return false;
       if (!Objects.equals(this._enum, other._enum)) return false;
-      if (!Objects.equals(this.bytes, other.bytes)) return false;
+      if (!Arrays.equals(this.bytes, other.bytes)) return false;
       return true;
     }
 
@@ -319,7 +319,7 @@ public final class Mod {
       result = 31 * result + Objects.hashCode(this.any);
       result = 31 * result + Objects.hashCode(this.nonNull);
       result = 31 * result + Objects.hashCode(this._enum);
-      result = 31 * result + Objects.hashCode(this.bytes);
+      result = 31 * result + Arrays.hashCode(this.bytes);
       return result;
     }
 

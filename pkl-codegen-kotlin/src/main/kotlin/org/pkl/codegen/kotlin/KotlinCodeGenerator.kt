@@ -253,10 +253,10 @@ class KotlinCodeGenerator(
     val allProperties = superProperties + properties
 
     fun PClass.Property.isRegex(): Boolean =
-      (this.type as? PType.Class)?.pClass?.info == PClassInfo.Regex
+      (this.type.unwrap() as? PType.Class)?.pClass?.info == PClassInfo.Regex
 
     fun PClass.Property.isByteArray(): Boolean =
-      (this.type as? PType.Class)?.pClass?.info == PClassInfo.Bytes
+      (this.type.unwrap() as? PType.Class)?.pClass?.info == PClassInfo.Bytes
 
     fun generateConstructor(): FunSpec {
       val builder = FunSpec.constructorBuilder()
@@ -341,7 +341,12 @@ class KotlinCodeGenerator(
             propertyName,
           )
         } else {
-          val accessor = if (property.isRegex()) "%N.pattern" else "%N"
+          val accessor =
+            if (property.isRegex()) {
+              if (property.type.isNullable()) "%N?.pattern" else "%N.pattern"
+            } else {
+              "%N"
+            }
           builder.addStatement(
             "if (this.$accessor != other.$accessor) return false",
             propertyName,
@@ -365,7 +370,12 @@ class KotlinCodeGenerator(
         if (property.isByteArray()) {
           builder.addStatement("result = 31 * result + this.%N.contentHashCode()", propertyName)
         } else {
-          val accessor = if (property.isRegex()) "this.%N.pattern" else "this.%N"
+          val accessor =
+            if (property.isRegex()) {
+              if (property.type.isNullable()) "this.%N?.pattern" else "this.%N.pattern"
+            } else {
+              "this.%N"
+            }
           // use Objects.hashCode() because Kotlin's Any?.hashCode()
           // doesn't work for platform types (will get NPE if null)
           builder.addStatement(
@@ -684,6 +694,22 @@ class KotlinCodeGenerator(
       }
     }
   }
+
+  private tailrec fun PType.unwrap(): PType =
+    when (this) {
+      is PType.Nullable -> baseType.unwrap()
+      is PType.Constrained -> baseType.unwrap()
+      is PType.Alias -> typeAlias.aliasedType.unwrap()
+      else -> this
+    }
+
+  private tailrec fun PType.isNullable(): Boolean =
+    when (this) {
+      is PType.Nullable -> true
+      is PType.Constrained -> baseType.isNullable()
+      is PType.Alias -> typeAlias.aliasedType.isNullable()
+      else -> false
+    }
 
   private fun PType.toKotlinPoetName(): TypeName =
     when (this) {

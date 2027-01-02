@@ -258,7 +258,7 @@ class JavaCodeGenerator(
     val allProperties = superProperties + properties
 
     fun PClass.Property.isRegex(): Boolean =
-      (this.type as? PType.Class)?.pClass?.info == PClassInfo.Regex
+      (this.type.unwrap() as? PType.Class)?.pClass?.info == PClassInfo.Regex
 
     fun addCtorParameter(
       builder: MethodSpec.Builder,
@@ -322,13 +322,31 @@ class JavaCodeGenerator(
           .addStatement("\$T other = (\$T) obj", javaPoetClassName, javaPoetClassName)
 
       for ((propertyName, property) in allProperties) {
-        val accessor = if (property.isRegex()) "\$N.pattern()" else "\$N"
-        builder.addStatement(
-          "if (!\$T.equals(this.$accessor, other.$accessor)) return false",
-          Objects::class.java,
-          propertyName,
-          propertyName,
-        )
+        if (property.type.isBytesClass) {
+          builder.addStatement(
+            "if (!\$T.equals(this.\$N, other.\$N)) return false",
+            Arrays::class.java,
+            propertyName,
+            propertyName,
+          )
+        } else if (property.isRegex() && property.type.isNullable()) {
+          builder.addStatement(
+            "if (!\$T.equals(this.\$N == null ? null : this.\$N.pattern(), other.\$N == null ? null : other.\$N.pattern())) return false",
+            Objects::class.java,
+            propertyName,
+            propertyName,
+            propertyName,
+            propertyName,
+          )
+        } else {
+          val accessor = if (property.isRegex()) "\$N.pattern()" else "\$N"
+          builder.addStatement(
+            "if (!\$T.equals(this.$accessor, other.$accessor)) return false",
+            Objects::class.java,
+            propertyName,
+            propertyName,
+          )
+        }
       }
 
       builder.addStatement("return true")
@@ -344,12 +362,27 @@ class JavaCodeGenerator(
           .addStatement("int result = 1")
 
       for ((propertyName, property) in allProperties) {
-        val accessor = if (property.isRegex()) "this.\$N.pattern()" else "this.\$N"
-        builder.addStatement(
-          "result = 31 * result + \$T.hashCode($accessor)",
-          Objects::class.java,
-          propertyName,
-        )
+        if (property.type.isBytesClass) {
+          builder.addStatement(
+            "result = 31 * result + \$T.hashCode(this.\$N)",
+            Arrays::class.java,
+            propertyName,
+          )
+        } else if (property.isRegex() && property.type.isNullable()) {
+          builder.addStatement(
+            "result = 31 * result + (this.\$N == null ? 0 : \$T.hashCode(this.\$N.pattern()))",
+            propertyName,
+            Objects::class.java,
+            propertyName,
+          )
+        } else {
+          val accessor = if (property.isRegex()) "this.\$N.pattern()" else "this.\$N"
+          builder.addStatement(
+            "result = 31 * result + \$T.hashCode($accessor)",
+            Objects::class.java,
+            propertyName,
+          )
+        }
       }
 
       builder.addStatement("return result")
@@ -784,8 +817,24 @@ class JavaCodeGenerator(
     }
   }
 
+  private tailrec fun PType.unwrap(): PType =
+    when (this) {
+      is PType.Nullable -> baseType.unwrap()
+      is PType.Constrained -> baseType.unwrap()
+      is PType.Alias -> typeAlias.aliasedType.unwrap()
+      else -> this
+    }
+
+  private tailrec fun PType.isNullable(): Boolean =
+    when (this) {
+      is PType.Nullable -> true
+      is PType.Constrained -> baseType.isNullable()
+      is PType.Alias -> typeAlias.aliasedType.isNullable()
+      else -> false
+    }
+
   private val PType.isBytesClass: Boolean
-    get() = this is PType.Class && this.pClass.info == PClassInfo.Bytes
+    get() = (this.unwrap() as? PType.Class)?.pClass?.info == PClassInfo.Bytes
 
   private fun PType.toJavaPoetName(nullable: Boolean = false, boxed: Boolean = false): TypeName =
     when (this) {
